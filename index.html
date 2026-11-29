@@ -18,7 +18,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Color+Emoji&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Dancing+Script:wght@700&family=Noto+Serif:wght@600;700&family=Noto+Color+Emoji&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
 <style>
 /* Layout: sticky brand bar (language + level switch) over a two-column app: section rail on the left, lesson canvas on the right; rail becomes a scrolling chip strip on phones. Palette from the penguin: ice blue, navy, beak orange. */
 :root{
@@ -614,6 +614,10 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .pic img.fx{width:82%;height:82%}
 .kid-opt > span img.fx,.mys-pic img.fx{width:1em;height:1em}
 .pic,.kid-pic,.tb-ic,.unit-ic,.kt-ic,.mys-pic,.sw-ic,.stk,.field-pic,.wseg,.balloon span,.kid-opt,.tb-pics,.next-ic,.rm-seed{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.cert-prev{width:100%;border-radius:10px;box-shadow:0 6px 20px -8px rgba(0,0,0,.35);background:#f6ead0;min-height:120px}
+.cert-ic{font-size:30px;line-height:1}
+.cert-panel{border:2px solid var(--gold)}
+#sheet .sheet:has(.cert-prev){max-width:760px}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;padding-top:10px}
 .pod{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px;text-align:center}
 .pod-medal{font-size:42px;line-height:1}
@@ -2797,6 +2801,7 @@ function buildReport() {
   return { v: 1, id: profile.id, name: S(profile.name) || "Chưa đặt tên", group: S(profile.group), updated: Date.now(), xp: game.xp, rank: rank(game.xp).name, streak: streak(),
     classes: arr(store.get("classes", [])).map((c) => ({ id: c.id, name: c.name })), survey: store.get("survey", null),
     now: learnerPosition(), recent: arr(game.hist).slice(-10), plans: settings.plans || null,
+    roadmap: roadmapStatus(),
     grammar: { en: [...done].filter((k) => k.startsWith("en:g:")).length, zh: [...done].filter((k) => k.startsWith("zh:g:")).length },
     spec: [...done].filter((k) => k.startsWith("spec:")).length,
     wordsEn: cards.filter((c) => c.lang === "en").length, wordsZh: cards.filter((c) => c.lang === "zh").length, lessons, lang: settings.lang, level: settings.level,
@@ -5055,7 +5060,7 @@ Object.assign(KID_GAMES, {
 const FLUENT = window.FLUENT || { map: {} };
 const fluentOn = !hasClaude && FLUENT.sha;
 const fluentUrl = (e) => { const p = FLUENT.map[S(e).replace(/️/g, "")]; return p ? "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@" + FLUENT.sha + "/" + p.split("/").map(encodeURIComponent).join("/") : null; };
-const FX_SEL = ".mg-medal, .pod-medal, .t-ic, .pic, .kid-pic, .tb-ic, .unit-ic, .kt-ic, .mys-pic, .sw-ic, .stk.got, .field-pic, .bk-ic, .bk-b, .mole-pic, .mole-face, .wseg, .balloon > span, .kid-opt > span, .next-ic, .rm-seed, .car, .flag, .song-fx, .tb-pics, .kid-card .kid-pic";
+const FX_SEL = ".cert-ic, .mg-medal, .pod-medal, .t-ic, .pic, .kid-pic, .tb-ic, .unit-ic, .kt-ic, .mys-pic, .sw-ic, .stk.got, .field-pic, .bk-ic, .bk-b, .mole-pic, .mole-face, .wseg, .balloon > span, .kid-opt > span, .next-ic, .rm-seed, .car, .flag, .song-fx, .tb-pics, .kid-card .kid-pic";
 function fxImg(e) {
   const u = fluentUrl(e); if (!u) return null;
   const img = document.createElement("img");
@@ -5145,6 +5150,153 @@ VIEWS["tien-do"] = (root) => {
       h("div", { class: "row", style: "align-items:baseline" }, h("span", { class: "rank-score big", text: String(s.score) }), h("span", { class: "note", text: "/ 100 điểm" }), h("span", { class: "pill " + s.cls, text: s.grade })),
       scoreBars(s),
       h("div", { class: "note", text: s.score >= 85 ? "Tuyệt vời! Giữ phong độ nhé." : "Mẹo lên hạng: học đều mỗi ngày (chăm chỉ), làm bài cẩn thận để đúng nhiều (kết quả), và hoàn thành thêm bài trong lộ trình (tiến độ)." }))), root.children[1] || null);
+};
+
+// ================= certificates (giấy khen) =================
+function roadmapStatus() {
+  const out = {};
+  for (const lang of ["en", "zh"]) {
+    try { const days = buildRoadmap(lang), d = days.filter((x) => rmDayDone(lang, x)).length; if (d) out[lang] = [d, days.length]; } catch {}
+  }
+  return out;
+}
+const LANG_VI = { en: "tiếng Anh", zh: "tiếng Trung" };
+function achievementsOf(r) {
+  const list = [];
+  const rm = r.roadmap || {};
+  for (const lang in rm) if (rm[lang][0] >= rm[lang][1]) list.push({ key: "rm-" + lang, lang, text: "Đã hoàn thành xuất sắc lộ trình “Học " + LANG_VI[lang] + " từ số 0”" });
+  arr(r.now).forEach((p) => { if (p.total && p.done >= p.total) list.push({ key: "lv-" + p.lang + "-" + p.level, lang: p.lang, text: "Đã hoàn thành lộ trình " + LANG_VI[p.lang] + " cấp " + lvName(p.level) + " (" + LEVELS[p.level - 1][p.lang] + ")" }); });
+  return list;
+}
+function certTitle(score) { return score >= 85 ? "HỌC SINH XUẤT SẮC" : score >= 70 ? "HỌC SINH GIỎI" : score >= 55 ? "HỌC SINH TIÊN TIẾN" : "HOÀN THÀNH KHOÁ HỌC"; }
+let logoImgP = null;
+function logoImage() {
+  if (!logoImgP) logoImgP = new Promise((res) => { const img = new Image(); img.onload = () => res(img); img.onerror = () => res(null); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO); });
+  return logoImgP;
+}
+function wrapText(ctx, text, maxW) {
+  const words = String(text).split(/\s+/), lines = []; let line = "";
+  for (const w of words) { const test = line ? line + " " + w : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
+  if (line) lines.push(line); return lines;
+}
+async function drawCertificate(info) {
+  const W = 1754, H = 1240, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  try { await Promise.all(["700 80px 'Noto Serif'", "700 90px 'Dancing Script'", "700 30px 'Be Vietnam Pro'"].map((f) => document.fonts.load(f, "Giấy khen Ông Trùm"))); } catch {}
+  const red = "#b3121c", gold = "#c9a227", ink = "#3a2a12";
+  const bg = x.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 1000); bg.addColorStop(0, "#fffdf3"); bg.addColorStop(1, "#f6ead0");
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  // borders
+  x.strokeStyle = gold; x.lineWidth = 26; x.strokeRect(30, 30, W - 60, H - 60);
+  x.strokeStyle = red; x.lineWidth = 6; x.strokeRect(62, 62, W - 124, H - 124);
+  x.strokeStyle = gold; x.lineWidth = 2; x.strokeRect(78, 78, W - 156, H - 156);
+  // corner ornaments
+  const corner = (cx, cy, sx, sy) => { x.save(); x.translate(cx, cy); x.scale(sx, sy); x.fillStyle = gold; x.beginPath(); x.moveTo(0, 0); x.lineTo(150, 0); x.quadraticCurveTo(60, 20, 30, 60); x.quadraticCurveTo(15, 100, 0, 150); x.closePath(); x.fill(); x.fillStyle = red; x.beginPath(); x.arc(38, 38, 14, 0, Math.PI * 2); x.fill(); x.restore(); };
+  corner(78, 78, 1, 1); corner(W - 78, 78, -1, 1); corner(78, H - 78, 1, -1); corner(W - 78, H - 78, -1, -1);
+  // faint watermark logo
+  const logo = await logoImage();
+  if (logo) { x.globalAlpha = 0.06; x.drawImage(logo, W / 2 - 330, H / 2 - 300, 660, 660); x.globalAlpha = 1; x.drawImage(logo, 130, 120, 130, 130); }
+  x.textAlign = "left"; x.fillStyle = red; x.font = "700 34px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.org).toUpperCase(), 280, 175);
+  x.fillStyle = ink; x.font = "500 24px 'Be Vietnam Pro', sans-serif"; x.fillText("Học tiếng Anh · tiếng Trung", 280, 215);
+  x.textAlign = "right"; x.font = "500 24px 'Be Vietnam Pro', sans-serif"; x.fillText("Số: " + S(info.no), W - 140, 175);
+  // title
+  x.textAlign = "center"; x.fillStyle = red; x.font = "700 120px 'Noto Serif', serif";
+  x.shadowColor = "rgba(150,90,0,.25)"; x.shadowOffsetY = 4; x.shadowBlur = 6; x.fillText("GIẤY KHEN", W / 2, 390); x.shadowColor = "transparent";
+  x.fillStyle = ink; x.font = "italic 600 36px 'Noto Serif', serif"; x.fillText("Trân trọng khen tặng", W / 2, 470);
+  // name
+  x.fillStyle = red; x.font = "700 110px 'Dancing Script', cursive"; x.fillText(S(info.name) || "Học sinh", W / 2, 600);
+  x.strokeStyle = gold; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 420, 630); x.lineTo(W / 2 + 420, 630); x.stroke();
+  // title badge
+  x.fillStyle = ink; x.font = "700 30px 'Be Vietnam Pro', sans-serif"; x.fillText("Danh hiệu", W / 2, 690);
+  x.fillStyle = red; x.font = "700 64px 'Noto Serif', serif"; x.fillText(S(info.title), W / 2, 770);
+  x.fillStyle = ink; x.font = "500 32px 'Be Vietnam Pro', sans-serif";
+  wrapText(x, S(info.content), 1200).slice(0, 3).forEach((l, i) => x.fillText(l, W / 2, 840 + i * 46));
+  // medal (left bottom)
+  const mx = 300, my = 1000;
+  x.fillStyle = red; x.beginPath(); x.moveTo(mx - 50, my - 10); x.lineTo(mx - 85, my + 120); x.lineTo(mx - 45, my + 100); x.lineTo(mx - 25, my + 135); x.lineTo(mx, my + 10); x.fill();
+  x.beginPath(); x.moveTo(mx + 50, my - 10); x.lineTo(mx + 85, my + 120); x.lineTo(mx + 45, my + 100); x.lineTo(mx + 25, my + 135); x.lineTo(mx, my + 10); x.fill();
+  const mg = x.createRadialGradient(mx - 20, my - 30, 10, mx, my, 90); mg.addColorStop(0, "#fff3b0"); mg.addColorStop(0.6, "#e7b923"); mg.addColorStop(1, "#a97a06");
+  x.fillStyle = mg; x.beginPath(); x.arc(mx, my, 80, 0, Math.PI * 2); x.fill(); x.strokeStyle = "#8a6300"; x.lineWidth = 4; x.stroke();
+  x.fillStyle = "#fffbe6"; x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 22 : 52, a = -Math.PI / 2 + (i * Math.PI) / 5; x.lineTo(mx + rr * Math.cos(a), my + rr * Math.sin(a)); } x.closePath(); x.fill();
+  // date + signer (right bottom)
+  const d = info.date ? new Date(info.date) : new Date();
+  x.textAlign = "center"; x.fillStyle = ink; x.font = "italic 500 30px 'Noto Serif', serif";
+  x.fillText("Ngày " + d.getDate() + " tháng " + (d.getMonth() + 1) + " năm " + d.getFullYear(), W - 420, 990);
+  x.font = "700 30px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.role) || "NGƯỜI QUẢN LÝ", W - 420, 1035);
+  // stamp
+  const sx = W - 640, sy = 1090;
+  x.save(); x.globalAlpha = 0.82; x.strokeStyle = red; x.lineWidth = 6; x.beginPath(); x.arc(sx, sy, 78, 0, Math.PI * 2); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, 62, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = red; x.font = "700 17px 'Be Vietnam Pro', sans-serif"; const txt = (" * " + S(info.org).toUpperCase() + " * ").slice(0, 34);
+  for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + ((i - txt.length / 2) * (Math.PI * 1.7)) / txt.length; x.save(); x.translate(sx + 70 * Math.cos(a), sy + 70 * Math.sin(a)); x.rotate(a + Math.PI / 2); x.fillText(txt[i], 0, 6); x.restore(); }
+  if (logo) x.drawImage(logo, sx - 42, sy - 42, 84, 84);
+  x.restore();
+  x.fillStyle = "#1b2a6b"; x.font = "700 64px 'Dancing Script', cursive"; x.fillText(S(info.signer) || "", W - 400, 1135);
+  x.fillStyle = ink; x.font = "700 28px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.signer) || "", W - 400, 1185);
+  return c;
+}
+const canvasBlob = (c) => new Promise((res) => c.toBlob((b) => res(b), "image/png"));
+async function saveCert(c, name) {
+  const blob = await canvasBlob(c), filename = "giay-khen-" + (fold(name).replace(/[^a-z0-9]+/g, "-") || "hoc-sinh") + ".png";
+  if (hasClaude) { const dl = await window.claude.use("downloads").catch(() => null); if (!dl) { toast("Chưa lưu được ảnh ở đây."); return; } try { await dl.save({ filename, data: blob }); toast("Đã lưu giấy khen."); } catch { toast("Chưa lưu ảnh."); } return; }
+  const url = URL.createObjectURL(blob), a = h("a", { href: url, download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); toast("Đã tải ảnh giấy khen.");
+}
+async function shareCert(c, name, text) {
+  const blob = await canvasBlob(c), file = new File([blob], "giay-khen.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Giấy khen " + name, text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  toast("Máy này chưa gửi ảnh trực tiếp được. Bấm “Tải ảnh” rồi gửi ảnh qua Zalo.");
+}
+function certEditor(init) {
+  const st = Object.assign({ org: settings.certOrg || "Ông Trùm Ngoại Ngữ", signer: settings.certSigner || "", role: settings.certRole || "NGƯỜI QUẢN LÝ", date: today(), no: String(Date.now()).slice(-6) + "/GK" }, init);
+  const body = $("#sheet-body"), prev = h("img", { class: "cert-prev", alt: "Xem trước giấy khen" });
+  let canvas = null, t;
+  const redraw = () => { clearTimeout(t); t = setTimeout(async () => { canvas = await drawCertificate(st); prev.src = canvas.toDataURL("image/png"); }, 150); };
+  const field = (label, key, ph) => { const i = h("input", { type: "text", value: st[key] || "", placeholder: ph || "" }); i.oninput = () => { st[key] = i.value; redraw(); }; return h("label", { class: "field" }, h("span", { text: label }), i); };
+  body.replaceChildren(h("h2", { id: "sheet-title", text: "🏅 Giấy khen" }), prev,
+    h("div", { class: "grid g-form" }, field("Tên học sinh", "name"), field("Danh hiệu", "title"), field("Người ký", "signer", "Tên của bạn"), field("Chức danh", "role"), field("Tên trung tâm / lớp", "org")),
+    h("label", { class: "field" }, h("span", { text: "Nội dung khen" }), (() => { const ta = h("textarea", { style: "min-height:60px" }); ta.value = st.content || ""; ta.oninput = () => { st.content = ta.value; redraw(); }; return ta; })()),
+    h("div", { class: "row" },
+      h("button", { class: "btn primary", type: "button", onclick: async () => { canvas = canvas || await drawCertificate(st); saveCert(canvas, st.name); } }, "⬇ Tải ảnh"),
+      h("button", { class: "btn orange", type: "button", onclick: async () => { canvas = canvas || await drawCertificate(st); shareCert(canvas, st.name, "Chúc mừng " + st.name + " đạt danh hiệu " + st.title + "!"); } }, "📤 Gửi qua Zalo / Messenger"),
+      init.manager ? h("button", { class: "btn ghost", type: "button", onclick: () => { settings.certSigner = st.signer; settings.certRole = st.role; settings.certOrg = st.org; saveSettings(); toast("Đã lưu thông tin người ký."); } }, "Lưu người ký") : null));
+  $("#sheet").hidden = false; redraw();
+}
+// learner: certificates earned
+const _tdCert = VIEWS["tien-do"];
+VIEWS["tien-do"] = (root) => {
+  _tdCert(root);
+  const r = buildReport(), ach = achievementsOf(r), s = studyScore(r);
+  const box = h("div", { class: "panel stack" }, h("h2", { text: "🏅 Giấy khen của bạn" }));
+  if (!ach.length) box.append(h("p", { class: "note", text: "Hoàn thành lộ trình “Học từ số 0” hoặc học xong cả một cấp trong Lộ trình vui để nhận giấy khen có tên của bạn." }));
+  else {
+    const seen = store.get("certSeen", []);
+    const fresh = ach.filter((a) => !seen.includes(a.key));
+    if (fresh.length) { store.set("certSeen", seen.concat(fresh.map((a) => a.key))); setTimeout(() => { confetti(); sfx("win"); toast("🎉 Chúc mừng! Bạn vừa nhận giấy khen mới."); }, 300); }
+    box.append(h("div", { class: "list" }, ach.map((a) => h("div", { class: "li" },
+      h("div", { class: "main" }, h("span", { class: "cert-ic", text: "📜" }), h("div", {}, h("b", { text: certTitle(s.score) }), h("div", { class: "note", text: a.text }))),
+      h("button", { class: "btn orange sm", type: "button", onclick: () => certEditor({ name: S(profile.name) || "Học sinh", title: certTitle(s.score), content: a.text + " với điểm học tập " + s.score + "/100." }) }, "Xem giấy khen")))));
+  }
+  root.insertBefore(box, root.children[2] || null);
+};
+// manager: certificates in the ranking page
+const _rankCert = VIEWS["xep-hang"];
+VIEWS["xep-hang"] = (root) => {
+  _rankCert(root);
+  const rows = managerRows(); if (!rows.length) return;
+  const items = rows.map((r) => ({ r, s: studyScore(r), ach: achievementsOf(r) }));
+  const done = items.filter((x) => x.ach.length);
+  const open = (x) => certEditor({ manager: true, name: displayName(x.r), title: certTitle(x.s.score), content: (x.ach[0] ? x.ach[0].text : "Đã có thành tích học tập tốt") + ", đạt " + x.s.score + "/100 điểm học tập, xếp loại " + x.s.grade + "." });
+  const panel = h("div", { class: "panel stack cert-panel" }, h("div", { class: "spread" }, h("h2", { text: "🏅 Giấy khen" }), h("span", { class: "pill ok", text: done.length + " học sinh đã học hết lộ trình" })),
+    h("p", { class: "note", text: "Học sinh học hết lộ trình tự nhận giấy khen trong app của các em. Bạn cũng có thể tạo giấy khen có chữ ký của bạn rồi tải ảnh hoặc gửi qua Zalo." }),
+    done.length ? h("div", { class: "list" }, done.map((x) => h("div", { class: "li" },
+      h("div", { class: "main" }, h("span", { class: "cert-ic", text: x.s.medal }), h("div", {}, h("b", { text: displayName(x.r) }), h("div", { class: "note", text: x.ach.map((a) => a.text).join(" · ") }))),
+      h("button", { class: "btn orange sm", type: "button", onclick: () => open(x) }, "Tạo giấy khen")))) : h("p", { class: "note", text: "Chưa có học sinh nào học hết lộ trình. Bạn vẫn có thể tạo giấy khen cho bất kỳ học sinh nào bằng nút 🏅 trong bảng bên dưới." }));
+  const table = root.querySelector(".rank-tbl");
+  if (table) {
+    table.querySelector("thead tr")?.append(h("th", { text: "Giấy khen" }));
+    const sorted = [...table.querySelectorAll("tbody tr")];
+    sorted.forEach((tr) => { const name = tr.querySelector("td b")?.textContent; const x = items.find((y) => displayName(y.r) === name); tr.append(h("td", {}, x ? h("button", { class: "btn sm", type: "button", title: "Tạo giấy khen", onclick: () => open(x) }, "🏅") : null)); });
+    table.closest(".panel")?.before(panel);
+  } else root.append(panel);
 };
 
 // ================= boot =================
