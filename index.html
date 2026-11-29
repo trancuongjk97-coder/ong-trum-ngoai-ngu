@@ -609,6 +609,27 @@ a.gvideo{grid-template-columns:1fr}
 .bub-body.hide{filter:blur(6px);cursor:pointer;user-select:none}
 @media (prefers-reduced-motion: reduce){.balloon{animation-duration:12s}}
 
+.rm-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#d8f5e4,#e6f2ff);border-radius:22px;padding:20px;color:#15213d}
+.rm-hero .lead,.rm-hero .note{color:#3b4b66}
+.rm-today{border:2px solid var(--orange)}
+.rm-tasks{display:flex;flex-direction:column;gap:10px}
+.rm-task{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.rm-task.ok{background:var(--ok-soft);border-color:var(--ok)}
+.rm-check{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-weight:800;cursor:pointer;flex:none;color:var(--muted)}
+.rm-check:disabled{cursor:default}
+.rm-task.ok .rm-check{background:var(--ok);border-color:var(--ok);color:#fff}
+.rules summary{cursor:pointer;font-weight:700;font-family:var(--f-display);font-size:17px}
+.rules-list{margin:12px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.rm-weeks{display:flex;flex-direction:column;gap:8px}
+.rm-week{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}
+.rm-wl{font-size:12px;font-weight:700;color:var(--muted)}
+.rm-days{display:flex;gap:6px;flex-wrap:wrap}
+.rm-day{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
+.rm-day.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.rm-day.cur{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-soft)}
+.rm-day.sel{outline:2px solid var(--accent);outline-offset:2px}
+.rm-banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px solid var(--ok);background:linear-gradient(135deg,var(--ok-soft),var(--surface) 70%)}
+.rm-seed{font-size:40px;line-height:1}
 .plan-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--orange-soft),var(--surface) 60%)}
 .pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pace{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface);cursor:pointer;color:var(--ink);text-align:left}
@@ -771,6 +792,7 @@ const ICONS = {
   media: "M3 6h18v12H3zM10 9.5v5l4.5-2.5z",
   prof: "M12 4l10 4-10 4L2 8zM6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5",
   bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0",
+  seed: "M12 21v-8M12 13c0-4 3-7 8-7 0 4-3 7-8 7zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z",
   smile: "M12 21a9 9 0 100-18 9 9 0 000 18zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01",
   brief: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
   survey: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8 11h1M11 11h5M8 15h1M11 15h5",
@@ -1026,6 +1048,7 @@ function relTime(ts) {
 const SECTIONS = [
   { g: "Bắt đầu", items: [
     { id: "home", label: "Trang chủ", icon: "home" },
+    { id: "tu-so-0", label: "Học từ số 0", icon: "seed" },
     { id: "lo-trinh", label: "Lộ trình vui", icon: "path" },
     { id: "chu-cai", label: (l) => (l === "zh" ? "Pinyin & thanh điệu" : "Bảng chữ cái & IPA"), icon: "abc" },
     { id: "han-tu", label: "Hán tự", icon: "han", only: "zh" } ] },
@@ -2233,7 +2256,7 @@ VIEWS["lo-trinh"] = (root) => {
 };
 
 // ================= lesson player =================
-let lesson = null;
+let lesson = null, lessonBack = null;
 function startLesson(node) {
   const steps = node.make ? node.make() : buildSteps(node);
   if (!steps.length) { toast("Bài này chưa đủ dữ liệu."); return; }
@@ -2330,7 +2353,7 @@ VIEWS["bai-hoc"] = (root) => {
   if (ls.i >= ls.steps.length) { root.append(lessonSummary()); return; }
   const st = ls.steps[ls.i];
   const wrap = h("div", { class: "lesson" });
-  const exitBtn = armBtn("✕ Thoát", "Thoát bài? Bấm lần nữa", () => { lesson = null; go("lo-trinh"); }, "ghost");
+  const exitBtn = armBtn("✕ Thoát", "Thoát bài? Bấm lần nữa", () => { lesson = null; { const b = lessonBack; lessonBack = null; go(b || "lo-trinh"); } }, "ghost");
   wrap.append(h("div", { class: "ltop" }, exitBtn,
     h("div", { class: "lbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(ls.steps.length), "aria-valuenow": String(ls.i) }, h("i", { style: `width:${Math.max(4, (ls.i / ls.steps.length) * 100)}%` })),
     ls.combo >= 2 ? h("span", { class: "combo", text: "Chuỗi " + ls.combo }) : null,
@@ -2392,7 +2415,7 @@ function lessonSummary() {
     h("p", { class: "note", text: "Bạn đúng " + Math.round(pct * 100) + "% (" + ls.right + "/" + ls.graded + " câu). Cần đúng ít nhất " + Math.round(passAt * 100) + "% để Đạt" + (ls.node.onPass ? "." : " và mở bài tiếp theo.") }),
     h("div", { class: "row", style: "justify-content:center" },
       h("button", { class: "btn orange cta", type: "button", onclick: () => startLesson(ls.node) }, "Học lại ngay"),
-      h("button", { class: "btn", type: "button", onclick: () => { lesson = null; go("lo-trinh"); } }, "Về lộ trình"))));
+      h("button", { class: "btn", type: "button", onclick: () => { lesson = null; { const b = lessonBack; lessonBack = null; go(b || "lo-trinh"); } } }, "Về lộ trình"))));
   return h("div", { class: "lesson" }, h("div", { class: "lcard summary" },
     logoEl("sum-peng"),
     h("div", { class: "verdict pass big" }, h("span", { class: "vbadge", text: "ĐẠT" })),
@@ -2405,7 +2428,7 @@ function lessonSummary() {
     ls.added ? h("p", { class: "note", text: "Đã thêm " + ls.added + " từ mới vào thẻ ôn." }) : null,
     ls.passMsg ? h("div", { class: "okbox", text: ls.passMsg }) : null,
     h("div", { class: "row", style: "justify-content:center" },
-      h("button", { class: "btn orange cta", type: "button", onclick: () => { lesson = null; go("lo-trinh"); } }, "Tiếp tục hành trình"),
+      h("button", { class: "btn orange cta", type: "button", onclick: () => { lesson = null; { const b = lessonBack; lessonBack = null; go(b || "lo-trinh"); } } }, "Tiếp tục hành trình"),
       h("button", { class: "btn", type: "button", onclick: () => startLesson(ls.node) }, "Học lại bài này"))));
 }
 
@@ -3848,6 +3871,165 @@ VIEWS["lo-trinh"] = (root) => {
     const u = units[i]; if (!u || u.nodes.every((n) => prog[n.id])) return;
     el.querySelector(".unit-head")?.append(h("button", { class: "btn sm skip-btn", type: "button", title: "Làm bài kiểm tra 80% để bỏ qua cả chặng", onclick: (e) => { e.stopPropagation(); startLesson(unitTestNode(lang, lvl, u)); } }, "⚡ Học vượt"));
   });
+};
+
+// ================= "Học từ số 0": 12-week roadmap for absolute beginners =================
+const rmDone = store.get("roadmap", {});
+const saveRm = () => store.set("roadmap", rmDone);
+const RM_CACHE = {};
+function buildRoadmap(lang) {
+  if (RM_CACHE[lang]) return RM_CACHE[lang];
+  const days = []; let tid = 0;
+  const T = (title, why, o) => Object.assign({ id: lang + ":rm" + tid++, title, why }, o || {});
+  const day = (title, goal, tasks) => days.push({ n: days.length + 1, title, goal, tasks });
+  const sec = (go, uiSet) => ({ go, uiSet });
+  if (lang === "en") {
+    day("Chào hỏi & chữ cái A–I", "Nói được “Hello, I'm …” và đọc 9 chữ cái đầu.", [
+      T("Học chữ cái A đến I", "Nghe và đọc to từng chữ 3 lần. Đừng cố nhớ hết, chỉ cần quen tai.", sec("chu-cai", { "abc-en": "letters" })),
+      T("Nói nhại 3 câu chào hỏi", "Bắt chước giọng mẫu, nói to. Nói sai cũng không sao.", sec("noi", { speakI: 0 })),
+      T("Nghe bài hát “Twinkle, Twinkle, Little Star”", "Âm nhạc giúp tai làm quen tiếng Anh tự nhiên nhất.", sec("nghe-nhac", { musicF: "kid" }))]);
+    day("Chữ cái J–R & đồ vật quanh nhà", "Đọc thêm 9 chữ cái, nhận ra từ qua hình.", [
+      T("Học chữ cái J đến R", "Chú ý chữ R: cong lưỡi, không rung như tiếng Việt.", sec("chu-cai", { "abc-en": "letters" })),
+      T("Chơi “Sách hình” trong Bé chơi", "Nhìn hình, nghe từ: cách trẻ em học, người lớn cũng nhớ rất nhanh.", sec("be-choi", { kidGame: "book" }))]);
+    day("Chữ cái S–Z & đánh vần tên mình", "Thuộc 26 chữ cái, đánh vần được tên mình.", [
+      T("Học chữ cái S đến Z", "Đánh vần tên của bạn bằng tiếng Anh, ví dụ A-N.", sec("chu-cai", { "abc-en": "letters" })),
+      T("Chơi “Ghép chữ cái”", "Ghép chữ thành từ: luyện mặt chữ và chính tả.", sec("be-choi", { kidGame: "spell" }))]);
+    day("Nguyên âm: i, e, a, u", "Phân biệt âm ngắn và dài: ship / sheep.", [
+      T("Học 12 nguyên âm đơn", "Bấm từng âm, nghe ví dụ, đọc theo. Mở to miệng hơn khi nói tiếng Việt.", sec("chu-cai", { "abc-en": "vowels" })),
+      T("Nghe chép 3 câu", "Nghe nhiều lần, gõ lại được chữ nào hay chữ đó.", sec("nghe", { listenI: 0 }))]);
+    day("Nguyên âm đôi: ay, oy, ow…", "Nói tròn vành các âm đôi như “day”, “boy”, “go”.", [
+      T("Học 8 nguyên âm đôi", "Âm đôi là trượt từ âm này sang âm kia, đừng nói cụt.", sec("chu-cai", { "abc-en": "diphthongs" })),
+      T("Nói nhại 3 câu", "Bắt chước cả ngữ điệu lên xuống.", sec("noi", {}))]);
+    day("Phụ âm khó với người Việt", "Nói được th, r, l, s/sh và âm cuối như -s, -t, -k.", [
+      T("Học 24 phụ âm", "Đặc biệt: th (đặt lưỡi giữa răng), âm cuối phải bật nhẹ.", sec("chu-cai", { "abc-en": "consonants" })),
+      T("Luyện 2 câu líu lưỡi", "Đọc chậm trước, nhanh dần. Vừa vui vừa sửa phát âm.", sec("cuoi-vui", { funTab: "twisters" }))]);
+  } else {
+    day("4 thanh điệu", "Nghe và nói đúng mā má mǎ mà.", [
+      T("Học 4 thanh điệu", "Thanh 1 ngang cao, thanh 2 như dấu sắc, thanh 3 như dấu hỏi, thanh 4 như dấu nặng nhưng dứt khoát.", sec("chu-cai", { "abc-zh": "tones" })),
+      T("Nghe bài “两只老虎”", "Bài hát thiếu nhi giúp tai quen giai điệu tiếng Trung.", sec("nghe-nhac", { musicF: "kid" }))]);
+    day("Thanh mẫu (phụ âm đầu)", "Đọc đúng b p m f, zh ch sh r, z c s.", [
+      T("Học 23 thanh mẫu", "Chú ý cặp bật hơi b/p, d/t, g/k và nhóm uốn lưỡi zh ch sh r.", sec("chu-cai", { "abc-zh": "initials" })),
+      T("Luyện 1 câu líu lưỡi", "“四是四，十是十” luyện s và sh.", sec("cuoi-vui", { funTab: "twisters" }))]);
+    day("Vận mẫu (vần)", "Đọc đúng các vần, đặc biệt ü, -n và -ng.", [
+      T("Học 36 vận mẫu", "ü đọc như “uy” chu môi; -n và -ng giống “n” và “ng” trong tiếng Việt.", sec("chu-cai", { "abc-zh": "finals" })),
+      T("Nghe chép 3 câu", "Gõ pinyin hoặc chữ Hán đều được.", sec("nghe", { listenI: 0 }))]);
+    day("Biến điệu & luyện tai", "Biết khi nào thanh 3 đổi thành thanh 2, 不 và 一 đổi thanh.", [
+      T("Học quy tắc biến điệu", "Ví dụ 你好 đọc thành ní hǎo.", sec("chu-cai", { "abc-zh": "rules" })),
+      T("Làm bài “Luyện nghe thanh”", "10 câu: nghe và chọn thanh mấy.", sec("chu-cai", { "abc-zh": "drill" }))]);
+    day("Nét chữ & quy tắc viết", "Biết 8 nét cơ bản và thứ tự viết.", [
+      T("Học 8 nét và 7 quy tắc", "Ngang trước sổ sau, trên trước dưới, trái trước phải…", sec("han-tu", { han: "strokes" })),
+      T("Luyện viết 3 chữ đầu tiên", "Bấm “Xem thứ tự nét” rồi “Tự viết”.", sec("han-tu", { han: "practice" }))]);
+    day("Bộ thủ: chìa khoá nhớ chữ Hán", "Nhận ra 15 bộ thủ hay gặp nhất.", [
+      T("Học bộ thủ", "Mỗi bộ thủ có nghĩa; nhìn bộ thủ là đoán được nghĩa chữ.", sec("han-tu", { han: "radicals" })),
+      T("Chơi “Sách hình”", "Nghe và nhìn hình để làm quen từ đầu tiên.", sec("be-choi", { kidGame: "book" }))]);
+  }
+  day("Ôn tập tuần đầu", "Ôn lại âm, chơi game, cười một chút.", [
+    T("Chơi “Nghe chọn hình”", "10 câu, càng chơi tai càng nhạy.", sec("be-choi", { kidGame: "pick" })),
+    T("Đọc 3 câu vui", "Học mà cười thì nhớ lâu.", sec("cuoi-vui", { funTab: "jokes" }))]);
+  const D = DATA[lang];
+  const units = pathUnits(lang, 1);
+  const lis = arr(D.listening).filter((x) => Number(x.level) === 1), reads = arr(D.readings).filter((x) => Number(x.level) === 1);
+  units.forEach((u, i) => {
+    const N = (k) => u.nodes.find((n) => n.k === k);
+    const g = N("g").gram;
+    day(u.title + " · từ mới", "Học 6 từ đầu tiên của chủ đề “" + u.title + "”.", [
+      T("Bài “Từ mới” chủ đề " + u.title, "Từ mới tự vào thẻ ôn để app nhắc bạn ôn đúng lúc.", { node: N("v1") }),
+      T("Ôn thẻ 10 từ", "Ôn đúng lúc sắp quên giúp nhớ gấp nhiều lần học dồn.", sec("on-the", { cardsTab: "review" }))]);
+    day(u.title + " · từ mới 2 & ngữ pháp", g ? "Học thêm 6 từ và cấu trúc: " + S(g.title) + "." : "Học thêm 6 từ.", [
+      T("Bài “Từ mới 2”", "Học nốt 6 từ của chủ đề.", { node: N("v2") }),
+      T("Bài ngữ pháp" + (g ? ": " + S(g.title) : ""), "Xem video bài giảng trước, rồi làm bài. Chưa hiểu thì hỏi Giáo sư ngay trong bài.", { node: N("g") })]);
+    day(u.title + " · nghe, nói, viết", "Dùng được từ của chủ đề trong câu thật.", [
+      T("Bài “Nghe & nói”", "Nghe câu, nói nhại theo, app chấm điểm.", { node: N("ls") }),
+      T("Bài “Viết”", "Ghép câu và viết tay từ mới.", { node: N("w") }),
+      T("Thử thách chặng " + (i + 1), "Đúng 70% là Đạt, mở chủ đề tiếp theo.", { node: N("x") })]);
+    if (i % 2 === 1) day("Ôn tập & giải trí", "Ôn lại 2 chủ đề vừa học, nghe nhạc, chơi game.", [
+      T("Ôn thẻ 20 từ", "Ôn hết thẻ đến hạn.", sec("on-the", { cardsTab: "review" })),
+      T(reads.length ? "Đọc bài “" + S(reads[(i >> 1) % reads.length].title) + "”" : "Đọc 1 bài ngắn", "Đọc to, bấm nghe cả bài, làm câu hỏi.", sec("doc", { readI: reads.length ? (i >> 1) % reads.length : 0 })),
+      T("Chơi “Đúng hay Sai” hoặc nghe 1 bài hát", "Giải trí bằng tiếng " + (lang === "zh" ? "Trung" : "Anh") + " cũng là học.", sec("be-choi", { kidGame: "tf" }))]);
+  });
+  day("Thi cuối khoá: vượt cấp Cơ bản", "Kiểm tra toàn bộ cấp Cơ bản. Đạt 80% là lên Sơ cấp.", [
+    T("Làm bài “Thi vượt cấp Cơ bản”", "15 câu tổng hợp từ vựng, ngữ pháp, nghe.", { test: 1 })]);
+  RM_CACHE[lang] = days;
+  return days;
+}
+function rmTaskDone(lang, t) {
+  const p = (game.path || {})[lang] || {};
+  if (t.node) return !!p[t.node.id];
+  if (t.test) return !!p[lang + "-1-levelup"] || !!rmDone[t.id];
+  return !!rmDone[t.id];
+}
+const rmDayDone = (lang, d) => d.tasks.every((t) => rmTaskDone(lang, t));
+function runRmTask(lang, t) {
+  lessonBack = "tu-so-0";
+  if (t.node) { startLesson(t.node); return; }
+  if (t.test) { const n = levelTestNode(lang, 1); const op = n.onPass; n.onPass = () => { rmDone[t.id] = true; saveRm(); return op(); }; startLesson(n); return; }
+  lessonBack = null;
+  Object.assign(ui, t.uiSet || {}); ui.kidState = null; ui.wState = null;
+  go(t.go);
+}
+VIEWS["tu-so-0"] = (root) => {
+  const lang = L(), days = buildRoadmap(lang);
+  const doneDays = days.filter((d) => rmDayDone(lang, d)).length;
+  const curIdx = Math.max(0, days.findIndex((d) => !rmDayDone(lang, d)));
+  const sel = days[Math.min(days.length - 1, ui.rmDay != null ? ui.rmDay : curIdx)] || days[0];
+  const weeks = Math.ceil(days.length / 7);
+  root.append(h("div", { class: "rm-hero" }, logoEl("kid-peng"),
+    h("div", { class: "stack", style: "gap:8px;min-width:0;flex:1" },
+      h("div", { class: "eyebrow", text: "Dành cho người chưa biết gì · mỗi ngày 20–30 phút" }),
+      h("h1", { text: "Học " + (lang === "zh" ? "tiếng Trung" : "tiếng Anh") + " từ số 0 trong " + weeks + " tuần" }),
+      h("p", { class: "lead", text: "Mỗi ngày Giáo sư Cụt chuẩn bị sẵn 2–3 việc nhỏ. Bạn chỉ cần bấm “Làm ngay” theo thứ tự. Xong lộ trình là bạn đạt " + (lang === "zh" ? "HSK 1" : "A1") + ": chào hỏi, giới thiệu bản thân, mua bán, hỏi đường đơn giản." }),
+      h("div", { class: "xpbar" }, h("i", { style: `width:${Math.round((doneDays / days.length) * 100)}%` })),
+      h("div", { class: "note", text: "Đã xong " + doneDays + "/" + days.length + " ngày" + (doneDays < days.length ? " · hôm nay là Ngày " + (curIdx + 1) : " · Chúc mừng bạn đã hoàn thành!") }))));
+  // today
+  const sd = sel, sdDone = rmDayDone(lang, sd);
+  const todayCard = h("div", { class: "panel rm-today stack" },
+    h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow", text: "Ngày " + sd.n + " · Tuần " + Math.ceil(sd.n / 7) + (sd.n - 1 === curIdx ? " · hôm nay" : "") }), h("h2", { text: sd.title }), h("p", { class: "note", text: "Mục tiêu: " + sd.goal })),
+      sdDone ? h("span", { class: "pill ok", text: "Đã hoàn thành" }) : null),
+    h("div", { class: "rm-tasks" }, sd.tasks.map((t, k) => {
+      const ok = rmTaskDone(lang, t);
+      return h("div", { class: "rm-task" + (ok ? " ok" : "") },
+        h("button", { class: "rm-check", type: "button", "aria-label": ok ? "Đã xong" : "Đánh dấu đã xong", disabled: !!(t.node || t.test), title: t.node || t.test ? "Tự đánh dấu khi bạn Đạt bài" : "Bấm để đánh dấu đã xong",
+          onclick: () => { rmDone[t.id] = !rmDone[t.id]; saveRm(); if (rmDayDone(lang, sd) && !rmDone["day:" + lang + ":" + sd.n]) { rmDone["day:" + lang + ":" + sd.n] = true; saveRm(); addXP(20); sfx("win"); confetti(); toast("Xong Ngày " + sd.n + "! +20 XP"); } render(); } }, ok ? "✓" : String(k + 1)),
+        h("div", { style: "flex:1;min-width:0" }, h("b", { text: t.title }), h("div", { class: "note", text: t.why })),
+        h("button", { class: "btn sm " + (ok ? "ghost" : "orange"), type: "button", onclick: () => runRmTask(lang, t) }, ok ? "Làm lại" : "Làm ngay"));
+    })),
+    h("div", { class: "row" },
+      sd.n > 1 ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { ui.rmDay = sd.n - 2; render(); } }, "← Ngày trước") : null,
+      sd.n < days.length ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { ui.rmDay = sd.n; render(); } }, "Ngày sau →") : null,
+      ui.rmDay != null && ui.rmDay !== curIdx ? h("button", { class: "btn sm", type: "button", onclick: () => { ui.rmDay = null; render(); } }, "Về hôm nay") : null));
+  root.append(todayCard);
+  // golden rules
+  root.append(h("details", { class: "panel rules", open: doneDays === 0 }, h("summary", { text: "5 nguyên tắc vàng của Giáo sư Cụt cho người mới bắt đầu" }),
+    h("ol", { class: "rules-list" }, [
+      ["Nghe trước, nói ngay.", "Trẻ em nghe hàng nghìn lần mới nói. Hãy bấm loa thật nhiều, nói to theo, đừng sợ sai."],
+      ["Ít mà đều.", "20 phút mỗi ngày tốt hơn 3 tiếng một lần mỗi tuần. Giữ chuỗi ngày học liên tục."],
+      ["Học cụm, không học lẻ.", "Học “drink coffee” thay vì chỉ “coffee”. Câu ví dụ trong app chính là cụm để học."],
+      ["Để app nhắc ôn.", "Từ mới tự vào thẻ ôn; mỗi ngày ôn thẻ đến hạn là không bao giờ quên."],
+      ["Sai thì hỏi.", "Chưa hiểu chỗ nào, gõ hỏi Giáo sư Cụt ngay trong bài. Không có câu hỏi nào ngớ ngẩn."]
+    ].map(([a, b]) => h("li", {}, h("b", { text: a + " " }), b)))));
+  // weeks grid
+  const grid = h("div", { class: "rm-weeks" });
+  for (let w = 0; w < weeks; w++) {
+    const wd = days.slice(w * 7, w * 7 + 7);
+    grid.append(h("div", { class: "rm-week" }, h("span", { class: "rm-wl", text: "Tuần " + (w + 1) }),
+      h("div", { class: "rm-days" }, wd.map((d) => {
+        const ok = rmDayDone(lang, d), cur = d.n - 1 === curIdx;
+        return h("button", { class: "rm-day" + (ok ? " ok" : "") + (cur ? " cur" : "") + (d === sd ? " sel" : ""), type: "button", title: "Ngày " + d.n + ": " + d.title, "aria-label": "Ngày " + d.n + ": " + d.title, onclick: () => { ui.rmDay = d.n - 1; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, ok ? "✓" : String(d.n));
+      }))));
+  }
+  root.append(h("div", { class: "panel stack" }, h("h2", { text: "Toàn bộ lộ trình" }), h("p", { class: "note", text: "Bấm vào một ngày để xem việc của ngày đó. Ô xanh là ngày đã xong." }), grid));
+  if (doneDays === days.length) root.append(h("div", { class: "okbox", text: "Bạn đã xong lộ trình Học từ số 0! Tiếp tục ở “Lộ trình vui” cấp Sơ cấp để lên trình độ tiếp theo." }));
+};
+const _homeRm = VIEWS.home;
+VIEWS.home = (root) => {
+  _homeRm(root);
+  const lang = L(), days = buildRoadmap(lang), doneDays = days.filter((d) => rmDayDone(lang, d)).length;
+  if (LV() > 1 && doneDays === 0) return;
+  if (doneDays === days.length) return;
+  const cur = days.find((d) => !rmDayDone(lang, d));
+  root.insertBefore(h("div", { class: "panel rm-banner" }, h("span", { class: "rm-seed", "aria-hidden": "true", text: "🌱" }),
+    h("div", { style: "flex:1;min-width:0" }, h("div", { class: "eyebrow", text: "Chưa biết gì? Bắt đầu ở đây" }), h("h3", { text: "Học từ số 0 · Ngày " + cur.n + "/" + days.length + ": " + cur.title }), h("div", { class: "note", text: cur.goal })),
+    h("button", { class: "btn orange cta", type: "button", onclick: () => { ui.rmDay = null; go("tu-so-0"); } }, doneDays ? "Học tiếp hôm nay" : "Bắt đầu ngày 1")), root.children[0] || null);
 };
 
 // ================= boot =================
