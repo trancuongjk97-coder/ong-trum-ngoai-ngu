@@ -617,6 +617,7 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .cert-prev{width:100%;border-radius:10px;box-shadow:0 6px 20px -8px rgba(0,0,0,.35);background:#f6ead0;min-height:120px}
 .cert-ic{font-size:30px;line-height:1}
 .cert-panel{border:2px solid var(--gold)}
+.look-li{width:100%;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;padding:10px 4px}.look-li:hover{background:var(--sunk)}.look-open{border:1px solid var(--line);border-radius:12px;padding:8px}
 .cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.cert-card{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.cert-thumb{width:100%;aspect-ratio:1754/1240;border-radius:8px;background:#f6ead0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #sheet .sheet:has(.cert-prev){max-width:760px}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;padding-top:10px}
@@ -5358,8 +5359,7 @@ VIEWS["tien-do"] = (root) => {
     if (fresh.length) { store.set("certSeen", seen.concat(fresh.map((a) => a.key))); setTimeout(() => { confetti(); sfx("win"); toast("🎉 Chúc mừng! Bạn vừa nhận giấy khen mới."); }, 300); }
     box.append(h("div", { class: "list" }, ach.map((a) => h("div", { class: "li" },
       h("div", { class: "main" }, h("span", { class: "cert-ic", text: "📜" }), h("div", {}, h("b", { text: certTitle(s.score) }), h("div", { class: "note", text: a.text }))),
-      h("span", { class: "pill", text: "⏳ Chờ thầy/cô duyệt" })))),
-      h("p", { class: "note", text: "Bạn đã đủ điều kiện nhận giấy khen! Thầy/cô quản lý lớp sẽ duyệt và gửi giấy khen có chữ ký cho bạn qua Zalo." }));
+      h("button", { class: "btn orange sm", type: "button", onclick: () => { const dates = store.get("certDate", {}); if (!dates[a.key]) { dates[a.key] = today(); store.set("certDate", dates); } let hsh = 0; for (const ch of S(profile.id) + a.key) hsh = (hsh * 31 + ch.charCodeAt(0)) % 1000000; certEditor({ name: S(profile.name) || "Học sinh", title: certTitle(s.score), content: a.text + ", đạt " + s.score + "/100 điểm học tập, xếp loại " + s.grade + ".", date: dates[a.key], no: String(hsh).padStart(6, "0") + "/GK" }); } }, "🏅 Xem & tải giấy khen")))));
   }
   root.insertBefore(box, root.children[2] || null);
 };
@@ -5368,6 +5368,7 @@ const _rankCert = VIEWS["xep-hang"];
 VIEWS["xep-hang"] = (root) => {
   _rankCert(root);
   root.insertBefore(certApprovalPanel(), root.children[1] || null);
+  root.insertBefore(learnerLookupPanel(), root.children[1] || null);
   const rows = managerRows(); if (!rows.length) return;
   const items = rows.map((r) => ({ r, s: studyScore(r), ach: achievementsOf(r) }));
   const open = (x) => certEditor({ manager: true, name: displayName(x.r), title: certTitle(x.s.score), content: (x.ach[0] ? x.ach[0].text : "Đã có thành tích học tập tốt") + ", đạt " + x.s.score + "/100 điểm học tập, xếp loại " + x.s.grade + "." });
@@ -5390,30 +5391,56 @@ function certInfoFor(r, a) {
 }
 function certApprovalPanel() {
   const rows = managerRows();
-  const issued = store.get("certIssued", {});
-  const all = []; rows.forEach((r) => achievementsOf(r).forEach((a) => all.push({ r, a, k: certKey(r, a) })));
-  const pending = all.filter((x) => !issued[x.k]), done = all.filter((x) => issued[x.k]);
-  const approve = (x) => (st, canvas) => {
-    const m = store.get("certIssued", {}); m[x.k] = { date: st.date, no: st.no, name: st.name, at: Date.now() }; store.set("certIssued", m);
-    closeInstall(); confetti(); sfx("win"); toast("Đã duyệt giấy khen cho " + st.name + ". Gửi ảnh cho em ấy nhé!");
-    shareCert(canvas, st.name, "Chúc mừng " + st.name + " đạt danh hiệu " + st.title + "!").catch(() => {});
-    render();
+  const log = store.get("certIssued", {}); let changed = false;
+  const all = []; rows.forEach((r) => achievementsOf(r).forEach((a) => { const k = certKey(r, a); if (!log[k]) { log[k] = { date: today(), at: Date.now(), name: displayName(r) }; changed = true; } all.push({ r, a, k, s: studyScore(r) }); }));
+  if (changed) store.set("certIssued", log);
+  all.sort((x, y) => (log[y.k].at || 0) - (log[x.k].at || 0) || y.s.score - x.s.score);
+  const isNew = (x) => Date.now() - (log[x.k].at || 0) < 7 * 864e5;
+  const copy = async () => {
+    const txt = "DANH SÁCH HỌC VIÊN XUẤT SẮC – ĐÃ NHẬN GIẤY KHEN\n" + all.map((x, i) => (i + 1) + ". " + displayName(x.r) + " – " + certTitle(x.s.score) + " (" + x.s.score + "/100, " + x.s.grade + ") – " + x.a.text + " – ngày " + new Date(log[x.k].date).toLocaleDateString("vi-VN")).join("\n");
+    try { await navigator.clipboard.writeText(txt); toast("Đã sao chép danh sách."); } catch { toast("Chưa sao chép được."); }
   };
-  const thumb = (x) => { const img = h("img", { class: "cert-thumb", alt: "Bản xem trước giấy khen của " + displayName(x.r) }); drawCertificate(certInfoFor(x.r, x.a)).then((c) => { img.src = c.toDataURL("image/jpeg", 0.8); }); return img; };
-  const panel = h("div", { class: "panel stack cert-panel" },
-    h("div", { class: "spread" }, h("h2", { text: "🏅 Giấy khen chờ duyệt" }), all.length ? h("span", { class: "pill " + (pending.length ? "or" : "ok"), text: pending.length ? pending.length + " giấy chờ bạn duyệt" : "Đã duyệt hết" }) : null),
-    h("p", { class: "note", text: "Học sinh học hết lộ trình sẽ hiện ở đây kèm bản xem trước giấy khen. Bạn xem, sửa nếu cần, rồi bấm “Duyệt & cấp” để gửi cho em ấy." }),
-    !rows.length ? h("p", { class: "note", text: !hasClaude && !(syncUrl() && settings.syncKey) ? "Máy này chưa nối Google Sheet nên chưa thấy học sinh nào. Vào Cài đặt → nhập mật khẩu quản lý để tự động lấy tiến độ của cả lớp." : "Chưa có dữ liệu học sinh." }) : !pending.length && !done.length ? h("p", { class: "note", text: "Chưa có học sinh nào học hết lộ trình." }) : null,
-    pending.length ? h("div", { class: "cert-grid" }, pending.map((x) => h("div", { class: "cert-card" }, thumb(x),
-      h("b", { text: displayName(x.r) }), h("div", { class: "note", text: x.a.text }),
-      h("div", { class: "row" },
-        h("button", { class: "btn primary sm", type: "button", onclick: async () => { const st = certInfoFor(x.r, x.a); approve(x)(st, await drawCertificate(st)); } }, "✅ Duyệt & cấp"),
-        h("button", { class: "btn ghost sm", type: "button", onclick: () => certEditor(Object.assign(certInfoFor(x.r, x.a), { onApprove: approve(x) })) }, "✏️ Xem / sửa"))))) : null,
-    done.length ? h("details", {}, h("summary", { text: "Đã cấp (" + done.length + ")" }), h("div", { class: "list" }, done.map((x) => h("div", { class: "li" },
-      h("div", { class: "main" }, h("span", { class: "cert-ic", text: "📜" }), h("div", {}, h("b", { text: displayName(x.r) }), h("div", { class: "note", text: "Cấp ngày " + new Date(issued[x.k].date).toLocaleDateString("vi-VN") + " · Số " + issued[x.k].no }))),
-      h("button", { class: "btn sm", type: "button", onclick: () => certEditor(certInfoFor(x.r, x.a)) }, "Xem lại"))))) : null);
-  return panel;
+  return h("div", { class: "panel stack cert-panel" },
+    h("div", { class: "spread" }, h("h2", { text: "🌟 Học viên xuất sắc đã nhận giấy khen" }), all.length ? h("span", { class: "pill ok", text: all.length + " học viên" + (all.filter(isNew).length ? " · " + all.filter(isNew).length + " mới tuần này" : "") }) : null),
+    h("p", { class: "note", text: "Học viên học hết lộ trình sẽ tự nhận giấy khen (ký tên Trần Xuân Cường) ngay trong app. Danh sách dưới đây ghi lại để bạn theo dõi và khen thưởng." }),
+    !rows.length ? h("p", { class: "note", text: !hasClaude && !(syncUrl() && settings.syncKey) ? "Máy này chưa nối Google Sheet nên chưa thấy học sinh nào. Vào Cài đặt → nhập mật khẩu quản lý để tự động lấy tiến độ của cả lớp." : "Chưa có dữ liệu học sinh." }) : !all.length ? h("p", { class: "note", text: "Chưa có học viên nào học hết lộ trình." }) : null,
+    all.length ? h("div", { class: "list" }, all.map((x) => h("div", { class: "li" },
+      h("div", { class: "main" }, h("span", { class: "cert-ic", text: x.s.medal || "📜" }), h("div", {},
+        h("div", { class: "row", style: "gap:8px" }, h("b", { text: displayName(x.r) }), h("span", { class: "pill acc", text: certTitle(x.s.score) }), isNew(x) ? h("span", { class: "pill or", text: "Mới" }) : null),
+        h("div", { class: "note", text: x.a.text + " · " + x.s.score + "/100 · " + x.s.grade + " · nhận ngày " + new Date(log[x.k].date).toLocaleDateString("vi-VN") }))),
+      h("button", { class: "btn sm", type: "button", onclick: () => certEditor(certInfoFor(x.r, x.a)) }, "Xem giấy khen")))) : null,
+    all.length ? h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", onclick: copy }, "📋 Sao chép danh sách")) : null);
 }
+
+// manager: look up any learner by name
+function learnerIdle(r) { const ks = Object.keys(r.days || {}).filter((k) => Object.values(r.days[k] || {}).some((v) => v > 0)).sort(); return ks.length ? Math.round((new Date(today()) - new Date(ks[ks.length - 1])) / DAY) : 99; }
+function learnerLookupPanel() {
+  const rows = managerRows();
+  const inp = h("input", { type: "search", value: ui.lookQ || "", placeholder: "Gõ tên học viên (không cần dấu)…", "aria-label": "Tìm học viên", autocomplete: "off" });
+  const out = h("div", { class: "stack" });
+  const show = () => {
+    const q = fold(inp.value).trim(); ui.lookQ = inp.value;
+    if (!q) { out.replaceChildren(h("p", { class: "note", text: rows.length ? "Có " + rows.length + " học viên. Gõ vài chữ trong tên để xem chi tiết." : "Chưa có dữ liệu học viên trên máy này." })); return; }
+    const hits = rows.filter((r) => fold(displayName(r)).includes(q) || arr(r.classes).some((c) => fold(c.name).includes(q))).slice(0, 20);
+    if (!hits.length) { out.replaceChildren(h("p", { class: "note", text: "Không tìm thấy học viên nào tên “" + inp.value + "”." })); return; }
+    out.replaceChildren(...hits.map((r) => {
+      const idle = learnerIdle(r), ev = assessLearner(r, idle), sc = studyScore(r), ach = achievementsOf(r), open = ui.lookOpen === (r.id || displayName(r));
+      const head = h("button", { class: "li look-li", type: "button", "aria-expanded": String(open), onclick: () => { ui.lookOpen = open ? null : (r.id || displayName(r)); show(); } },
+        h("div", { class: "main" }, h("span", { class: "cert-ic", text: sc.medal || "🎓" }), h("div", { style: "text-align:left" },
+          h("div", { class: "row", style: "gap:8px" }, h("b", { text: displayName(r) }), h("span", { class: "pill " + ev.cls, text: ev.label }), ach.length ? h("span", { class: "pill acc", text: "🏅 " + certTitle(sc.score) }) : null),
+          h("div", { class: "note", text: sc.score + "/100 · " + sc.grade + " · " + (idle === 0 ? "học hôm nay" : idle >= 99 ? "chưa học" : "vắng " + idle + " ngày") + " · chuỗi " + (r.streak || 0) + " ngày · " + (r.xp || 0) + " XP" + (arr(r.classes).length ? " · lớp " + arr(r.classes).map((c) => c.name).join(", ") : "") }))),
+        h("span", { "aria-hidden": "true", text: open ? "▲" : "▼" }));
+      if (!open) return head;
+      return h("div", { class: "stack look-open" }, head, learnerDetail({ r }, ev),
+        ach.length ? h("div", { class: "row" }, ach.map((a) => h("button", { class: "btn orange sm", type: "button", onclick: () => certEditor(certInfoFor(r, a)) }, "🏅 Giấy khen: " + a.text.replace(/^Đã hoàn thành (xuất sắc )?/, "")))) : null);
+    }));
+  };
+  let t; inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(show, 150); });
+  show();
+  return h("div", { class: "panel stack" }, h("h2", { text: "🔎 Tra cứu học viên" }), inp, out);
+}
+const _qlLook = VIEWS["quan-ly"];
+VIEWS["quan-ly"] = (root) => { _qlLook(root); root.insertBefore(learnerLookupPanel(), root.children[1] || null); };
 
 // ================= boot =================
 $("#brand-logo").append(logoEl());
