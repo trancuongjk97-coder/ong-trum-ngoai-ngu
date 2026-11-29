@@ -4679,9 +4679,65 @@ function aiEntry(e) {
   if (S(e.note)) box.append(h("div", { class: "tip", text: "💡 " + S(e.note) }));
   return box;
 }
+const isPassage = (q) => { q = S(q).trim(); const zh = (q.match(/[一-鿿]/g) || []).length; return zh >= 10 || q.split(/\s+/).length >= 6 || (/[.!?。！？]\s*\S/.test(q) && q.length > 25); };
+async function gtx(text, tl) {
+  const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + tl + "&dt=t&dt=rm&q=" + encodeURIComponent(text));
+  if (!r.ok) throw { code: "net" };
+  const j = await r.json(), segs = arr(j[0]);
+  return { text: segs.filter((x) => x && x[0]).map((x) => x[0]).join(""), rom: S((segs.find((x) => x && x[0] == null && x[3]) || [])[3]), lang: S(j[2]) };
+}
+async function passageFallback(q) {
+  const sents = (q.match(/[^.!?。！？]+[.!?。！？]*/g) || [q]).map((x) => x.trim()).filter(Boolean).slice(0, 30);
+  const whole = await gtx(q, "vi"), lang = whole.lang.startsWith("zh") ? "zh" : whole.lang === "vi" ? "vi" : "en";
+  const e = { lang, sentences: [], vocab: [], grammar: [], machine: true };
+  if (lang === "vi") {
+    const [en, zh] = await Promise.all([gtx(q, "en"), gtx(q, "zh-CN")]);
+    Object.assign(e, { en: en.text, zh: zh.text, pinyin: zh.rom });
+    e.sentences = await Promise.all(sents.map(async (x) => ({ src: x, vi: (await gtx(x, "en")).text })));
+  } else {
+    e.translation = whole.text;
+    e.sentences = await Promise.all(sents.map(async (x) => { const t = await gtx(x, "vi"); return { src: x, vi: t.text, pinyin: lang === "zh" ? t.rom : "" }; }));
+  }
+  const D = buildDict(), seen = new Set(), text = lang === "vi" ? (e.en || "") + " " + (e.zh || "") : q;
+  const padded = " " + text.toLowerCase().replace(/[^a-z'一-鿿]+/g, " ") + " ";
+  for (const c of D) {
+    if (e.vocab.length >= 12 || seen.has(c.id)) continue;
+    const hit = c.lang === "zh" ? c.term.length >= 2 && text.includes(c.term) : c.term.length >= 4 && padded.includes(" " + c.term.toLowerCase() + " ");
+    if (hit) { seen.add(c.id); e.vocab.push({ term: c.term, lang: c.lang, reading: c.reading, vi: c.vi, note: c.sub }); }
+  }
+  return e;
+}
+function passageEntry(e, q) {
+  const box = h("div", { class: "panel stack ai-entry" });
+  const src = ["en", "zh"].includes(e.lang) ? e.lang : null;
+  box.append(h("div", {}, h("div", { class: "eyebrow", text: "Giáo sư Cụt dịch & giải thích" }), h("h2", { text: src === "zh" ? "Đoạn văn tiếng Trung" : src === "en" ? "Đoạn văn tiếng Anh" : "Đoạn văn tiếng Việt" })));
+  if (S(e.translation)) box.append(h("div", { class: "tip", style: "font-size:17px;line-height:1.6" }, h("b", { text: "Bản dịch: " }), S(e.translation)));
+  if (S(e.en)) box.append(h("div", { class: "ex" }, h("div", { class: "row", style: "gap:6px" }, langTag("en"), spk(e.en, "en"), h("span", { text: S(e.en) }))));
+  if (S(e.zh)) box.append(h("div", { class: "ex" }, h("div", { class: "stack", style: "gap:2px" }, h("div", { class: "row", style: "gap:6px" }, langTag("zh"), spk(e.zh, "zh"), h("span", { class: "zh", text: S(e.zh) })), S(e.pinyin) ? h("div", { class: "note" }, pinyinEl(e.pinyin)) : null)));
+  if (arr(e.sentences).length) box.append(h("div", { class: "eyebrow", text: "Từng câu một" }), ...arr(e.sentences).slice(0, 30).map((x, i) => h("div", { class: "ex" }, h("div", { class: "stack", style: "gap:3px" },
+    h("div", { class: "row", style: "gap:6px;align-items:flex-start" }, h("b", { text: (i + 1) + "." }), src ? spk(x.src, src) : null, h("span", { class: src === "zh" ? "zh" : "", style: "font-weight:600", text: S(x.src) })),
+    S(x.pinyin) ? h("div", { class: "note" }, pinyinEl(x.pinyin)) : null,
+    h("div", { class: "vi", text: "→ " + S(x.vi) }),
+    S(x.explain) ? h("div", { class: "note", text: "💡 " + S(x.explain) }) : null))));
+  if (arr(e.vocab).length) {
+    box.append(h("div", { class: "eyebrow", text: "Từ vựng đáng học" }));
+    box.append(h("div", { class: "list" }, arr(e.vocab).slice(0, 20).map((w) => {
+      const lang = w.lang === "zh" || /[一-鿿]/.test(S(w.term)) ? "zh" : "en";
+      const c = { id: lang + ":" + (lang === "en" ? S(w.term).toLowerCase() : S(w.term)), lang, term: S(w.term), reading: S(w.reading), vi: S(w.vi), sub: S(w.note) };
+      return h("div", { class: "li" }, h("div", { class: "main" }, spk(c.term, lang), h("div", {},
+        h("div", { class: "row", style: "gap:8px" }, h("b", { class: lang === "zh" ? "zh" : "", text: c.term }), h("span", { class: "note", text: c.reading })),
+        h("div", { text: c.vi }), c.sub ? h("div", { class: "note", text: c.sub }) : null)),
+        h("button", { class: "btn sm", type: "button", disabled: hasCard(c.id), onclick: (ev) => { addCards([c]); ev.currentTarget.textContent = "Đã thêm"; ev.currentTarget.disabled = true; } }, hasCard(c.id) ? "Đã thêm" : "+ Thẻ"));
+    })));
+  }
+  if (arr(e.grammar).length) box.append(h("div", { class: "eyebrow", text: "Ngữ pháp trong đoạn" }), ...arr(e.grammar).slice(0, 8).map((g) => h("div", { class: "ex" }, h("div", {}, h("b", { text: S(g.point) }), h("div", { class: "note", text: S(g.explain) })))));
+  if (S(e.summary)) box.append(h("div", { class: "tip", text: "📝 Ý chính: " + S(e.summary) }));
+  if (e.machine) box.append(h("p", { class: "note", text: "Đây là bản dịch máy kèm từ vựng có sẵn trong app. Muốn Giáo sư giải thích ngữ pháp từng câu, hãy mở app trong Claude hoặc thêm API key ở Cài đặt." }));
+  return box;
+}
 VIEWS["tra-tu"] = (root) => {
-  root.append(header("Tra từ", "Gõ tiếng Việt, tiếng Anh, chữ Hán hoặc pinyin. App tìm trong hơn 2.300 từ có sẵn (không cần mạng); không có thì hỏi Giáo sư Cụt."));
-  const inp = h("input", { type: "search", id: "dict-q", value: ui.dictQ || "", placeholder: "Ví dụ: kiên nhẫn · patience · 耐心 · nai xin", autocomplete: "off", "aria-label": "Từ cần tra" });
+  root.append(header("Tra từ", "Gõ tiếng Việt, tiếng Anh, chữ Hán hoặc pinyin. App tìm trong hơn 2.300 từ có sẵn (không cần mạng). Dán cả một đoạn văn thì Giáo sư Cụt dịch và giải thích từng câu."));
+  const inp = h("input", { type: "search", id: "dict-q", value: ui.dictQ || "", placeholder: "Gõ 1 từ, hoặc dán cả đoạn văn để dịch & giải thích", autocomplete: "off", "aria-label": "Từ cần tra" });
   const results = h("div"), aiBox = h("div");
   let ctl;
   const askAI = async (q) => {
@@ -4696,8 +4752,34 @@ Trả về DUY NHẤT JSON: {"vi":"nghĩa tiếng Việt ngắn gọn","pos":"t�
       dictHist.unshift({ q, at: Date.now() }); dictHist.splice(12); store.set("dictHist", dictHist);
     } catch (err) { if (!(err && err.code === "cancelled")) aiBox.replaceChildren(h("div", { class: "err", text: errText(err) })); }
   };
+  const explain = async (q) => {
+    q = S(q).trim(); if (!q) return;
+    ctl?.abort(); ctl = new AbortController(); results.replaceChildren();
+    aiBox.replaceChildren(h("div", { class: "panel" }, thinking("Giáo sư đang dịch và giải thích đoạn văn…")));
+    const prompt = `Bạn là giáo sư ngôn ngữ dạy tiếng Anh và tiếng Trung cho người Việt mới học. Hãy dịch và giải thích đoạn văn sau thật dễ hiểu:
+«${q.slice(0, 2500)}»
+Trả về DUY NHẤT JSON:
+{"lang":"en|zh|vi (ngôn ngữ gốc của đoạn)",
+"translation":"bản dịch tiếng Việt tự nhiên, trôi chảy của cả đoạn (nếu đoạn gốc là tiếng Việt thì để trống)",
+"en":"nếu đoạn gốc là tiếng Việt hoặc tiếng Trung: bản dịch tiếng Anh; nếu gốc là tiếng Anh: để trống",
+"zh":"nếu đoạn gốc là tiếng Việt hoặc tiếng Anh: bản dịch tiếng Trung giản thể; nếu gốc là tiếng Trung: để trống",
+"pinyin":"pinyin có dấu của trường zh (nếu có)",
+"sentences":[{"src":"câu gốc","pinyin":"pinyin có dấu nếu câu gốc là tiếng Trung, ngược lại để trống","vi":"nghĩa tiếng Việt","explain":"1 câu tiếng Việt giải thích cấu trúc/cụm từ khó trong câu"}],
+"vocab":[{"term":"từ/cụm từ tiếng Anh hoặc tiếng Trung đáng học trong đoạn","lang":"en|zh","reading":"IPA nếu tiếng Anh, pinyin có dấu nếu tiếng Trung","vi":"nghĩa","note":"ghi chú ngắn (từ loại, Hán Việt...)"}],
+"grammar":[{"point":"tên điểm ngữ pháp","explain":"giải thích ngắn bằng tiếng Việt, dẫn câu trong đoạn"}],
+"summary":"1–2 câu tiếng Việt tóm tắt ý chính"}
+Chia mọi câu trong đoạn vào "sentences" (tối đa 30). 5–12 từ vựng, 1–4 điểm ngữ pháp. Nếu đoạn gốc là tiếng Việt thì "sentences.src" là câu tiếng Việt, "vi" là bản dịch tiếng Anh của câu đó, và vocab lấy từ bản dịch.`;
+    const sig = ctl.signal;
+    try { const e = await askJSON(prompt, "default", sig); aiBox.replaceChildren(passageEntry(e, q)); }
+    catch (err) {
+      if (err && err.code === "cancelled") return;
+      try { const e = await passageFallback(q); if (!sig.aborted) aiBox.replaceChildren(passageEntry(e, q)); }
+      catch { if (!sig.aborted) aiBox.replaceChildren(h("div", { class: "err", text: navigator.onLine ? errText(err) : "Cần có mạng để dịch đoạn văn." })); }
+    }
+  };
   const run = () => {
     const q = S(inp.value); ui.dictQ = q; aiBox.replaceChildren();
+    if (isPassage(q)) { results.replaceChildren(h("div", { class: "panel spread" }, h("div", {}, h("h3", { text: "📄 Đây là một đoạn văn" }), h("p", { class: "note", text: "Giáo sư Cụt sẽ dịch cả đoạn, giải thích từng câu, từ vựng và ngữ pháp." })), h("button", { class: "btn orange", type: "button", onclick: () => explain(q) }, "🤖 Dịch & giải thích"))); return; }
     if (!q) { results.replaceChildren(dictHist.length ? h("div", { class: "panel stack" }, h("div", { class: "eyebrow", text: "Bạn đã tra gần đây" }), h("div", { class: "chips" }, dictHist.map((x) => h("button", { class: "schip", type: "button", onclick: () => { inp.value = x.q; run(); } }, x.q)))) : h("p", { class: "note", text: "Mẹo: bấm 🔍 Tra từ trên đầu trang để tra nhanh ở bất kỳ đâu." })); return; }
     const found = searchDict(q);
     results.replaceChildren(h("div", { class: "panel stack" },
@@ -4706,7 +4788,8 @@ Trả về DUY NHẤT JSON: {"vi":"nghĩa tiếng Việt ngắn gọn","pos":"t�
       found.length ? h("div", { class: "list" }, found.map(dictRow)) : h("p", { class: "note", text: "Bấm “Hỏi Giáo sư” để AI tra cả tiếng Anh và tiếng Trung cho bạn." })));
   };
   let t; inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 180); });
-  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const f = searchDict(inp.value); if (!f.length) askAI(inp.value); else run(); } });
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (isPassage(inp.value)) { explain(inp.value); return; } const f = searchDict(inp.value); if (!f.length) askAI(inp.value); else run(); } });
+  inp.addEventListener("paste", (e) => { const txt = e.clipboardData && e.clipboardData.getData("text"); if (!txt || !isPassage(txt)) return; e.preventDefault(); inp.value = txt.replace(/\s+/g, " ").trim(); ui.dictQ = inp.value; clearTimeout(t); explain(inp.value); });
   root.append(h("div", { class: "searchbar dict-bar" }, inp, h("button", { class: "btn primary", type: "button", onclick: run }, "Tra")), aiBox, results);
   run();
   setTimeout(() => inp.focus(), 30);
