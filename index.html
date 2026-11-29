@@ -2720,15 +2720,21 @@ async function resolveNames(rows) {
   try { const ps = await userNs.profiles(ids); ids.forEach((id) => { mgrNames[id] = (ps[id] && ps[id].name) || ""; }); if (current === "quan-ly") render(); } catch {}
 }
 function scheduleSync(soon) { try { clearTimeout(syncT); syncT = setTimeout(doSync, soon ? 1500 : 6000); } catch {} }
+const syncUrl = () => S(settings.syncUrl || window.SYNC_URL || "");
 async function doSync() {
-  if (!dbNs || !myUid) return;
-  const rep = buildReport(); rep.uid = myUid;
+  const useDb = !!(dbNs && myUid), url = syncUrl();
+  if (!useDb && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return;
+  const rep = buildReport(); if (useDb) rep.uid = myUid;
   const sig = JSON.stringify(Object.assign({}, rep, { updated: 0 }));
   if (sig === lastSent) return;
   const wait = 45000 - (Date.now() - lastSyncAt);
   if (wait > 0) { syncT = setTimeout(doSync, wait); return; }
   lastSyncAt = Date.now();
-  try { await dbNs.doc("progress/" + myUid).set(rep); lastSent = sig; syncState = "ok"; }
+  try {
+    if (useDb) await dbNs.doc("progress/" + myUid).set(rep);
+    else await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rep) });
+    lastSent = sig; syncState = "ok";
+  }
   catch (e) { syncState = (e && e.code) || "error"; }
   if (current === "tien-do") { const el = $("#sync-state"); if (el) el.textContent = syncLabel(); }
 }
@@ -2797,7 +2803,7 @@ VIEWS["tien-do"] = (root) => {
         h("tbody", {}, [...days].reverse().map((k) => { const d = dayStats(k); return h("tr", {}, h("td", { text: k.slice(8) + "/" + k.slice(5, 7) }), [d.min, d.xp, d.lessons, d.cards, d.listen, d.speak, d.write, d.read].map((v) => h("td", { text: String(v) }))); })))))));
   const rep = buildReport();
   const share = h("div", { class: "panel stack" }, h("h2", { text: "Gửi báo cáo cho người quản lý" }));
-  if (dbNs && myUid) {
+  if ((dbNs && myUid) || syncUrl()) {
     share.append(h("p", { id: "sync-state", text: syncLabel() }), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { lastSyncAt = 0; lastSent = ""; doSync().then(() => toast(syncState === "ok" ? "Đã gửi." : "Chưa gửi được.")); } }, "Gửi ngay")));
   } else {
     const text = "Báo cáo học tập Ông Trùm Ngoại Ngữ\n" + rep.name + (rep.group ? " · " + rep.group : "") + " · " + new Date().toLocaleDateString("vi-VN") +
@@ -3288,11 +3294,13 @@ function whenLabel(d) {
 }
 const b64u = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
-const classCode = (c) => b64u(JSON.stringify({ i: c.id, n: c.name, t: c.teacher || "", d: c.days, h: c.time, m: c.dur || 60, x: c.note || "" }));
+const classCode = (c) => b64u(JSON.stringify(Object.assign({ i: c.id, n: c.name, t: c.teacher || "", d: c.days, h: c.time, m: c.dur || 60, x: c.note || "" }, !hasClaude && syncUrl() ? { s: syncUrl() } : {})));
 function parseClassCode(text) {
   const m = String(text || "").match(/lop-([A-Za-z0-9_-]{10,})/) || String(text || "").trim().match(/^([A-Za-z0-9_-]{10,})$/);
   if (!m) return null;
-  try { const o = JSON.parse(unb64u(m[1])); if (!o.i || !o.n || !Array.isArray(o.d)) return null; return { id: S(o.i), name: S(o.n), teacher: S(o.t), days: o.d.map(Number).filter((d) => d >= 0 && d <= 6), time: S(o.h) || "19:00", dur: Number(o.m) || 60, note: S(o.x) }; } catch { return null; }
+  try { const o = JSON.parse(unb64u(m[1])); if (!o.i || !o.n || !Array.isArray(o.d)) return null;
+    if (o.s && /^https:\/\/script\.google(usercontent)?\.com\//.test(o.s) && !hasClaude && settings.syncUrl !== o.s) { settings.syncUrl = o.s; saveSettings(); lastSent = ""; scheduleSync(true); }
+    return { id: S(o.i), name: S(o.n), teacher: S(o.t), days: o.d.map(Number).filter((d) => d >= 0 && d <= 6), time: S(o.h) || "19:00", dur: Number(o.m) || 60, note: S(o.x) }; } catch { return null; }
 }
 const inviteLink = (c) => APP_URL + "#lop-" + classCode(c);
 function registerClass(c) {
@@ -4409,6 +4417,75 @@ function examSpeaking(run, s, si) {
   return box;
 }
 
+// ================= automatic progress via the manager's Google Sheet (installed app) =================
+const connectLink = () => APP_URL + "#ket-noi-" + b64u(syncUrl());
+function handleConnect() {
+  const m = location.hash.match(/^#ket-noi-([A-Za-z0-9_-]{10,})/);
+  if (!m) return false;
+  try {
+    const url = unb64u(m[1]);
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) throw 0;
+    settings.syncUrl = url; saveSettings(); lastSent = ""; lastSyncAt = 0; scheduleSync(true);
+    toast("Đã kết nối với lớp học. Tiến độ của bạn sẽ tự gửi cho thầy cô.");
+  } catch { toast("Link kết nối không đúng."); }
+  try { history.replaceState(null, "", "#home"); } catch {}
+  return true;
+}
+let sheetFetchedAt = 0, sheetErr = "";
+async function fetchSheet(force) {
+  const url = syncUrl(), key = S(settings.syncKey);
+  if (!url || !key || (!force && Date.now() - sheetFetchedAt < 60000)) return;
+  sheetFetchedAt = Date.now();
+  try {
+    const r = await fetch(url + (url.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(key));
+    const d = await r.json();
+    if (!d.ok) { sheetErr = d.error === "wrong_key" ? "Sai mật khẩu quản lý." : "Google Sheet báo lỗi."; }
+    else {
+      sheetErr = "";
+      const saved = store.get("reports", {});
+      for (const row of arr(d.rows)) if (row && row.id && (!saved[row.id] || (saved[row.id].updated || 0) <= (row.updated || 0))) saved[row.id] = row;
+      store.set("reports", saved);
+    }
+  } catch { sheetErr = "Không tải được dữ liệu từ Google Sheet. Kiểm tra mạng và link."; }
+  if (current === "quan-ly") render();
+}
+function sheetPanel() {
+  const urlIn = h("input", { type: "text", id: "sync-url", value: settings.syncUrl || "", placeholder: "https://script.google.com/macros/s/…/exec" });
+  const keyIn = h("input", { type: "password", id: "sync-key", value: settings.syncKey || "", placeholder: "Mật khẩu quản lý (đặt trong Google Apps Script)", autocomplete: "off" });
+  const st = h("div");
+  const linked = !!syncUrl();
+  return h("div", { class: "panel stack" }, h("h2", { text: "Tự động xem tiến độ (Google Sheet)" }),
+    h("p", { class: "note", text: "Nối app với Google Sheet của bạn: học viên học đến đâu, tiến độ tự ghi vào Sheet, không cần gửi báo cáo. Chỉ ai có mật khẩu quản lý mới xem được. Cách cài đặt có trong file HUONG-DAN.md (khoảng 5 phút)." }),
+    h("label", { class: "field" }, h("span", { text: "Link Web App của Google Apps Script" }), urlIn),
+    h("label", { class: "field" }, h("span", { text: "Mật khẩu quản lý" }), keyIn),
+    h("div", { class: "row" },
+      h("button", { class: "btn primary", type: "button", onclick: async () => {
+        const u = S(urlIn.value); if (u && !/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { toast("Link phải bắt đầu bằng https://script.google.com/"); return; }
+        settings.syncUrl = u; settings.syncKey = S(keyIn.value); saveSettings();
+        st.replaceChildren(thinking("Đang kiểm tra kết nối…"));
+        try { const r = await (await fetch(u + "?ping=1")).json(); if (!r.ok) throw 0; sheetFetchedAt = 0; await fetchSheet(true); st.replaceChildren(h("div", { class: sheetErr ? "err" : "okbox", text: sheetErr || "Kết nối thành công! Gửi link mời bên dưới cho học viên." })); }
+        catch { st.replaceChildren(h("div", { class: "err", text: "Chưa kết nối được. Kiểm tra lại link và quyền truy cập “Bất kỳ ai” khi triển khai Web App." })); }
+        render();
+      } }, "Lưu & kiểm tra")),
+    st,
+    linked ? h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "eyebrow", text: "Link mời học viên (gửi qua Zalo)" }),
+      h("p", { class: "note", text: "Học viên bấm link này một lần là app của họ tự gửi tiến độ cho bạn. Link mời vào lớp cũng tự kèm kết nối này." }),
+      h("div", { class: "linkbox" }, h("input", { type: "text", readonly: true, value: connectLink(), onclick: (e) => e.target.select(), "aria-label": "Link kết nối" }),
+        h("button", { class: "btn", type: "button", onclick: () => { const t = "Mời bạn học cùng lớp trên app Ông Trùm Ngoại Ngữ. Bấm link để bắt đầu: " + connectLink(); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard?.writeText(t).then(() => toast("Đã sao chép lời mời.")); } }, "Gửi / sao chép"))) : null);
+}
+const _cdSheet = VIEWS["cai-dat"];
+VIEWS["cai-dat"] = (root) => { _cdSheet(root); if (!hasClaude && isManager()) root.append(sheetPanel()); };
+const _qlSheet = VIEWS["quan-ly"];
+VIEWS["quan-ly"] = (root) => {
+  if (!hasClaude && syncUrl() && settings.syncKey) fetchSheet(false);
+  _qlSheet(root);
+  if (hasClaude) return;
+  const info = syncUrl() && settings.syncKey
+    ? h("div", { class: sheetErr ? "err" : "okbox" }, sheetErr || ("Đang tự động lấy tiến độ từ Google Sheet" + (sheetFetchedAt ? " · cập nhật lúc " + new Date(sheetFetchedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "") + ". "), h("button", { class: "btn sm", type: "button", onclick: () => fetchSheet(true) }, "Tải lại"))
+    : h("div", { class: "callout" }, h("b", { text: "Muốn tự động thấy tiến độ, không cần học viên gửi báo cáo?" }), h("span", {}, " Nối app với Google Sheet trong ", h("a", { href: "#cai-dat", onclick: (e) => { e.preventDefault(); go("cai-dat"); } }, "Cài đặt"), "."));
+  root.insertBefore(info, root.children[1] || null);
+};
+
 // ================= boot =================
 $("#brand-logo").append(logoEl());
 const setBarH = () => document.documentElement.style.setProperty("--bar-h", Math.round($(".bar").getBoundingClientRect().height) + "px");
@@ -4424,6 +4501,7 @@ $("#nudge-x").onclick = () => { $("#nudge").hidden = true; store.set("nudgeOff",
 syncInstallBtn();
 renderName();
 $("#me-btn").onclick = () => go("tien-do");
+handleConnect();
 const invited = handleInvite();
 if (!invited && !S(profile.name) && !hasClaude && !store.get("nameSkip", false)) setTimeout(() => { if ($("#sheet").hidden) askName(); }, 600);
 setTimeout(checkReminders, 1500);
@@ -4432,7 +4510,7 @@ $("#brand").onclick = () => go("home");
 $("#lang-en").onclick = () => { settings.lang = "en"; saveSettings(); ui.topic = 0; ui.gram = null; go(current === "han-tu" ? "chu-cai" : current, true); };
 $("#lang-zh").onclick = () => { settings.lang = "zh"; saveSettings(); ui.topic = 0; ui.gram = null; go(current, true); };
 $("#level").onchange = (e) => { settings.level = Number(e.target.value) || 1; saveSettings(); ui.topic = 0; ui.gram = null; ui.listenI = 0; ui.speakI = 0; ui.readI = 0; ui.writeI = 0; ui.wState = null; render(); showLevelGuide(); };
-window.addEventListener("hashchange", () => { if (/^#lop-/.test(location.hash)) { handleInvite(); return; } const id = location.hash.slice(1); if (id && id !== current) go(id); });
+window.addEventListener("hashchange", () => { if (/^#ket-noi-/.test(location.hash)) { handleConnect(); go("home"); return; } if (/^#lop-/.test(location.hash)) { handleInvite(); return; } const id = location.hash.slice(1); if (id && id !== current) go(id); });
 go(location.hash.slice(1) || "home");
 if (window.__PWA__ && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
 })();
