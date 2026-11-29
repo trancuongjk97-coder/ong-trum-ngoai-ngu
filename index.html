@@ -18,7 +18,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
 <style>
 /* Layout: sticky brand bar (language + level switch) over a two-column app: section rail on the left, lesson canvas on the right; rail becomes a scrolling chip strip on phones. Palette from the penguin: ice blue, navy, beak orange. */
 :root{
@@ -269,6 +269,190 @@ textarea{resize:vertical;min-height:110px;line-height:1.6}
 .composer{display:flex;gap:8px}
 .composer textarea{min-height:46px;height:46px}
 
+/* ===== Fun layer ===== */
+:root{--sea1:#cfeeff;--sea2:#eaf7ff;--ice:#ffffff;--lock:#cdd9e5;--lockd:#a9b8c8;--gold:#ffc93c;--goldd:#d9a21a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sea1:#0f2a4a;--sea2:#0c1a30;--ice:#1b2a47;--lock:#2a3a57;--lockd:#1c2840;--gold:#f5b92e;--goldd:#a87a10}}
+:root[data-theme="dark"]{--sea1:#0f2a4a;--sea2:#0c1a30;--ice:#1b2a47;--lock:#2a3a57;--lockd:#1c2840;--gold:#f5b92e;--goldd:#a87a10}
+.btn.cta{font-size:16px;padding:12px 22px;border-radius:14px;border-bottom-width:4px;font-weight:700}
+.btn.primary.cta{border-bottom-color:color-mix(in srgb,var(--accent) 70%,#000)}
+.btn.orange.cta{border-bottom-color:#c46a00}
+.btn.cta:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.btn.cta.ok-c{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.cta.bad-c{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.danger-on{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ok-btn{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad-btn{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.tok{border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 14px;background:var(--surface);font-weight:700;font-size:17px;color:var(--ink);transition:transform .08s}
+.tok:hover{border-color:var(--accent)}
+.tok:active{transform:translateY(2px);border-bottom-width:2px}
+.tok.zh{font-size:21px}
+.opt{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;display:flex;gap:10px;align-items:center;font-weight:600}
+.opt .k{font-size:12px;color:var(--muted);border:1.5px solid var(--line);border-radius:6px;padding:0 6px;flex:none;font-weight:700}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+.stars{display:inline-flex;gap:2px}
+.stars i{width:16px;height:16px;display:inline-block}
+.stars.big i{width:40px;height:40px}
+.stars svg{width:100%;height:100%;fill:var(--lock)}
+.stars i.on svg{fill:var(--gold)}
+.fb{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px;border:2px solid}
+.fb.ok{background:var(--ok-soft);border-color:var(--ok)}
+.fb.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb .fb-peng{width:46px;height:46px;flex:none}
+.fb .msg{min-width:0}
+.fb .msg > b{font-family:var(--f-display);font-size:19px;display:block}
+.fb.ok .msg > b{color:var(--ok)}.fb.bad .msg > b{color:var(--bad)}
+.selfcheck{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;background:var(--sunk);border-radius:14px;padding:14px}
+.selfcheck .sol{font-size:24px;font-weight:700}
+.selfcheck .sol.zh{font-size:34px}
+/* rank card */
+.rank{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.ring{--p:0;width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p)*1%),var(--sunk) 0);display:grid;place-items:center}
+.ring > span{width:70px;height:70px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring b{font-family:var(--f-display);font-size:24px}
+.ring small{font-size:10px;color:var(--muted)}
+.xpbar{height:12px;background:var(--sunk);border-radius:999px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#62b6ff);border-radius:999px}
+.flame{display:flex;flex-direction:column;align-items:center;background:var(--orange-soft);border-radius:16px;padding:10px 14px;min-width:84px}
+.flame b{font-family:var(--f-display);font-size:30px;line-height:1;color:var(--orange)}
+.flame small{font-size:11px;color:var(--muted);text-align:center}
+/* journey */
+.journey{border-radius:24px;background:linear-gradient(180deg,var(--sea1),var(--sea2));padding:6px 16px 30px;position:relative;overflow:hidden}
+.journey::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.35) 0 2px,transparent 3px),radial-gradient(circle at 75% 60%,rgba(255,255,255,.3) 0 2px,transparent 3px);background-size:140px 120px,180px 160px;pointer-events:none}
+.unit{position:relative;display:flex;flex-direction:column;align-items:stretch;margin-top:18px}
+.unit-head{border-radius:18px;padding:14px 18px;color:#fff;background:var(--uc);display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px 0 var(--ucd)}
+.unit-head small{opacity:.9;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.unit-head h3{color:#fff;font-size:20px}
+.unit-prog{background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 0 8px}
+.node-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(calc(var(--x) * min(110px, 24vw)))}
+.node{width:80px;height:72px;border:0;border-radius:50% / 46%;cursor:pointer;display:grid;place-items:center;background:var(--uc);color:#fff;box-shadow:0 8px 0 var(--ucd),0 14px 20px -8px rgba(0,30,70,.4);transition:transform .1s}
+.node:active{transform:translateY(5px);box-shadow:0 3px 0 var(--ucd)}
+.node svg{width:32px;height:32px}
+.node > span{display:inline-flex}
+.node.locked{background:var(--lock);box-shadow:0 8px 0 var(--lockd);color:var(--muted);cursor:not-allowed}
+.node.done{background:var(--gold);box-shadow:0 8px 0 var(--goldd);color:#5a3d00}
+.node.chest:not(.locked){width:92px;height:80px}
+.node.cur{outline:4px solid rgba(255,255,255,.9);outline-offset:6px;animation:float 1.8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.node-label{font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);padding:2px 10px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.peng{position:absolute;top:-14px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.peng.right{left:calc(100% + 14px)}.peng.left{right:calc(100% + 14px)}
+.peng .peng-img{width:62px;height:62px;animation:float 2.2s ease-in-out infinite}
+.peng-say{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+/* lesson */
+.in-lesson .rail{display:none}
+.in-lesson .shell{grid-template-columns:minmax(0,1fr)}
+.lesson{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-bottom:130px}
+.ltop{display:flex;align-items:center;gap:12px}
+.lbar{flex:1;height:16px;background:var(--sunk);border-radius:999px;overflow:hidden}
+.lbar i{display:block;height:100%;background:linear-gradient(90deg,#62d495,#22b07d);border-radius:999px;transition:width .35s}
+.combo{font-family:var(--f-display);font-weight:800;color:var(--orange);white-space:nowrap}
+.xpchip{font-weight:800;font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.lcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 20px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;min-width:0}
+.lcard.left{align-items:flex-start;text-align:left}
+.lcard .badge{background:var(--orange);color:#fff;font-weight:800;font-size:11px;padding:3px 10px;border-radius:999px;letter-spacing:.08em}
+.lask{font-family:var(--f-display);font-size:23px;font-weight:700;line-height:1.25}
+.q-term{font-size:40px;font-weight:700;font-family:var(--f-display)}
+.q-term.zh{font-family:var(--f-zh);font-size:56px;font-weight:500}
+.q-text{font-size:22px;font-weight:600;max-width:32ch}
+.q-text.zh{font-family:var(--f-zh);font-size:28px}
+.lopts{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lopts .opt.zh span:last-child{font-family:var(--f-zh);font-size:22px}
+.play-big{width:84px;height:84px;border-radius:24px;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 65%,#000)}
+.play-big:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 65%,#000)}
+.play-big svg{width:38px;height:38px}
+.newword{display:flex;flex-direction:column;align-items:center;gap:10px}
+.nw-term{font-family:var(--f-display);font-size:46px;font-weight:800;line-height:1.1}
+.nw-term.zh{font-family:var(--f-zh);font-size:72px;font-weight:500}
+.nw-vi{font-size:22px;font-weight:700}
+.nw-ex{display:flex;flex-direction:column;gap:2px;background:var(--sunk);border-radius:12px;padding:10px 14px}
+.bubble-line{display:flex;gap:10px;align-items:center;justify-content:center}
+.mini-peng{width:52px;height:52px;flex:none}
+.lfoot{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lfoot-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.lfoot .mini{width:46px;height:46px;flex:none}
+.lfoot .msg{flex:1;min-width:0}
+.lfoot .msg b{font-family:var(--f-display);font-size:20px;display:block}
+.lfoot.ok{background:var(--ok-soft);border-color:var(--ok)}.lfoot.ok .msg b{color:var(--ok)}
+.lfoot.bad{background:var(--bad-soft);border-color:var(--bad)}.lfoot.bad .msg b{color:var(--bad)}
+.summary .sum-peng{width:120px;height:120px}
+.sum-peng{width:96px;height:96px;margin:0 auto}
+.sum-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:440px}
+.sum-stats > div{border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column}
+.sum-stats b{font-family:var(--f-display);font-size:26px;color:var(--accent)}
+.sum-stats span{font-size:12px;color:var(--muted)}
+/* writing */
+.write-card{display:flex;flex-direction:column;gap:16px}
+.mission{display:flex;gap:14px;align-items:center}
+.m-peng{width:78px;height:78px;flex:none}
+.m-bubble{flex:1}
+.m-say{font-size:22px;font-weight:700;line-height:1.35}
+.dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface);padding:0;cursor:pointer}
+.dot.ok{background:var(--ok);border-color:var(--ok)}
+.dot.on{outline:2px solid var(--accent);outline-offset:2px}
+.order{display:flex;flex-direction:column;gap:18px}
+.order-line{min-height:68px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:8px 4px 10px;border-bottom:2px solid var(--line);background:repeating-linear-gradient(transparent 0 62px,var(--line) 62px 64px)}
+.order-bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.hand{display:flex;flex-direction:column;gap:8px;width:100%}
+.hand-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swatch{width:28px;height:28px;border-radius:50%;border:3px solid var(--surface);background:var(--c);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--accent)}
+.tool{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:34px;height:32px;display:inline-grid;place-items:center;cursor:pointer;color:var(--ink);padding:0 8px;font-size:13px;font-weight:600}
+.tool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.tool.sz i{display:block;border-radius:50%;background:currentColor}
+.hand-area{position:relative;width:100%;border:2px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;touch-action:none;min-height:96px}
+.hand-area canvas{position:absolute;inset:0}
+.hand-ink{cursor:crosshair}
+.hand-guide{position:absolute;left:0;top:0;right:0;padding:0 14px;font-family:"Patrick Hand","Comic Sans MS",cursive;color:var(--ink);opacity:.16;pointer-events:none;white-space:pre-wrap;word-break:break-word;transform:translateY(5px)}
+.hand-guide.zh{display:flex;flex-wrap:wrap;padding:0;font-family:var(--f-zh);transform:none;opacity:.14}
+.hand-guide.zh span{display:inline-block;text-align:center}
+/* cards manage */
+.g-form{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > span{font-size:12px;color:var(--muted);font-weight:600}
+.edit-row{padding:12px;border:2px dashed var(--accent);border-radius:14px;margin:8px 0}
+/* progress */
+.me-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px 3px 3px;cursor:pointer;font-weight:700;color:var(--ink)}
+.me-av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
+.stats.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.chart{position:relative;width:100%;overflow-x:auto}
+.chart svg{width:100%;min-width:420px;height:auto;display:block}
+.chart .tip{position:absolute;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;width:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr.clickable{cursor:pointer}
+.tbl tr.clickable:hover td,.tbl tr.open td{background:var(--sunk)}
+.tbl tr.detail td{background:var(--sunk)}
+/* music */
+.song{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);min-width:0}
+.song.fit{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.song-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.disc{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,var(--surface) 0 5px,var(--orange) 6px 11px,#1f2a44 12px 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.08)}
+.song-t{font-family:var(--f-display);font-weight:700;font-size:18px;line-height:1.2}
+.song-t.zh{font-family:var(--f-zh);font-weight:500;font-size:21px}
+.chip.word{cursor:pointer;gap:6px}
+.chip.word:hover{border-color:var(--accent)}
+.chip.word .zh{font-size:17px}
+.song-foot{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:900px){.stats.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){
+  .rank{grid-template-columns:auto minmax(0,1fr)}
+  .flame{grid-column:1/-1;flex-direction:row;gap:8px;justify-content:center}
+  .lopts{grid-template-columns:1fr}
+  .peng{display:none}
+  .m-peng{width:56px;height:56px}
+  .m-say{font-size:19px}
+  .stats.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .me-n{display:none}
+}
+@media (prefers-reduced-motion: reduce){.node.cur,.peng .peng-img{animation:none}}
+
 /* Install */
 .install-btn{border-radius:999px;padding:7px 14px}
 .sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(10,20,40,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -334,6 +518,7 @@ textarea{resize:vertical;min-height:110px;line-height:1.6}
       <button type="button" id="lang-zh" aria-pressed="false"><span class="bd b-zh">中</span>Tiếng Trung</button>
     </div>
     <select class="level" id="level" aria-label="Trình độ"></select>
+    <button class="me-btn" id="me-btn" type="button" hidden aria-label="Tiến độ của tôi"></button>
     <button class="btn orange install-btn" id="install-btn" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Cài app
     </button>
@@ -411,6 +596,9 @@ const ICONS = {
   cards: "M7 4h12v14H7zM4 7v13h12",
   media: "M3 6h18v12H3zM10 9.5v5l4.5-2.5z",
   prof: "M12 4l10 4-10 4L2 8zM6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5",
+  music: "M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z",
+  chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  users: "M16 20v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 11a4 4 0 100-8 4 4 0 000 8zM22 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8",
   gear: "M12 9a3 3 0 100 6 3 3 0 000-6zM19 12l2-1-2-4-2 .5-1.5-1L15 4h-6l-.5 2.5-1.5 1L5 7l-2 4 2 1-2 1 2 4 2-.5 1.5 1L9 20h6l.5-2.5 1.5-1 2 .5 2-4z"
 };
 const icon = (name) => h("span", { html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ""}"/></svg>`, style: "display:inline-flex" });
@@ -456,6 +644,7 @@ let log = store.get("log", {});
 function bump(kind, n = 1) {
   const k = today(); log[k] = log[k] || {}; const key = settings.lang + ":" + kind;
   log[k][key] = (log[k][key] || 0) + n; store.set("log", log);
+  scheduleSync();
 }
 const todayCount = (kind) => ((log[today()] || {})[settings.lang + ":" + kind] || 0);
 function streak() {
@@ -635,6 +824,7 @@ function relTime(ts) {
 const SECTIONS = [
   { g: "Bắt đầu", items: [
     { id: "home", label: "Trang chủ", icon: "home" },
+    { id: "lo-trinh", label: "Lộ trình vui", icon: "path" },
     { id: "chu-cai", label: (l) => (l === "zh" ? "Pinyin & thanh điệu" : "Bảng chữ cái & IPA"), icon: "abc" },
     { id: "han-tu", label: "Hán tự", icon: "han", only: "zh" } ] },
   { g: "Kiến thức", items: [
@@ -647,11 +837,15 @@ const SECTIONS = [
     { id: "viet", label: "Viết", icon: "write" } ] },
   { g: "Ôn tập & giải trí", items: [
     { id: "on-the", label: "Ôn thẻ", icon: "cards" },
+    { id: "nghe-nhac", label: "Nghe nhạc", icon: "music" },
     { id: "giai-tri", label: "Sách · Thời sự · Phim", icon: "media" },
-    { id: "giao-su", label: "Hỏi Giáo sư Cụt", icon: "prof" },
+    { id: "giao-su", label: "Hỏi Giáo sư Cụt", icon: "prof" } ] },
+  { g: "Tiến độ", items: [
+    { id: "tien-do", label: "Tiến độ của tôi", icon: "chart" },
+    { id: "quan-ly", label: "Quản lý lớp", icon: "users" },
     { id: "cai-dat", label: "Cài đặt & cài app", icon: "gear" } ] }
 ];
-const ALL_IDS = SECTIONS.flatMap((g) => g.items.map((i) => i.id));
+const ALL_IDS = SECTIONS.flatMap((g) => g.items.map((i) => i.id)).concat(["bai-hoc"]);
 let current = "home";
 const ui = {}; // per-section sub state
 function renderRail() {
@@ -668,7 +862,9 @@ function renderRail() {
 function go(id, keepScroll) {
   if (!ALL_IDS.includes(id)) id = "home";
   if (id === "han-tu" && settings.lang !== "zh") id = "chu-cai";
+  if (id === "bai-hoc" && !lesson) id = "lo-trinh";
   current = id;
+  document.body.classList.toggle("in-lesson", id === "bai-hoc");
   try { if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id); } catch {}
   render();
   if (!keepScroll) window.scrollTo({ top: 0 });
@@ -726,14 +922,15 @@ VIEWS.home = (root) => {
   const lang = L(), D = DATA[lang];
   const lvl = LEVELS[LV() - 1];
   const greet = lang === "en"
-    ? "Chào bạn! Mình là Giáo sư Cụt. Bí quyết học nhanh: nghe trước, nói theo ngay, ôn thẻ mỗi ngày 10 phút. Ở cấp " + lvl.name + " (" + lvl.en + "), mục tiêu của bạn là: " + lvl.goal.en
+    ? "Chào " + (S(profile.name).split(/\s+/).pop() || "bạn") + "! Mình là Giáo sư Cụt. Bí quyết học nhanh: nghe trước, nói theo ngay, ôn thẻ mỗi ngày 10 phút. Ở cấp " + lvl.name + " (" + lvl.en + "), mục tiêu của bạn là: " + lvl.goal.en
     : "你好! Mình là Giáo sư Cụt. Tiếng Trung có lợi thế lớn cho người Việt: khoảng 60% từ vựng có âm Hán Việt. Ở cấp " + lvl.name + " (" + lvl.zh + "), mục tiêu của bạn là: " + lvl.goal.zh;
   root.append(h("div", { class: "hero" }, logoEl("mascot"),
     h("div", { class: "stack", style: "gap:12px" },
       h("div", {}, h("div", { class: "eyebrow", text: "Giáo sư Cụt nói" }), h("h1", { text: lang === "en" ? "Học tiếng Anh như một ông trùm" : "Học tiếng Trung như một ông trùm" })),
       h("div", { class: "bubble", text: greet }),
       h("div", { class: "row" },
-        h("button", { class: "btn primary", type: "button", onclick: () => go(LV() === 1 ? "chu-cai" : "tu-vung") }, LV() === 1 ? (lang === "en" ? "Bắt đầu từ bảng chữ cái" : "Bắt đầu từ pinyin") : "Học từ vựng hôm nay"),
+        h("button", { class: "btn orange cta", type: "button", onclick: () => go("lo-trinh") }, "Học tiếp lộ trình"),
+        LV() === 1 ? h("button", { class: "btn", type: "button", onclick: () => go("chu-cai") }, lang === "en" ? "Bảng chữ cái" : "Pinyin") : null,
         h("button", { class: "btn", type: "button", onclick: () => go("giao-su") }, "Hỏi Giáo sư")))));
 
   const due = dueCards().length;
@@ -744,6 +941,7 @@ VIEWS.home = (root) => {
     h("div", { class: "stat" }, h("b", { text: String([...done].filter((k) => k.startsWith(lang + ":")).length) }), h("span", { text: "bài đã hoàn thành" }))));
 
   const plan = [
+    { t: "Hoàn thành 1 bài trong lộ trình", sub: "3–5 phút, có điểm XP và sao", kind: "lesson", need: 1, go: "lo-trinh" },
     { t: "Ôn 10 thẻ từ vựng", sub: "Ôn ngắt quãng giúp nhớ lâu gấp nhiều lần học dồn", kind: "cards", need: 10, go: "on-the" },
     { t: "Nghe chép chính tả 5 câu", sub: "Luyện tai nghe từng âm", kind: "listen", need: 5, go: "nghe" },
     { t: "Nói nhại theo 5 câu", sub: "Shadowing: nghe xong nói theo ngay", kind: "speak", need: 5, go: "noi" },
@@ -1505,6 +1703,942 @@ VIEWS["cai-dat"] = (root) => {
         for (const k of arr(d.done)) done.add(S(k)); store.set("done", [...done]); saveCards(); toast("Đã nhập " + n + " thẻ."); } }, "Nhập"))));
 };
 
+// ================= fun layer: sound, confetti, XP =================
+const sfx = (() => {
+  let ac;
+  return (kind) => {
+    if (settings.sound === false) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const now = ac.currentTime;
+      const notes = kind === "ok" ? [660, 990] : kind === "bad" ? [240, 190] : kind === "tap" ? [520] : [523, 659, 784, 1047];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = now + i * 0.09;
+        o.type = kind === "bad" ? "square" : "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kind === "tap" ? 0.06 : 0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === "win" ? 0.3 : 0.16));
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.32);
+      });
+    } catch {}
+  };
+})();
+function confetti() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = h("canvas", { class: "confetti", "aria-hidden": "true" }); document.body.append(cv);
+  const ctx = cv.getContext("2d"), W = (cv.width = innerWidth), H = (cv.height = innerHeight);
+  const cols = ["#3a95ef", "#ff9a1f", "#ffc93c", "#22b07d", "#ff8fa6", "#8b6cf0"];
+  const ps = Array.from({ length: 150 }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.4, y: H * 0.4, vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 13 - 4, s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3 }));
+  let t = 0;
+  const tick = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of ps) { p.vy += 0.33; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.6); ctx.restore(); }
+    if (++t < 120) requestAnimationFrame(tick); else cv.remove();
+  };
+  tick();
+}
+let game = Object.assign({ xp: 0, path: { en: {}, zh: {} }, daily: {} }, store.get("game", {}));
+const saveGame = () => store.set("game", game);
+function addXP(n) { if (!n) return; game.xp += n; const k = today(); game.daily[k] = (game.daily[k] || 0) + n; saveGame(); bump("xp", n); }
+const RANKS = [[0, "Trứng cánh cụt"], [100, "Chim non"], [300, "Cánh cụt tập bơi"], [700, "Thợ lặn băng"], [1500, "Thủ lĩnh đàn"], [3000, "Ông Trùm Ngoại Ngữ"]];
+function rank(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); return { name: RANKS[i][1], at: RANKS[i][0], next: RANKS[i + 1] || null }; }
+const DAILY_GOAL = 50;
+const PRAISE = ["Tuyệt vời!", "Chính xác!", "Giỏi quá!", "Đúng rồi!", "Quá đỉnh!", "Xuất sắc!"];
+const OOPS = ["Chưa đúng rồi", "Suýt nữa thôi!", "Thử lại lần sau nhé"];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+function starsEl(n, big) { return h("span", { class: "stars" + (big ? " big" : ""), "aria-label": n + " sao" }, [1, 2, 3].map((k) => h("i", { class: k <= n ? "on" : "", html: STAR_SVG }))); }
+const feedbackEl = (ok, title, body) => h("div", { class: "fb " + (ok ? "ok" : "bad"), role: "status" }, logoEl("fb-peng"), h("div", { class: "msg" }, h("b", { text: title }), body || null));
+function armBtn(label, confirmLabel, action, cls) {
+  const b = h("button", { class: "btn sm " + (cls || ""), type: "button", text: label });
+  let armed = false, tmr;
+  b.onclick = () => {
+    if (!armed) { armed = true; b.textContent = confirmLabel; b.classList.add("danger-on"); tmr = setTimeout(() => { armed = false; b.textContent = label; b.classList.remove("danger-on"); }, 3000); return; }
+    clearTimeout(tmr); action();
+  };
+  return b;
+}
+
+// ================= handwriting pad =================
+function handPad({ lang, guide = "", showGuide = false, minRows = 2, onChange }) {
+  const zh = lang === "zh", L = zh ? 86 : 96;
+  const wrap = h("div", { class: "hand" });
+  const area = h("div", { class: "hand-area" });
+  const bg = h("canvas", { class: "hand-bg", "aria-hidden": "true" });
+  const g = h("div", { class: "hand-guide" + (zh ? " zh" : ""), "aria-hidden": "true" });
+  const cv = h("canvas", { class: "hand-ink", role: "img", "aria-label": "Ô viết tay: dùng ngón tay, bút cảm ứng hoặc chuột để viết" });
+  area.append(bg, g, cv);
+  let strokes = [], cur = null, color = "ink", size = 6, guideOn = showGuide, rows = minRows, cols = 1, W = 0, H = 0;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const colorOf = (c) => (c === "ink" ? css("--ink") || "#15213d" : c);
+  function layout() {
+    W = Math.floor(area.clientWidth) || 600;
+    if (zh) {
+      cols = Math.max(1, Math.floor(W / L));
+      const chars = [...guide];
+      g.style.width = cols * L + "px";
+      g.replaceChildren(...chars.map((c) => h("span", { text: c, style: `width:${L}px;height:${L}px;font-size:${Math.round(L * 0.74)}px;line-height:${L}px` })));
+      rows = Math.max(minRows, Math.ceil(chars.length / cols) || 1);
+    } else {
+      g.style.fontSize = Math.round(L * 0.5) + "px"; g.style.lineHeight = L + "px";
+      g.textContent = guide;
+      rows = Math.max(minRows, Math.round(g.scrollHeight / L) || 1);
+    }
+    g.style.visibility = guideOn && guide ? "visible" : "hidden";
+    H = rows * L; area.style.height = H + "px";
+    const dpr = window.devicePixelRatio || 1;
+    for (const c of [bg, cv]) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); }
+    drawBg(); redraw();
+  }
+  function drawBg() {
+    const ctx = bg.getContext("2d"); ctx.clearRect(0, 0, W, H);
+    const line = css("--line") || "#d2dfec", acc = zh ? css("--zh") : css("--accent");
+    ctx.lineWidth = 1;
+    for (let r = 0; r < rows; r++) {
+      const y0 = r * L;
+      if (zh) {
+        for (let c = 0; c < cols; c++) {
+          const x0 = c * L;
+          ctx.setLineDash([]); ctx.globalAlpha = 0.6; ctx.strokeStyle = acc; ctx.strokeRect(x0 + 0.5, y0 + 0.5, L - 1, L - 1);
+          ctx.setLineDash([3, 4]); ctx.globalAlpha = 0.32; ctx.beginPath();
+          ctx.moveTo(x0 + L / 2, y0); ctx.lineTo(x0 + L / 2, y0 + L); ctx.moveTo(x0, y0 + L / 2); ctx.lineTo(x0 + L, y0 + L / 2);
+          ctx.moveTo(x0, y0); ctx.lineTo(x0 + L, y0 + L); ctx.moveTo(x0 + L, y0); ctx.lineTo(x0, y0 + L); ctx.stroke();
+        }
+      } else {
+        const ln = (y, dash, col, a) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(W, Math.round(y) + 0.5); ctx.stroke(); };
+        ln(y0 + L * 0.24, [], line, 1); ln(y0 + L * 0.48, [6, 6], line, 1); ln(y0 + L * 0.72, [], acc, 0.7); ln(y0 + L * 0.92, [2, 5], line, 0.8);
+      }
+    }
+    ctx.globalAlpha = 1; ctx.setLineDash([]);
+  }
+  function drawStroke(ctx, s, col) {
+    ctx.strokeStyle = col || colorOf(s.color); ctx.lineWidth = s.size; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const p = s.pts; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+    if (p.length === 1) ctx.lineTo(p[0][0] + 0.1, p[0][1]);
+    for (let i = 1; i < p.length - 1; i++) { const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; ctx.quadraticCurveTo(p[i][0], p[i][1], mx, my); }
+    if (p.length > 1) ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+    ctx.stroke();
+  }
+  function redraw() { const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, W, H); for (const s of strokes) drawStroke(ctx, s); }
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} cur = { color, size: e.pointerType === "pen" && e.pressure ? size * (0.6 + e.pressure) : size, pts: [pt(e)] }; strokes.push(cur); redraw(); });
+  cv.addEventListener("pointermove", (e) => { if (!cur) return; e.preventDefault(); cur.pts.push(pt(e)); redraw(); });
+  const end = () => { if (cur) { cur = null; onChange && onChange(); } };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("pointerleave", end);
+  const tb = h("div", { class: "hand-tools" });
+  const swatch = (c, label) => h("button", { class: "swatch", type: "button", title: label, "aria-label": "Màu " + label, "aria-pressed": String(color === c), style: "--c:" + (c === "ink" ? "var(--ink)" : c),
+    onclick: (e) => { color = c; tb.querySelectorAll(".swatch").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } });
+  const sizeBtn = (s, label) => h("button", { class: "tool sz", type: "button", "aria-pressed": String(size === s), title: label, "aria-label": label,
+    onclick: (e) => { size = s; tb.querySelectorAll(".sz").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, h("i", { style: `width:${s + 4}px;height:${s + 4}px` }));
+  const guideBtn = h("button", { class: "tool txt", type: "button", "aria-pressed": String(guideOn), onclick: () => { guideOn = !guideOn; guideBtn.setAttribute("aria-pressed", String(guideOn)); g.style.visibility = guideOn && guide ? "visible" : "hidden"; } }, "Chữ mờ để tô");
+  tb.append(
+    h("div", { class: "row", style: "gap:6px" }, swatch("ink", "đen"), swatch("#1c6fe0", "xanh"), swatch("#e5484d", "đỏ"), swatch("#1b9e5a", "xanh lá")),
+    h("div", { class: "row", style: "gap:4px" }, sizeBtn(4, "Nét mảnh"), sizeBtn(7, "Nét vừa"), sizeBtn(11, "Nét đậm")),
+    h("div", { class: "row", style: "gap:4px;margin-left:auto" },
+      guide ? guideBtn : null,
+      h("button", { class: "tool txt", type: "button", onclick: () => { strokes.pop(); redraw(); onChange && onChange(); } }, "Hoàn tác"),
+      h("button", { class: "tool txt", type: "button", onclick: () => { strokes = []; redraw(); onChange && onChange(); } }, "Xoá hết")));
+  wrap.append(tb, area);
+  let lastW = 0;
+  const ro = new ResizeObserver(() => { const w = Math.floor(area.clientWidth); if (w && w !== lastW) { lastW = w; layout(); } });
+  ro.observe(area);
+  return {
+    el: wrap,
+    isEmpty: () => !strokes.length,
+    clear() { strokes = []; redraw(); onChange && onChange(); },
+    toBlob() {
+      const scale = Math.min(1, 1200 / W), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(W * scale)); c.height = Math.max(1, Math.round(H * scale));
+      const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height); x.scale(scale, scale);
+      strokes.forEach((s) => drawStroke(x, s, "#111111"));
+      return new Promise((res) => c.toBlob((b) => res(b), "image/png"));
+    }
+  };
+}
+const blobToB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+async function checkHandwriting(blob, answer, lang, signal) {
+  const prompt = `Ảnh là chữ viết tay của một học viên người Việt đang học ${lang === "zh" ? "tiếng Trung" : "tiếng Anh"}. Đáp án đúng: «${answer}».
+Hãy đọc chữ trong ảnh, so với đáp án (bỏ qua viết hoa, dấu câu và khoảng trắng). Chấm khích lệ nhưng chính xác.
+Trả về DUY NHẤT JSON: {"read":"chữ bạn đọc được trong ảnh","correct":true hoặc false,"score":số 0-10,"feedback":"1–2 câu tiếng Việt: nhận xét nét chữ, chỉ ra chữ viết sai nếu có"}`;
+  await aiReady;
+  if (sampleFn) {
+    const lim = await sampleFn.limits().catch(() => null);
+    if (!lim || !lim.images) throw { code: "images_unavailable" };
+    return sampleFn.json(prompt, { images: [blob], modelTier: "default", signal });
+  }
+  if (settings.apiKey) {
+    const data = await blobToB64(blob);
+    return parseLoose(await callApi([{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/png", data } }, { type: "text", text: prompt + "\n\nChỉ trả về JSON." }] }], "default", signal));
+  }
+  throw { code: "no_ai" };
+}
+function gradeHand(pad, answer, lang, box) {
+  box.replaceChildren(thinking("Giáo sư đang đọc chữ của bạn…"));
+  return pad.toBlob().then((blob) => checkHandwriting(blob, answer, lang)).then((r) => {
+    box.replaceChildren();
+    return { ok: !!r.correct, read: S(r.read), note: S(r.feedback) };
+  }).catch((e) => new Promise((res) => {
+    const reason = e && e.code === "no_ai" ? "" : e && e.code === "images_unavailable" ? "Chỗ này chưa chấm chữ viết tay bằng AI được. " : errText(e) + " ";
+    box.replaceChildren(h("div", { class: "selfcheck" },
+      h("div", { class: "note", text: reason + "So chữ bạn viết với đáp án rồi tự chấm:" }),
+      h("div", { class: "sol" + (lang === "zh" ? " zh" : ""), text: answer }),
+      h("div", { class: "row", style: "justify-content:center" },
+        h("button", { class: "btn ok-btn", type: "button", onclick: () => { box.replaceChildren(); res({ ok: true, self: true }); } }, "Mình viết đúng"),
+        h("button", { class: "btn bad-btn", type: "button", onclick: () => { box.replaceChildren(); res({ ok: false, self: true }); } }, "Chưa đúng"))));
+  }));
+}
+
+// ================= sentence ordering widget =================
+function orderWidget(tokens, lang, onChange) {
+  const fresh = () => shuffle(tokens.map((t, k) => ({ t, k })));
+  const st = { bank: fresh(), ans: [] };
+  const el = h("div", { class: "order" });
+  const tok = (o, fn) => h("button", { class: "tok" + (lang === "zh" ? " zh" : ""), type: "button", onclick: () => { sfx("tap"); fn(); } }, o.t);
+  const draw = () => {
+    el.replaceChildren(
+      h("div", { class: "order-line" }, st.ans.length ? st.ans.map((o, k) => tok(o, () => { st.ans.splice(k, 1); st.bank.push(o); draw(); })) : h("span", { class: "note", text: "Chạm vào các từ bên dưới để ghép câu" })),
+      h("div", { class: "order-bank" }, st.bank.map((o, k) => tok(o, () => { st.bank.splice(k, 1); st.ans.push(o); draw(); }))));
+    onChange && onChange(st);
+  };
+  draw();
+  return { el, value: () => st.ans.map((o) => o.t).join(lang === "zh" ? "" : " "), done: () => !st.bank.length, lock() { el.querySelectorAll("button").forEach((b) => (b.disabled = true)); } };
+}
+const normAns = (s, lang) => (lang === "zh" ? [...S(s)].filter(isHan).join("") : S(s).toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim());
+
+// ================= learning path =================
+ICONS.path = "M6 20c3 0 3-4 6-4s3 4 6 4M4 9.5a2.5 2.5 0 105 0 2.5 2.5 0 10-5 0M15 5.5a2.5 2.5 0 105 0 2.5 2.5 0 10-5 0M8.5 8L15 6";
+ICONS.trophy = "M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4";
+ICONS.lock = "M6 11h12v9H6zM8 11V8a4 4 0 018 0v3";
+ICONS.check = "M5 12.5l4.5 4.5L19 7";
+const NODE_KINDS = { v1: { label: "Từ mới", icon: "vocab" }, v2: { label: "Từ mới 2", icon: "vocab" }, g: { label: "Ngữ pháp", icon: "grammar" }, ls: { label: "Nghe & nói", icon: "listen" }, w: { label: "Viết", icon: "write" }, x: { label: "Thử thách", icon: "trophy" } };
+const UNIT_COLORS = [["#3a95ef", "#1f6fc4"], ["#ff9a1f", "#cf7200"], ["#22b07d", "#168559"], ["#8b6cf0", "#6447c9"], ["#ef5d8f", "#c23d6c"]];
+function pathUnits(lang, level) {
+  const D = DATA[lang], at = (list) => arr(list).filter((x) => Number(x.level) === level);
+  const topics = at(D.vocab), gram = at(D.grammar), lis = at(D.listening), spkl = at(D.speaking), wr = at(D.writing);
+  const n = topics.length || 1;
+  return topics.map((tp, u) => ({
+    u, title: S(tp.topic),
+    nodes: ["v1", "v2", "g", "ls", "w", "x"].map((k) => ({
+      id: `${lang}-${level}-${u}-${k}`, k, u, title: S(tp.topic), words: arr(tp.words),
+      gram: gram[u % Math.max(1, gram.length)], gramExtra: u === n - 1 ? gram.slice(n) : [],
+      lis: lis.filter((_, i) => i % n === u), spk: spkl.filter((_, i) => i % n === u), wr: wr.filter((_, i) => i % n === u)
+    }))
+  }));
+}
+function buildSteps(node) {
+  const lang = L();
+  const pool = arr(DATA[lang].vocab).flatMap((t) => arr(t.words)).map((w) => cardFromWord(w, lang));
+  const unitCards = node.words.map((w) => cardFromWord(w, lang));
+  const steps = [];
+  const distract = (c, key) => shuffle(pool.filter((x) => x.id !== c.id && S(x[key]) && S(x[key]) !== S(c[key]))).slice(0, 3).map((x) => x[key]);
+  const mcq = (ask, show, correct, wrongs, extra) => { const options = shuffle([correct, ...wrongs]); return Object.assign({ t: "mcq", ask, show, options, answer: options.indexOf(correct) }, extra || {}); };
+  const langName = lang === "zh" ? "tiếng Trung" : "tiếng Anh";
+  const termToVi = (c) => mcq("Từ này nghĩa là gì?", { term: c.term, reading: c.reading, audio: c.term }, c.vi, distract(c, "vi"));
+  const viToTerm = (c) => mcq("Chọn từ " + langName + " đúng", { text: c.vi }, c.term, distract(c, "term"), { termOpts: true });
+  const listenPick = (c) => mcq("Nghe và chọn từ bạn nghe được", { audio: c.term, big: true }, c.term, distract(c, "term"), { termOpts: true, autoplay: c.term });
+  const sentText = (it) => (lang === "zh" ? S(it.zh) : S(it.text));
+  const handWord = (c) => c && ({ t: "hand", ask: "Viết tay từ có nghĩa “" + c.vi + "”", answer: c.term, reading: c.reading });
+  const grammarQs = (g) => arr(g && g.quiz).map((q) => ({ t: "mcq", ask: "Chọn đáp án đúng", show: { text: S(q.q) }, options: arr(q.options).map(S), answer: Number(q.answer) }));
+  const orderStep = (it) => ({ t: "order", vi: S(it.vi), answer: S(it.answer), tokens: lang === "zh" ? arr(it.tokens).map(S) : S(it.answer).split(/\s+/) });
+  const speakStep = (it) => ({ t: "speak", text: sentText(it), py: S(it.py), vi: S(it.vi) });
+  const listenMeaning = (it) => { const correct = S(it.vi); const wrongs = shuffle(arr(DATA[lang].listening).filter((x) => S(x.vi) && S(x.vi) !== correct)).slice(0, 3).map((x) => S(x.vi)); return mcq("Nghe câu và chọn nghĩa đúng", { audio: sentText(it), big: true }, correct, wrongs, { autoplay: sentText(it) }); };
+  if (node.k === "v1" || node.k === "v2") {
+    const ws = node.k === "v1" ? unitCards.slice(0, 6) : unitCards.slice(6, 12);
+    ws.forEach((c) => steps.push({ t: "intro", c }, termToVi(c)));
+    shuffle(ws).slice(0, 2).forEach((c) => steps.push(listenPick(c)));
+    shuffle(ws).slice(0, 2).forEach((c) => steps.push(viToTerm(c)));
+    steps.push(handWord(pick(ws)));
+  } else if (node.k === "g") {
+    if (node.gram) steps.push({ t: "learn", g: node.gram }, ...grammarQs(node.gram));
+    node.wr.slice(0, 1).forEach((it) => steps.push(orderStep(it)));
+  } else if (node.k === "ls") {
+    node.lis.forEach((it) => steps.push(listenMeaning(it)));
+    node.lis.slice(0, 1).forEach((it) => steps.push({ t: "type", text: sentText(it), py: S(it.py), vi: S(it.vi) }));
+    node.spk.slice(0, 2).forEach((it) => steps.push(speakStep(it)));
+    shuffle(unitCards).slice(0, 2).forEach((c) => steps.push(listenPick(c)));
+  } else if (node.k === "w") {
+    node.wr.forEach((it) => steps.push(orderStep(it)));
+    shuffle(unitCards).slice(0, 2).forEach((c) => steps.push(handWord(c)));
+    shuffle(unitCards).slice(0, 2).forEach((c) => steps.push(viToTerm(c)));
+  } else {
+    shuffle(unitCards).slice(0, 3).forEach((c) => steps.push(termToVi(c)));
+    shuffle(unitCards).slice(0, 2).forEach((c) => steps.push(listenPick(c)));
+    [node.gram, ...node.gramExtra].forEach((g) => steps.push(...shuffle(grammarQs(g)).slice(0, 1)));
+    node.wr.slice(0, 1).forEach((it) => steps.push(orderStep(it)));
+    node.spk.slice(-1).forEach((it) => steps.push(speakStep(it)));
+    steps.push(handWord(pick(unitCards)));
+  }
+  return steps.filter((s) => s && (s.t !== "mcq" || (s.options.length >= 2 && s.answer >= 0)) && (s.t !== "hand" || s.answer));
+}
+VIEWS["lo-trinh"] = (root) => {
+  const lang = L(), lvl = LV(), units = pathUnits(lang, lvl);
+  const prog = (game.path[lang] = game.path[lang] || {});
+  const flat = units.flatMap((u) => u.nodes);
+  const curIdx = flat.findIndex((n) => !prog[n.id]);
+  const r = rank(game.xp), todayXP = game.daily[today()] || 0;
+  const pctRank = r.next ? Math.round(((game.xp - r.at) / (r.next[0] - r.at)) * 100) : 100;
+  root.append(h("div", { class: "rank panel" },
+    h("div", { class: "ring", style: `--p:${Math.min(100, Math.round((todayXP / DAILY_GOAL) * 100))}`, title: "Mục tiêu hôm nay" }, h("span", {}, h("b", { text: String(todayXP) }), h("small", { text: "/" + DAILY_GOAL + " XP" }))),
+    h("div", { class: "stack", style: "gap:6px;min-width:0" },
+      h("div", { class: "eyebrow", text: "Danh hiệu của bạn · " + game.xp + " XP" }), h("h2", { text: r.name }),
+      h("div", { class: "xpbar" }, h("i", { style: `width:${pctRank}%` })),
+      h("div", { class: "note", text: r.next ? "Còn " + (r.next[0] - game.xp) + " XP nữa lên “" + r.next[1] + "”" : "Bạn đã là Ông Trùm Ngoại Ngữ!" })),
+    h("div", { class: "flame", title: "Số ngày học liên tiếp" }, h("b", { text: String(streak()) }), h("small", { text: "ngày liên tiếp" }))));
+  root.append(header("Hành trình băng " + lvName(lvl), "Chú cánh cụt đi qua từng tảng băng. Mỗi bài chỉ 3–5 phút, xong bài này sẽ mở bài kế tiếp."));
+  if (!units.length) { root.append(h("div", { class: "empty", text: "Chưa có bài cho cấp này." })); return; }
+  const journey = h("div", { class: "journey" });
+  let gi = 0;
+  units.forEach((u, k) => {
+    const col = UNIT_COLORS[k % UNIT_COLORS.length];
+    const doneN = u.nodes.filter((n) => prog[n.id]).length;
+    const unitEl = h("section", { class: "unit", style: `--uc:${col[0]};--ucd:${col[1]}`, "aria-label": "Chặng " + (k + 1) + ": " + u.title });
+    unitEl.append(h("div", { class: "unit-head" },
+      h("div", {}, h("small", { text: "Chặng " + (k + 1) }), h("h3", { text: u.title })),
+      h("span", { class: "unit-prog", text: doneN + "/" + u.nodes.length })));
+    const nodes = h("div", { class: "nodes" });
+    u.nodes.forEach((n) => {
+      const idx = gi++, done = !!prog[n.id], unlocked = done || curIdx === -1 || idx <= curIdx, isCur = idx === curIdx;
+      const x = Math.round(Math.sin(idx * 0.9) * 100) / 100, kind = NODE_KINDS[n.k];
+      const btn = h("button", { class: "node" + (done ? " done" : unlocked ? "" : " locked") + (isCur ? " cur" : "") + (n.k === "x" ? " chest" : ""), type: "button",
+        "aria-label": kind.label + " · " + u.title + (done ? " · đã xong" : unlocked ? "" : " · chưa mở"),
+        onclick: () => { if (!unlocked) { sfx("bad"); toast("Hoàn thành bài trước để mở khoá nhé!"); return; } startLesson(n); } },
+        icon(done && n.k !== "x" ? "check" : unlocked ? kind.icon : "lock"));
+      const w = h("div", { class: "node-wrap", style: `--x:${x}` }, btn, h("span", { class: "node-label", text: kind.label }), done ? starsEl(prog[n.id]) : null);
+      if (isCur) w.append(h("div", { class: "peng " + (x > 0 ? "left" : "right") }, logoEl("peng-img"), h("span", { class: "peng-say", text: idx === 0 ? "Bắt đầu nào!" : "Học tiếp nào!" })));
+      nodes.append(w);
+    });
+    unitEl.append(nodes); journey.append(unitEl);
+  });
+  if (curIdx === -1) journey.append(h("div", { class: "panel stack", style: "text-align:center;align-items:center;margin-top:16px" },
+    starsEl(3, true), h("h2", { text: "Bạn đã chinh phục cấp " + lvName(lvl) + "!" }),
+    lvl < 4 ? h("button", { class: "btn orange cta", type: "button", onclick: () => { settings.level = lvl + 1; saveSettings(); render(); window.scrollTo({ top: 0 }); } }, "Lên cấp " + lvName(lvl + 1)) : h("p", { class: "note", text: "Bạn đã đi hết hành trình. Ôn thẻ mỗi ngày để giữ phong độ nhé!" })));
+  root.append(journey);
+  requestAnimationFrame(() => { const c = document.querySelector(".node.cur"); if (c && c.getBoundingClientRect().top > innerHeight) c.scrollIntoView({ block: "center", behavior: "smooth" }); });
+};
+
+// ================= lesson player =================
+let lesson = null;
+function startLesson(node) {
+  const steps = buildSteps(node);
+  if (!steps.length) { toast("Bài này chưa đủ dữ liệu."); return; }
+  lesson = { node, steps, i: 0, graded: 0, right: 0, xp: 0, combo: 0, best: 0 };
+  go("bai-hoc");
+}
+function renderStep(st, card, lang, ready) {
+  const isZhText = (t) => lang === "zh" && /\p{Script=Han}/u.test(S(t));
+  if (st.t === "intro") {
+    const c = st.c;
+    card.append(h("div", { class: "newword" }, h("span", { class: "badge", text: "TỪ MỚI" }),
+      lang === "zh" ? h("div", { class: "nw-term zh" }, hanziEl(c.term, c.reading)) : h("div", { class: "nw-term", text: c.term }),
+      h("div", { class: "row", style: "justify-content:center" }, lang === "zh" ? pinyinEl(c.reading) : h("span", { class: "note", text: c.reading }), spk(c.term, lang)),
+      h("div", { class: "nw-vi", text: c.vi }), c.sub ? h("div", { class: "note", text: c.sub }) : null,
+      c.ex ? h("div", { class: "nw-ex" }, h("span", { class: lang === "zh" ? "zh" : "", text: c.ex }), h("span", { class: "note", text: c.exVi || "" })) : null));
+    setTimeout(() => speak(c.term, lang), 250);
+    return { ungraded: true };
+  }
+  if (st.t === "learn") {
+    const g = st.g;
+    card.classList.add("left");
+    card.append(h("span", { class: "badge", text: "BÀI HỌC" }), h("h2", { text: S(g.title) }), h("div", { class: "formula" + (lang === "zh" ? " zh" : ""), text: S(g.formula) }), h("p", { text: S(g.explain) }),
+      h("div", { style: "width:100%" }, arr(g.examples).map((x) => h("div", { class: "ex" }, spk(lang === "zh" ? x.zh : x.en, lang),
+        h("div", {}, lang === "zh" ? h("div", { class: "t zh" }, hanziEl(x.zh, x.py)) : h("div", { class: "t", text: S(x.en) }), lang === "zh" ? h("div", { class: "py" }, pinyinEl(x.py)) : null, h("div", { class: "vi", text: S(x.vi) }))))),
+      S(g.mistakes) ? h("div", { class: "callout", style: "width:100%" }, h("b", { text: "Lỗi hay gặp:" }), h("span", { text: S(g.mistakes) })) : null);
+    return { ungraded: true };
+  }
+  if (st.t === "mcq") {
+    card.append(h("div", { class: "lask", text: st.ask }));
+    const s = st.show || {};
+    if (s.term) card.append(h("div", { class: "row", style: "justify-content:center" }, lang === "zh" ? h("span", { class: "q-term zh" }, hanziEl(s.term, s.reading)) : h("span", { class: "q-term", text: s.term }), spk(s.audio || s.term, lang)), lang === "zh" ? pinyinEl(s.reading) : h("span", { class: "note", text: s.reading || "" }));
+    else if (s.big && s.audio) card.append(h("div", { class: "row", style: "justify-content:center" },
+      h("button", { class: "play-big", type: "button", "aria-label": "Nghe", onclick: () => speak(s.audio, lang), html: SPK_SVG }),
+      h("button", { class: "btn sm", type: "button", onclick: () => speak(s.audio, lang, { slow: true }) }, "Nghe chậm")));
+    else if (s.text) card.append(h("div", { class: "q-text" + (isZhText(s.text) ? " zh" : ""), text: s.text }));
+    if (st.autoplay) setTimeout(() => speak(st.autoplay, lang), 350);
+    let sel = -1;
+    const grid = h("div", { class: "opts lopts" }, st.options.map((o, k) => h("button", { class: "opt" + (st.termOpts && lang === "zh" ? " zh" : ""), type: "button", "data-k": String(k),
+      onclick: (e) => { sel = k; sfx("tap"); grid.querySelectorAll(".opt").forEach((b) => b.classList.toggle("sel", b === e.currentTarget)); if (st.termOpts) speak(o, lang); ready(true); } },
+      h("span", { class: "k", text: String(k + 1) }), h("span", { text: o }))));
+    card.append(grid);
+    return { pickKey: (k) => grid.querySelectorAll(".opt")[k]?.click(), grade: () => {
+      const ok = sel === st.answer;
+      grid.querySelectorAll(".opt").forEach((b, k) => { b.disabled = true; b.classList.remove("sel"); if (k === st.answer) b.classList.add("right"); else if (k === sel) b.classList.add("wrong"); });
+      return { ok, sol: st.options[st.answer] };
+    } };
+  }
+  if (st.t === "order") {
+    card.append(h("div", { class: "lask", text: "Ghép câu sang " + (lang === "zh" ? "tiếng Trung" : "tiếng Anh") }), h("div", { class: "bubble-line" }, logoEl("mini-peng"), h("div", { class: "bubble", text: st.vi })));
+    const w = orderWidget(st.tokens, lang, (s) => ready(!s.bank.length));
+    card.append(w.el);
+    return { grade: () => { w.lock(); const ok = normAns(w.value(), lang) === normAns(st.answer, lang); return { ok, sol: st.answer, audio: st.answer }; } };
+  }
+  if (st.t === "type") {
+    card.append(h("div", { class: "lask", text: "Nghe và gõ lại câu bạn nghe được" }),
+      h("div", { class: "row", style: "justify-content:center" }, h("button", { class: "play-big", type: "button", "aria-label": "Nghe", onclick: () => speak(st.text, lang), html: SPK_SVG }), h("button", { class: "btn sm", type: "button", onclick: () => speak(st.text, lang, { slow: true }) }, "Nghe chậm")));
+    const ta = h("textarea", { id: "l-type", class: lang === "zh" ? "zh" : "", style: "min-height:80px;font-size:17px", placeholder: lang === "zh" ? "Gõ chữ Hán…" : "Gõ câu bạn nghe được…" });
+    ta.addEventListener("input", () => ready(!!S(ta.value)));
+    card.append(ta);
+    setTimeout(() => speak(st.text, lang), 350);
+    return { grade: () => { ta.disabled = true; const d = diffEl(st.text, ta.value, lang); return { ok: d.score >= 80, sol: st.text, extra: d.el, audio: st.text }; } };
+  }
+  if (st.t === "speak") {
+    card.append(h("div", { class: "lask", text: "Nghe rồi nói theo" }),
+      lang === "zh" ? h("div", { class: "q-term zh", style: "font-size:34px" }, hanziEl(st.text, st.py)) : h("div", { class: "q-text", text: st.text }),
+      lang === "zh" ? pinyinEl(st.py) : null, h("div", { class: "note", text: st.vi }),
+      h("button", { class: "btn sm", type: "button", onclick: () => speak(st.text, lang) }, "▶ Nghe mẫu"));
+    setTimeout(() => speak(st.text, lang), 350);
+    if (!micAvailable()) { card.append(h("div", { class: "note", text: "Thiết bị này chưa nhận giọng nói. Hãy nói to theo mẫu 2 lần rồi bấm Tiếp tục." })); return { ungraded: true }; }
+    let heard = "";
+    const live = h("div", { class: "note", style: "min-height:22px" });
+    const mic = h("button", { class: "mic", type: "button", "aria-label": "Bấm để nói", html: MIC_SVG });
+    mic.onclick = () => {
+      if (mic.classList.contains("live")) { micStop(); return; }
+      heard = ""; live.textContent = "Đang nghe… nói đi bạn!"; mic.classList.add("live");
+      micStart(lang, { partial: (t) => (live.textContent = heard + t), final: (t) => { heard += t; live.textContent = heard; },
+        state: (s) => { if (s === "idle") { mic.classList.remove("live"); if (S(heard)) ready(true); else live.textContent = "Chưa nghe thấy gì, bấm micro thử lại nhé."; } },
+        error: () => { mic.classList.remove("live"); live.textContent = "Micro chưa dùng được. Bấm Bỏ qua để tiếp tục."; } });
+    };
+    card.append(mic, live);
+    return { skippable: true, grade: () => { const d = diffEl(st.text, heard, lang); return { ok: d.score >= 60, sol: st.text, extra: d.el }; } };
+  }
+  if (st.t === "hand") {
+    card.append(h("div", { class: "lask", text: st.ask }));
+    const box = h("div", { style: "width:100%" });
+    const pad = handPad({ lang, guide: st.answer, minRows: 1, onChange: () => ready(!pad.isEmpty()) });
+    card.append(h("div", { style: "width:100%" }, pad.el), box);
+    return { skippable: true, grade: () => gradeHand(pad, st.answer, lang, box).then((r) => ({ ok: r.ok, sol: st.answer, audio: st.answer, note: r.read ? "Giáo sư đọc được: “" + r.read + "”. " + (r.note || "") : r.note })) };
+  }
+  return { ungraded: true };
+}
+VIEWS["bai-hoc"] = (root) => {
+  const ls = lesson, lang = L();
+  if (ls.i >= ls.steps.length) { root.append(lessonSummary()); return; }
+  const st = ls.steps[ls.i];
+  const wrap = h("div", { class: "lesson" });
+  const exitBtn = armBtn("✕ Thoát", "Thoát bài? Bấm lần nữa", () => { lesson = null; go("lo-trinh"); }, "ghost");
+  wrap.append(h("div", { class: "ltop" }, exitBtn,
+    h("div", { class: "lbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(ls.steps.length), "aria-valuenow": String(ls.i) }, h("i", { style: `width:${Math.max(4, (ls.i / ls.steps.length) * 100)}%` })),
+    ls.combo >= 2 ? h("span", { class: "combo", text: "Chuỗi " + ls.combo }) : null,
+    h("span", { class: "xpchip", text: ls.xp + " XP" })));
+  const card = h("div", { class: "lcard" });
+  const foot = h("div", { class: "lfoot" }), msg = h("div", { class: "msg" });
+  const main = h("button", { class: "btn primary cta", type: "button", id: "lesson-main", disabled: true }, "Kiểm tra");
+  const skip = h("button", { class: "btn ghost", type: "button", hidden: true }, "Bỏ qua");
+  const api = renderStep(st, card, lang, (r) => { if (!foot.classList.contains("ok") && !foot.classList.contains("bad")) main.disabled = !r; });
+  const next = () => { ls.i++; render(); window.scrollTo({ top: 0 }); };
+  if (api.ungraded) { main.disabled = false; main.textContent = "Tiếp tục"; main.onclick = next; }
+  else {
+    if (api.skippable) { skip.hidden = false; skip.onclick = next; }
+    main.onclick = async () => {
+      main.disabled = true; skip.hidden = true;
+      let r; try { r = await api.grade(); } catch { r = { ok: false, sol: "" }; }
+      ls.graded++;
+      if (r.ok) { ls.right++; ls.combo++; ls.best = Math.max(ls.best, ls.combo); const gain = 10 + (ls.combo >= 3 ? 5 : 0); ls.xp += gain; sfx("ok"); }
+      else { ls.combo = 0; sfx("bad"); }
+      foot.classList.add(r.ok ? "ok" : "bad");
+      msg.replaceChildren(h("b", { text: r.ok ? pick(PRAISE) + (ls.combo >= 3 ? " Chuỗi " + ls.combo + "!" : "") : pick(OOPS) }),
+        !r.ok && r.sol ? h("div", {}, "Đáp án: ", h("strong", { class: lang === "zh" && /\p{Script=Han}/u.test(r.sol) ? "zh" : "", text: r.sol })) : null,
+        r.note ? h("div", { class: "note", text: r.note }) : null);
+      if (r.extra) card.append(r.extra);
+      if (r.audio && !r.ok) speak(r.audio, lang);
+      main.textContent = "Tiếp tục"; main.classList.toggle("ok-c", !!r.ok); main.classList.toggle("bad-c", !r.ok); main.disabled = false; main.onclick = next; main.focus();
+    };
+  }
+  ls.api = api;
+  foot.append(h("div", { class: "lfoot-in" }, logoEl("mini"), msg, skip, main));
+  wrap.append(card, foot);
+  root.append(wrap);
+};
+document.addEventListener("keydown", (e) => {
+  if (current !== "bai-hoc" || !lesson) return;
+  if (e.target.closest && e.target.closest("input,textarea,select")) { if (e.key === "Enter" && !e.shiftKey && e.target.id === "l-type") { e.preventDefault(); $("#lesson-main")?.click(); } return; }
+  if (["1", "2", "3", "4"].includes(e.key) && lesson.api && lesson.api.pickKey) lesson.api.pickKey(Number(e.key) - 1);
+  else if (e.key === "Enter") { const b = $("#lesson-main"); if (b && !b.disabled && document.activeElement !== b) { e.preventDefault(); b.click(); } }
+});
+function lessonSummary() {
+  const ls = lesson, lang = L();
+  const pct = ls.graded ? ls.right / ls.graded : 1, stars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
+  if (!ls.saved) {
+    ls.saved = true;
+    const p = (game.path[lang] = game.path[lang] || {});
+    const first = !p[ls.node.id];
+    p[ls.node.id] = Math.max(p[ls.node.id] || 0, stars);
+    ls.total = ls.xp + (first ? 20 : 5);
+    addXP(ls.total); saveGame(); bump("lesson");
+    if (ls.node.k === "v1" || ls.node.k === "v2") ls.added = addCards(ls.steps.filter((s) => s.t === "intro").map((s) => s.c));
+    sfx("win"); setTimeout(confetti, 120);
+  }
+  return h("div", { class: "lesson" }, h("div", { class: "lcard summary" },
+    logoEl("sum-peng"),
+    h("h1", { text: stars === 3 ? "Xuất sắc!" : stars === 2 ? "Làm tốt lắm!" : "Hoàn thành bài!" }),
+    starsEl(stars, true),
+    h("div", { class: "sum-stats" },
+      h("div", {}, h("b", { text: "+" + ls.total }), h("span", { text: "XP" })),
+      h("div", {}, h("b", { text: Math.round(pct * 100) + "%" }), h("span", { text: "chính xác" })),
+      h("div", {}, h("b", { text: String(ls.best) }), h("span", { text: "chuỗi dài nhất" }))),
+    ls.added ? h("p", { class: "note", text: "Đã thêm " + ls.added + " từ mới vào thẻ ôn." }) : null,
+    h("div", { class: "row", style: "justify-content:center" },
+      h("button", { class: "btn orange cta", type: "button", onclick: () => { lesson = null; go("lo-trinh"); } }, "Tiếp tục hành trình"),
+      h("button", { class: "btn", type: "button", onclick: () => startLesson(ls.node) }, "Học lại bài này"))));
+}
+
+// ================= writing (redesigned) =================
+VIEWS.viet = (root) => {
+  const lang = L(), langName = lang === "zh" ? "tiếng Trung" : "tiếng Anh";
+  root.append(header("Viết", "Ghép câu cho quen trật tự từ, viết tay như trên giấy để nhớ mặt chữ, rồi tự viết đoạn văn để Giáo sư chấm."));
+  const tl = [["order", "Ghép câu"], ["hand", "Viết tay"], ["free", "Viết đoạn văn"]];
+  if (lang === "zh") tl.push(["hanzi", "Luyện nét chữ Hán"]);
+  root.append(tabs("write", tl));
+  const t = ui.write || "order";
+  if (t === "hanzi") { root.append(writingPad()); return; }
+  if (t === "free") { root.append(freeWriting(lang)); return; }
+  const items = byLevel(DATA[lang].writing);
+  if (!items.length) { root.append(h("div", { class: "empty", text: "Chưa có bài viết cho cấp này." })); return; }
+  const key = t === "hand" ? "handI" : "writeI";
+  const i = (ui[key] || 0) % items.length, it = items[i];
+  const doneKey = (k) => lang + ":" + t + ":" + LV() + ":" + k;
+  const dots = h("div", { class: "dots" }, items.map((_, k) => h("button", { class: "dot" + (k === i ? " on" : "") + (done.has(doneKey(k)) ? " ok" : ""), type: "button", "aria-label": "Câu " + (k + 1), onclick: () => { ui[key] = k; render(); } })));
+  const fb = h("div");
+  const check = h("button", { class: "btn primary cta", type: "button", disabled: true }, t === "hand" ? "Nhờ Giáo sư chấm" : "Kiểm tra");
+  const nextBtn = h("button", { class: "btn cta", type: "button", onclick: () => { ui[key] = i + 1; render(); } }, "Câu tiếp →");
+  const win = (ok, extra) => {
+    if (ok) { sfx("ok"); if (!done.has(doneKey(i))) { markDone(doneKey(i)); addXP(10); } bump("write"); dots.children[i]?.classList.add("ok"); }
+    else sfx("bad");
+    fb.replaceChildren(feedbackEl(ok, ok ? pick(PRAISE) + (t === "order" ? " +10 XP" : "") : pick(OOPS),
+      h("div", {}, !ok ? h("div", {}, "Đáp án: ", h("strong", { class: lang === "zh" ? "zh" : "", text: S(it.answer) })) : null,
+        extra || null, h("div", { class: "row", style: "margin-top:6px" }, spk(S(it.answer), lang), h("span", { class: "note", text: "Nghe và đọc to câu đúng 2 lần." })))));
+  };
+  const card = h("div", { class: "panel write-card" },
+    h("div", { class: "spread" }, h("span", { class: "eyebrow", text: "Câu " + (i + 1) + "/" + items.length }), dots),
+    h("div", { class: "mission" }, logoEl("m-peng"), h("div", { class: "bubble m-bubble" },
+      h("div", { class: "eyebrow", text: (t === "hand" ? "Viết tay câu này bằng " : "Dịch câu này sang ") + langName }),
+      h("div", { class: "m-say", text: S(it.vi) }))));
+  if (t === "order") {
+    const toks = lang === "zh" ? arr(it.tokens).map(S) : S(it.answer).split(/\s+/);
+    const w = orderWidget(toks, lang, (s) => { check.disabled = !!s.bank.length; });
+    check.onclick = () => { check.disabled = true; w.lock(); win(normAns(w.value(), lang) === normAns(it.answer, lang)); };
+    card.append(w.el);
+    card.append(h("div", { class: "row", style: "justify-content:center" }, check, h("button", { class: "btn ghost", type: "button", onclick: () => render() }, "Làm lại"), nextBtn), fb);
+  } else {
+    const box = h("div");
+    const pad = handPad({ lang, guide: S(it.answer), showGuide: false, minRows: lang === "zh" ? 1 : 2, onChange: () => { check.disabled = pad.isEmpty(); } });
+    check.onclick = async () => {
+      check.disabled = true;
+      const r = await gradeHand(pad, S(it.answer), lang, box);
+      win(r.ok, r.read || r.note ? h("p", { class: "note", text: (r.read ? "Giáo sư đọc được: “" + r.read + "”. " : "") + (r.note || "") }) : null);
+      check.disabled = false;
+    };
+    card.append(h("p", { class: "note", text: "Viết bằng ngón tay, bút cảm ứng hoặc chuột. Bật “Chữ mờ để tô” nếu muốn tập tô theo mẫu." }), pad.el, box,
+      h("div", { class: "row", style: "justify-content:center" }, check,
+        h("button", { class: "btn ghost", type: "button", onclick: () => fb.replaceChildren(feedbackEl(true, "Đáp án", h("div", {}, h("strong", { class: lang === "zh" ? "zh" : "", style: "font-size:20px", text: S(it.answer) }), h("div", { class: "row" }, spk(S(it.answer), lang))))) }, "Xem đáp án"),
+        nextBtn), fb);
+  }
+  root.append(card);
+};
+
+// ================= flashcards (review + manage) =================
+VIEWS["on-the"] = (root) => {
+  const lang = L();
+  root.append(header("Ôn thẻ", "Ôn đúng lúc sắp quên để nhớ lâu. Vào “Quản lý thẻ” để tự thêm, sửa hoặc xoá thẻ."));
+  root.append(tabs("cardsTab", [["review", "Ôn tập"], ["manage", "Quản lý thẻ (" + langCards().length + ")"]]));
+  if ((ui.cardsTab || "review") === "manage") { manageCards(root, lang); return; }
+  if (fc.lang !== lang) { fc = { queue: [], cur: null, flipped: false, cram: false, lang }; fcNext(); }
+  if (!fc.cur && !fc.cram && dueCards().length) fcNext();
+  const all = langCards();
+  const sel = h("select", { id: "front", style: "width:auto", "aria-label": "Mặt trước" }, h("option", { value: "term", text: "Mặt trước: " + (lang === "zh" ? "chữ Hán" : "tiếng Anh") }), h("option", { value: "vi", text: "Mặt trước: tiếng Việt" }));
+  sel.value = settings.front; sel.onchange = () => { settings.front = sel.value; saveSettings(); render(); };
+  root.append(h("div", { class: "spread" }, h("div", { class: "stats", style: "flex:1" },
+    h("div", { class: "stat hot" }, h("b", { text: String(dueCards().length) }), h("span", { text: "cần ôn bây giờ" })),
+    h("div", { class: "stat" }, h("b", { text: String(all.length) }), h("span", { text: "thẻ " + (lang === "zh" ? "tiếng Trung" : "tiếng Anh") })),
+    h("div", { class: "stat" }, h("b", { text: String(all.filter((c) => c.box >= 4).length) }), h("span", { text: "đã thuộc lâu" })),
+    h("div", { class: "stat" }, h("b", { text: String(todayCount("cards")) }), h("span", { text: "lượt ôn hôm nay" })))));
+  const stage = h("div", { class: "stage", style: "padding:0" });
+  root.append(h("div", { class: "row", style: "justify-content:flex-end" }, sel), stage);
+  if (!all.length) {
+    const first = byLevel(DATA[lang].vocab)[0];
+    stage.append(h("div", { class: "panel stack", style: "max-width:560px;width:100%;text-align:center;align-items:center" },
+      h("h2", { text: "Bộ thẻ đang trống" }), h("p", { class: "note", text: "Học một bài trong Lộ trình, thêm cả chủ đề từ mục Từ vựng, hoặc tự thêm thẻ trong Quản lý thẻ." }),
+      h("div", { class: "row", style: "justify-content:center" },
+        first ? h("button", { class: "btn primary", type: "button", onclick: () => { addCards(arr(first.words).map((w) => cardFromWord(w, lang))); fc.lang = null; render(); } }, "Thêm chủ đề “" + S(first.topic) + "”") : null,
+        h("button", { class: "btn", type: "button", onclick: () => { ui.cardsTab = "manage"; render(); } }, "Tự thêm thẻ"))));
+    return;
+  }
+  if (!fc.cur) {
+    const up = [...all].sort((a, b) => a.due - b.due)[0];
+    stage.append(h("div", { class: "panel stack", style: "max-width:560px;width:100%;text-align:center;align-items:center" },
+      logoEl("sum-peng"), h("h2", { text: "Hết thẻ cần ôn. Giỏi lắm!" }), h("p", { class: "note", text: "Thẻ tiếp theo đến hạn sau " + relTime(up.due) + "." }),
+      h("div", { class: "row", style: "justify-content:center" },
+        h("button", { class: "btn primary", type: "button", onclick: () => { fc.cram = true; fc.queue = []; fcNext(); render(); } }, "Ôn thêm tất cả"),
+        h("button", { class: "btn", type: "button", onclick: () => go("lo-trinh") }, "Học bài mới"))));
+    return;
+  }
+  const c = fc.cur, frontTerm = settings.front !== "vi";
+  const flash = h("div", { class: "flash", tabindex: "0", role: "button", "aria-label": "Lật thẻ", onclick: () => { if (!fc.flipped) { fc.flipped = true; sfx("tap"); render(); if (!frontTerm) speak(c.term, c.lang); } } },
+    h("div", { class: "boxdots", title: "Mức nhớ " + c.box + "/5" }, [1, 2, 3, 4, 5].map((k) => h("i", { class: k <= c.box ? "f" : "" }))),
+    frontTerm ? (c.lang === "zh" ? h("div", { class: "face zh" }, hanziEl(c.term, c.reading)) : h("div", { class: "face", text: c.term })) : h("div", { class: "face", style: "font-size:28px", text: c.vi }),
+    frontTerm ? spk(c.term, c.lang) : null);
+  if (!fc.flipped) flash.append(h("div", { class: "note" }, "Bấm để lật · ", h("span", { class: "kbd", text: "Space" })));
+  else flash.append(h("div", { class: "back" },
+    !frontTerm ? h("div", { class: "row", style: "justify-content:center" }, c.lang === "zh" ? h("span", { class: "zh", style: "font-size:44px" }, hanziEl(c.term, c.reading)) : h("strong", { style: "font-size:28px", text: c.term }), spk(c.term, c.lang)) : null,
+    h("div", {}, c.lang === "zh" ? pinyinEl(c.reading) : h("span", { class: "note", text: c.reading }), c.sub ? h("span", { class: "note", text: "  ·  " + c.sub }) : null),
+    h("div", { style: "font-size:19px;font-weight:600", text: c.vi }),
+    c.ex ? h("div", { class: "note" }, h("span", { class: c.lang === "zh" ? "zh" : "", text: c.ex }), " — " + (c.exVi || "")) : null));
+  stage.append(flash);
+  if (fc.flipped) stage.append(h("div", { class: "rate" }, [["Quên", 0], ["Khó", 1], ["Nhớ", 2], ["Dễ", 3]].map(([lab, r]) =>
+    h("button", { class: "r" + r, type: "button", onclick: () => { sfx(r ? "ok" : "bad"); if (r) addXP(2); fcRate(r); } }, lab, h("small", { text: r === 0 ? "gặp lại ngay" : relTime(Date.now() + intervalFor(c, r)) }), h("span", { class: "kbd", text: String(r + 1) })))));
+  else stage.append(h("div", { class: "note", text: (fc.queue.length + 1) + " thẻ trong lượt này" + (fc.cram ? " · ôn thêm" : "") }));
+};
+function manageCards(root, lang) {
+  const zh = lang === "zh";
+  const inp = (id, ph, cls) => h("input", { type: "text", id, placeholder: ph, class: cls || "", autocomplete: "off" });
+  const f = {
+    term: inp("c-term", zh ? "Chữ Hán, ví dụ 耐心" : "Từ tiếng Anh, ví dụ patience", zh ? "zh" : ""),
+    reading: inp("c-read", zh ? "Pinyin, ví dụ nài xīn" : "Phiên âm, ví dụ /ˈpeɪʃns/"),
+    vi: inp("c-vi", "Nghĩa tiếng Việt"),
+    sub: inp("c-sub", zh ? "Hán Việt · tiếng Anh" : "Từ loại, ví dụ n"),
+    ex: inp("c-ex", "Câu ví dụ (không bắt buộc)", zh ? "zh" : ""),
+    exVi: inp("c-exvi", "Nghĩa câu ví dụ")
+  };
+  const field = (label, el) => h("label", { class: "field" }, h("span", { text: label }), el);
+  const status = h("div");
+  let ctl;
+  const fillBtn = h("button", { class: "btn", type: "button", onclick: async () => {
+    const term = S(f.term.value), vi = S(f.vi.value);
+    if (!term && !vi) { f.term.focus(); toast("Nhập từ hoặc nghĩa tiếng Việt trước."); return; }
+    ctl?.abort(); ctl = new AbortController(); fillBtn.disabled = true; status.replaceChildren(thinking("Giáo sư đang điền thẻ…"));
+    const prompt = `Tạo một thẻ từ vựng ${zh ? "tiếng Trung (giản thể)" : "tiếng Anh"} cho người Việt. Thông tin đã có: từ «${term || "?"}», nghĩa tiếng Việt «${vi || "?"}». Điền phần còn thiếu.
+Trả về DUY NHẤT JSON: {"term":"${zh ? "chữ Hán" : "từ tiếng Anh"}","reading":"${zh ? "pinyin có dấu, âm tiết cách nhau bằng dấu cách" : "IPA trong dấu /.../"}","vi":"nghĩa tiếng Việt ngắn","sub":"${zh ? "âm Hán Việt · nghĩa tiếng Anh" : "từ loại viết tắt (n, v, adj, adv, phr)"}","ex":"một câu ví dụ ngắn, đời thường","exVi":"nghĩa tiếng Việt của câu ví dụ"}`;
+    try {
+      const r = await askJSON(prompt, "quick", ctl.signal);
+      for (const k of Object.keys(f)) if (!S(f[k].value) && S(r[k])) f[k].value = S(r[k]);
+      status.replaceChildren();
+    } catch (e) { if (!(e && e.code === "cancelled")) status.replaceChildren(h("div", { class: "err", text: errText(e) })); }
+    finally { fillBtn.disabled = false; }
+  } }, "Điền tự động bằng AI");
+  const form = h("form", { class: "panel stack" },
+    h("h2", { text: "Thêm thẻ mới" }),
+    h("div", { class: "grid g-form" }, field(zh ? "Chữ Hán *" : "Từ tiếng Anh *", f.term), field(zh ? "Pinyin" : "Phiên âm", f.reading), field("Nghĩa tiếng Việt *", f.vi), field(zh ? "Hán Việt / tiếng Anh" : "Từ loại", f.sub), field("Câu ví dụ", f.ex), field("Nghĩa câu ví dụ", f.exVi)),
+    status,
+    h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "+ Thêm thẻ"), fillBtn, h("span", { class: "note", text: "Chỉ cần gõ từ hoặc nghĩa, AI điền phần còn lại." })));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const term = S(f.term.value), vi = S(f.vi.value);
+    if (!term) { f.term.focus(); return; }
+    if (!vi) { f.vi.focus(); toast("Nhập nghĩa tiếng Việt, hoặc bấm Điền tự động bằng AI."); return; }
+    const id = lang + ":" + (zh ? term : term.toLowerCase());
+    if (hasCard(id)) { toast("Thẻ “" + term + "” đã có trong bộ."); return; }
+    addCards([{ id, lang, term, reading: S(f.reading.value), vi, sub: S(f.sub.value), ex: S(f.ex.value), exVi: S(f.exVi.value), custom: true }]);
+    toast("Đã thêm thẻ “" + term + "”."); render();
+  });
+  root.append(form);
+  const q = S(ui.cq).toLowerCase();
+  const search = h("input", { type: "search", id: "card-q", placeholder: "Tìm thẻ…", value: ui.cq || "", "aria-label": "Tìm thẻ", style: "max-width:260px" });
+  search.addEventListener("input", () => { ui.cq = search.value; const p = search.selectionStart; render(); const n = $("#card-q"); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch {} } });
+  const mine = langCards();
+  const list = mine.filter((c) => !q || [c.term, c.reading, c.vi, c.sub].some((v) => S(v).toLowerCase().includes(q))).sort((a, b) => (b.added || 0) - (a.added || 0));
+  const removeWhere = (fn, msg) => { const before = cards.length; cards = cards.filter((c) => !(c.lang === lang && fn(c))); saveCards(); fc.lang = null; toast(msg.replace("{n}", before - cards.length)); render(); };
+  const panel = h("div", { class: "panel stack" },
+    h("div", { class: "spread" }, h("h2", { text: "Bộ thẻ của bạn (" + mine.length + ")" }), search),
+    mine.length ? h("div", { class: "row" },
+      armBtn("Xoá thẻ đã thuộc", "Bấm lần nữa để xoá", () => removeWhere((c) => c.box >= 4, "Đã xoá {n} thẻ đã thuộc.")),
+      armBtn("Đặt lại tiến độ", "Bấm lần nữa để đặt lại", () => { cards.forEach((c) => { if (c.lang === lang) { c.box = 0; c.due = Date.now(); } }); saveCards(); fc.lang = null; toast("Đã đặt lại tiến độ."); render(); }),
+      armBtn("Xoá tất cả", "Chắc chắn xoá hết?", () => removeWhere(() => true, "Đã xoá {n} thẻ."), "danger")) : null);
+  const rows = h("div", { class: "list" });
+  if (!list.length) rows.append(h("div", { class: "empty", text: q ? "Không có thẻ nào khớp." : "Chưa có thẻ nào. Thêm thẻ ở trên nhé." }));
+  for (const c of list.slice(0, 300)) {
+    if (ui.editId === c.id) {
+      const e = { term: h("input", { type: "text", value: c.term, class: zh ? "zh" : "", "aria-label": "Từ" }), reading: h("input", { type: "text", value: c.reading || "", "aria-label": "Phiên âm" }), vi: h("input", { type: "text", value: c.vi || "", "aria-label": "Nghĩa" }), sub: h("input", { type: "text", value: c.sub || "", "aria-label": "Ghi chú" }), ex: h("input", { type: "text", value: c.ex || "", "aria-label": "Ví dụ" }), exVi: h("input", { type: "text", value: c.exVi || "", "aria-label": "Nghĩa ví dụ" }) };
+      rows.append(h("div", { class: "edit-row stack" },
+        h("div", { class: "grid g-form" }, field("Từ", e.term), field("Phiên âm", e.reading), field("Nghĩa", e.vi), field("Ghi chú", e.sub), field("Ví dụ", e.ex), field("Nghĩa ví dụ", e.exVi)),
+        h("div", { class: "row" },
+          h("button", { class: "btn primary sm", type: "button", onclick: () => { const t = S(e.term.value); if (!t) return; Object.assign(c, { term: t, reading: S(e.reading.value), vi: S(e.vi.value), sub: S(e.sub.value), ex: S(e.ex.value), exVi: S(e.exVi.value) }); saveCards(); ui.editId = null; toast("Đã lưu thẻ."); render(); } }, "Lưu"),
+          h("button", { class: "btn sm", type: "button", onclick: () => { ui.editId = null; render(); } }, "Huỷ"))));
+      continue;
+    }
+    rows.append(h("div", { class: "li" },
+      h("div", { class: "main" }, spk(c.term, lang), h("div", {},
+        h("div", { class: "row", style: "gap:8px" }, zh ? h("span", { class: "term zh" }, hanziEl(c.term, c.reading)) : h("span", { class: "term", text: c.term }), zh ? pinyinEl(c.reading) : h("span", { class: "note", text: c.reading || "" }), c.custom ? h("span", { class: "pill or", text: "tự thêm" }) : null),
+        h("div", { class: "meta", text: [c.vi, c.sub].filter(Boolean).join(" · ") }))),
+      h("div", { class: "row", style: "gap:4px" },
+        h("span", { class: "pill" + (c.due <= Date.now() ? " acc" : ""), text: c.due <= Date.now() ? "đến hạn" : "sau " + relTime(c.due) }),
+        h("button", { class: "btn sm ghost", type: "button", onclick: () => { ui.editId = c.id; render(); } }, "Sửa"),
+        armBtn("Xoá", "Xoá?", () => { cards = cards.filter((x) => x.id !== c.id); saveCards(); fc.lang = null; render(); }, "ghost"))));
+  }
+  panel.append(rows); root.append(panel);
+}
+
+// ================= profile, activity, progress reports =================
+let profile = store.get("profile", null);
+if (!profile || !profile.id) { profile = { id: "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), name: "", group: "", created: Date.now() }; store.set("profile", profile); }
+const saveProfile = () => { store.set("profile", profile); scheduleSync(true); };
+let lastAct = Date.now();
+["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, () => (lastAct = Date.now()), { passive: true }));
+setInterval(() => {
+  if (document.visibilityState !== "visible" || Date.now() - lastAct > 120000) return;
+  const k = today(); log[k] = log[k] || {}; log[k].min = (log[k].min || 0) + 1; store.set("log", log);
+  if (log[k].min % 5 === 0) scheduleSync();
+}, 60000);
+const dayKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function lastDays(n) { const out = [], d = new Date(); for (let i = n - 1; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - i); out.push(dayKey(x)); } return out; }
+function dayStats(k) {
+  const d = log[k] || {}, g = (kind) => (d["en:" + kind] || 0) + (d["zh:" + kind] || 0);
+  return { xp: game.daily[k] || 0, min: d.min || 0, lessons: g("lesson"), cards: g("cards"), listen: g("listen"), speak: g("speak"), write: g("write"), read: g("read") };
+}
+function buildReport() {
+  const lessons = Object.values(game.path || {}).reduce((n, p) => n + Object.keys(p || {}).length, 0);
+  return { v: 1, id: profile.id, name: S(profile.name) || "Chưa đặt tên", group: S(profile.group), updated: Date.now(), xp: game.xp, rank: rank(game.xp).name, streak: streak(),
+    wordsEn: cards.filter((c) => c.lang === "en").length, wordsZh: cards.filter((c) => c.lang === "zh").length, lessons, lang: settings.lang, level: settings.level,
+    days: Object.fromEntries(lastDays(14).map((k) => [k, dayStats(k)])) };
+}
+const encodeReport = (r) => "OTNN1:" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(r))));
+function decodeReports(text) {
+  const out = [];
+  for (const m of String(text || "").matchAll(/OTNN1:([A-Za-z0-9+/=]+)/g)) {
+    try { const bin = atob(m[1]); const r = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))); if (r && r.id && r.days) out.push(r); } catch {}
+  }
+  return out;
+}
+// cloud (inside Claude): each learner writes progress/<their id>; managers read all
+let dbNs = null, userNs = null, myUid = null, canManage = false, cloudResolved = false, syncState = "", lastSyncAt = 0, lastSent = "", syncT;
+const cloudReady = (hasClaude ? Promise.all([window.claude.use("db").catch(() => null), window.claude.use("user").catch(() => null)]) : Promise.resolve([null, null]))
+  .then(async ([d, u]) => {
+    dbNs = d; userNs = u;
+    if (u) { myUid = await u.id().catch(() => null); canManage = !!((await u.canEdit().catch(() => false)) || (await u.isOwner().catch(() => false))); }
+    cloudResolved = true; renderRail();
+    if (["quan-ly", "tien-do"].includes(current)) render();
+    if (profile.name) scheduleSync();
+  });
+function scheduleSync(soon) { try { clearTimeout(syncT); syncT = setTimeout(doSync, soon ? 1500 : 6000); } catch {} }
+async function doSync() {
+  if (!dbNs || !myUid || !S(profile.name)) return;
+  const rep = buildReport(); rep.uid = myUid;
+  const sig = JSON.stringify(Object.assign({}, rep, { updated: 0 }));
+  if (sig === lastSent) return;
+  const wait = 45000 - (Date.now() - lastSyncAt);
+  if (wait > 0) { syncT = setTimeout(doSync, wait); return; }
+  lastSyncAt = Date.now();
+  try { await dbNs.doc("progress/" + myUid).set(rep); lastSent = sig; syncState = "ok"; }
+  catch (e) { syncState = (e && e.code) || "error"; }
+  if (current === "tien-do") { const el = $("#sync-state"); if (el) el.textContent = syncLabel(); }
+}
+const syncLabel = () => syncState === "ok" ? "Đã gửi tiến độ cho quản lý lúc " + new Date(lastSyncAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + "." : syncState ? "Chưa gửi được tiến độ (cần quyền “Người đóng góp” trên link được chia sẻ)." : "Tiến độ sẽ tự gửi cho quản lý sau mỗi bài học.";
+
+function askName(force) {
+  if (S(profile.name) && !force) return;
+  const name = h("input", { type: "text", id: "p-name", value: profile.name || "", placeholder: "Ví dụ: Nguyễn Văn An", maxlength: "40", autocomplete: "name" });
+  const group = h("input", { type: "text", id: "p-group", value: profile.group || "", placeholder: "Ví dụ: Lớp tối thứ 3 (không bắt buộc)", maxlength: "40" });
+  const save = () => { const n = S(name.value); if (!n) { name.focus(); return; } profile.name = n; profile.group = S(group.value); saveProfile(); closeInstall(); renderName(); render(); toast("Chào " + n + "! Cùng học nào."); };
+  const body = $("#sheet-body");
+  body.replaceChildren(
+    h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: force ? "Hồ sơ của bạn" : "Chào bạn! Bạn tên là gì?" }), h("p", { class: "note", text: "Tên giúp Giáo sư Cụt gọi bạn và giúp người quản lý lớp xem tiến độ của bạn." }))),
+    h("label", { class: "field" }, h("span", { text: "Tên của bạn" }), name),
+    h("label", { class: "field" }, h("span", { text: "Lớp / nhóm" }), group),
+    h("button", { class: "btn orange big-cta", type: "button", onclick: save }, force ? "Lưu" : "Bắt đầu học"));
+  name.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+  $("#sheet").hidden = false; setTimeout(() => name.focus(), 50);
+}
+function renderName() {
+  const b = $("#me-btn"); if (!b) return;
+  const n = S(profile.name);
+  b.hidden = !n;
+  b.replaceChildren(h("span", { class: "me-av", text: n ? n.split(/\s+/).pop().charAt(0).toUpperCase() : "?" }), h("span", { class: "me-n", text: n ? n.split(/\s+/).pop() : "" }));
+}
+function barChart(keys, values, fmt) {
+  const W = 640, Hh = 190, padL = 34, padB = 26, padT = 12, n = keys.length;
+  const max = Math.max(10, ...values), nice = Math.ceil(max / 10) * 10;
+  const bw = (W - padL - 8) / n, y = (v) => padT + (Hh - padT - padB) * (1 - v / nice);
+  const ticks = [0, nice / 2, nice];
+  let svg = `<svg viewBox="0 0 ${W} ${Hh}" class="bars" role="img" aria-label="Biểu đồ ${n} ngày gần nhất">`;
+  ticks.forEach((t) => { svg += `<line x1="${padL}" x2="${W - 4}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${padL - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${t}</text>`; });
+  keys.forEach((k, i) => {
+    const v = values[i], x = padL + i * bw + 3, w = Math.max(4, bw - 6), top = y(v), hgt = Math.max(0, Hh - padB - top);
+    const isToday = i === n - 1;
+    if (v > 0) svg += `<path d="M${x} ${Hh - padB} V${top + 4} q0 -4 4 -4 h${w - 8} q4 0 4 4 V${Hh - padB} Z" fill="${isToday ? "var(--orange)" : "var(--accent)"}"/>`;
+    svg += `<rect x="${padL + i * bw}" y="${padT}" width="${bw}" height="${Hh - padT - padB}" fill="transparent" data-i="${i}"><title>${k.slice(8)}/${k.slice(5, 7)}: ${fmt(v)}</title></rect>`;
+    if (n <= 14 || i % 2 === 0) svg += `<text x="${padL + i * bw + bw / 2}" y="${Hh - 8}" text-anchor="middle" font-size="11" fill="${isToday ? "var(--ink)" : "var(--muted)"}" font-weight="${isToday ? 700 : 400}">${isToday ? "Nay" : k.slice(8)}</text>`;
+  });
+  svg += "</svg>";
+  const wrap = h("div", { class: "chart" }); wrap.innerHTML = svg;
+  const tip = h("div", { class: "tip", hidden: true }); wrap.append(tip);
+  wrap.addEventListener("pointermove", (e) => {
+    const r = e.target.closest && e.target.closest("rect[data-i]"); if (!r) { tip.hidden = true; return; }
+    const i = Number(r.dataset.i), k = keys[i]; const box = wrap.getBoundingClientRect();
+    tip.textContent = k.slice(8) + "/" + k.slice(5, 7) + " · " + fmt(values[i]); tip.hidden = false;
+    tip.style.left = Math.min(box.width - 120, Math.max(0, e.clientX - box.left - 50)) + "px"; tip.style.top = "0px";
+  });
+  wrap.addEventListener("pointerleave", () => (tip.hidden = true));
+  return wrap;
+}
+VIEWS["tien-do"] = (root) => {
+  const n = S(profile.name), days = lastDays(14), t = dayStats(today());
+  const week = lastDays(7).map(dayStats), sum = (k) => week.reduce((a, d) => a + d[k], 0);
+  root.append(h("div", { class: "spread", style: "align-items:flex-end" },
+    h("div", {}, h("div", { class: "eyebrow", text: "Báo cáo học tập" }), h("h1", { text: n ? "Tiến độ của " + n : "Tiến độ của bạn" }), h("p", { class: "lead", text: "Mọi con số được ghi tự động khi bạn học. Hôm nay: " + new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric" }) + "." })),
+    h("button", { class: "btn", type: "button", onclick: () => askName(true) }, n ? "Sửa tên / lớp" : "Đặt tên")));
+  root.append(h("div", { class: "stats six" },
+    [["min", "phút học hôm nay", t.min], ["xp", "XP hôm nay", t.xp], ["lessons", "bài lộ trình", t.lessons], ["cards", "lượt ôn thẻ", t.cards], ["ls", "câu nghe + nói", t.listen + t.speak], ["wr", "bài viết + đọc", t.write + t.read]]
+      .map(([k, label, v], i) => h("div", { class: "stat" + (i === 0 ? " hot" : "") }, h("b", { text: String(v) }), h("span", { text: label })))));
+  root.append(h("div", { class: "panel stack" },
+    h("div", { class: "spread" }, h("h2", { text: "XP 14 ngày gần nhất" }), h("span", { class: "note", text: "7 ngày qua: " + sum("xp") + " XP · " + sum("min") + " phút · " + sum("lessons") + " bài" })),
+    barChart(days, days.map((k) => dayStats(k).xp), (v) => v + " XP"),
+    h("details", {}, h("summary", { class: "note", style: "cursor:pointer", text: "Xem bảng số liệu" }),
+      h("div", { class: "tbl-wrap" }, h("table", { class: "tbl" },
+        h("thead", {}, h("tr", {}, ["Ngày", "Phút", "XP", "Bài", "Thẻ", "Nghe", "Nói", "Viết", "Đọc"].map((x) => h("th", { text: x })))),
+        h("tbody", {}, [...days].reverse().map((k) => { const d = dayStats(k); return h("tr", {}, h("td", { text: k.slice(8) + "/" + k.slice(5, 7) }), [d.min, d.xp, d.lessons, d.cards, d.listen, d.speak, d.write, d.read].map((v) => h("td", { text: String(v) }))); })))))));
+  const rep = buildReport();
+  const share = h("div", { class: "panel stack" }, h("h2", { text: "Gửi báo cáo cho người quản lý" }));
+  if (dbNs && myUid) {
+    share.append(h("p", { id: "sync-state", text: syncLabel() }), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { lastSyncAt = 0; lastSent = ""; if (!S(profile.name)) { askName(); return; } doSync().then(() => toast(syncState === "ok" ? "Đã gửi." : "Chưa gửi được.")); } }, "Gửi ngay")));
+  } else {
+    const text = "Báo cáo học tập Ông Trùm Ngoại Ngữ\n" + rep.name + (rep.group ? " · " + rep.group : "") + " · " + new Date().toLocaleDateString("vi-VN") +
+      "\nHôm nay: " + t.min + " phút, " + t.xp + " XP, " + t.lessons + " bài, " + t.cards + " lượt ôn thẻ" +
+      "\n7 ngày: " + sum("xp") + " XP, " + sum("min") + " phút · Chuỗi " + rep.streak + " ngày · " + rep.rank +
+      "\nMã báo cáo (dán vào mục Quản lý lớp): " + encodeReport(rep);
+    share.append(h("p", { class: "note", text: "Bấm Gửi, chọn Zalo hoặc Messenger và gửi cho người quản lý. Người quản lý dán tin nhắn vào mục “Quản lý lớp” để xem." }),
+      h("div", { class: "row" },
+        h("button", { class: "btn orange", type: "button", onclick: async () => {
+          if (!S(profile.name)) { askName(); return; }
+          if (navigator.share) { try { await navigator.share({ title: "Báo cáo học tập", text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+          const p = navigator.clipboard && navigator.clipboard.writeText(text);
+          if (p) p.then(() => toast("Đã sao chép báo cáo. Dán vào Zalo để gửi."), () => toast("Chưa sao chép được, hãy thử lại."));
+        } }, "Gửi báo cáo hôm nay")));
+  }
+  root.append(share);
+};
+let mgrUnsub = null, mgrRows = null, mgrErr = "";
+function mgrSubscribe() {
+  if (mgrUnsub || !dbNs) return;
+  const timer = setTimeout(() => { if (!mgrRows) { mgrErr = "Chưa tải được dữ liệu. Kiểm tra mạng rồi mở lại trang."; if (current === "quan-ly") render(); } }, 10000);
+  mgrUnsub = dbNs.collection("progress").onSnapshot((snap) => {
+    clearTimeout(timer); mgrErr = "";
+    mgrRows = snap.docs.map((d) => d.data()).filter((r) => r && r.days);
+    if (current === "quan-ly") render();
+  }, (e) => { clearTimeout(timer); mgrErr = "Không đọc được tiến độ (" + ((e && e.code) || "lỗi") + ")."; if (current === "quan-ly") render(); });
+}
+VIEWS["quan-ly"] = (root) => {
+  root.append(h("div", {}, h("div", { class: "eyebrow", text: "Dành cho giáo viên / người quản lý" }), h("h1", { text: "Quản lý lớp" }),
+    h("p", { class: "lead", text: "Xem mỗi học viên học bao nhiêu phút, được bao nhiêu XP và ai đang bỏ học mấy ngày." })));
+  let rows = [], live = false;
+  if (hasClaude && !cloudResolved) { root.append(thinking("Đang kiểm tra quyền…")); return; }
+  if (dbNs && canManage) {
+    live = true; mgrSubscribe();
+    if (mgrErr) root.append(h("div", { class: "err", text: mgrErr }));
+    if (!mgrRows && !mgrErr) { root.append(thinking("Đang tải tiến độ học viên…")); return; }
+    rows = mgrRows || [];
+  } else if (dbNs && !canManage) {
+    root.append(h("div", { class: "panel stack" }, h("h2", { text: "Chỉ người quản lý xem được trang này" }),
+      h("p", { text: "Tiến độ của bạn được gửi tự động cho người quản lý sau mỗi bài học. Xem tiến độ của chính bạn ở mục Tiến độ của tôi." }),
+      h("div", {}, h("button", { class: "btn primary", type: "button", onclick: () => go("tien-do") }, "Tiến độ của tôi"))));
+    return;
+  } else {
+    const saved = store.get("reports", {});
+    const ta = h("textarea", { id: "rep-in", placeholder: "Dán tin nhắn báo cáo của học viên vào đây (dán nhiều tin một lúc cũng được)…", style: "min-height:90px" });
+    root.append(h("div", { class: "panel stack" },
+      h("h2", { text: "Nhận báo cáo" }),
+      h("p", { class: "note", text: "Học viên vào “Tiến độ của tôi” → “Gửi báo cáo hôm nay” rồi gửi qua Zalo. Bạn sao chép tin nhắn đó và dán vào ô dưới. Báo cáo mới của cùng một người sẽ thay báo cáo cũ." }),
+      ta, h("div", { class: "row" },
+        h("button", { class: "btn primary", type: "button", onclick: () => {
+          const got = decodeReports(ta.value); if (!got.length) { toast("Không tìm thấy mã báo cáo trong nội dung đã dán."); return; }
+          for (const r of got) if (!saved[r.id] || (saved[r.id].updated || 0) <= (r.updated || 0)) saved[r.id] = r;
+          store.set("reports", saved); toast("Đã nhận " + got.length + " báo cáo."); render();
+        } }, "Thêm báo cáo"),
+        Object.keys(saved).length ? armBtn("Xoá tất cả báo cáo", "Bấm lần nữa để xoá", () => { store.set("reports", {}); render(); }, "danger") : null),
+      h("p", { class: "note", text: "Muốn tiến độ tự cập nhật mà không cần gửi tin nhắn? Hãy dùng bản trên Claude và chia sẻ link với quyền “Người đóng góp”." })));
+    rows = Object.values(saved);
+  }
+  const now = Date.now(), d7 = lastDays(7), tk = today();
+  const enrich = rows.map((r) => {
+    const days = r.days || {}, get = (k, f) => (days[k] && days[k][f]) || 0;
+    const lastActive = Object.keys(days).filter((k) => Object.values(days[k] || {}).some((v) => v > 0)).sort().pop() || null;
+    const idle = lastActive ? Math.round((new Date(tk) - new Date(lastActive)) / DAY) : 99;
+    return { r, today: get(tk, "xp"), xp7: d7.reduce((a, k) => a + get(k, "xp"), 0), min7: d7.reduce((a, k) => a + get(k, "min"), 0), les7: d7.reduce((a, k) => a + get(k, "lessons"), 0), idle };
+  });
+  const sortBy = ui.mgrSort || "xp7";
+  enrich.sort((a, b) => sortBy === "name" ? S(a.r.name).localeCompare(S(b.r.name), "vi") : sortBy === "idle" ? b.idle - a.idle : (b[sortBy] ?? b.r[sortBy] ?? 0) - (a[sortBy] ?? a.r[sortBy] ?? 0));
+  const active = enrich.filter((x) => x.idle === 0).length, away = enrich.filter((x) => x.idle >= 3).length;
+  root.append(h("div", { class: "stats" },
+    h("div", { class: "stat" }, h("b", { text: String(enrich.length) }), h("span", { text: "học viên" })),
+    h("div", { class: "stat hot" }, h("b", { text: String(active) }), h("span", { text: "học hôm nay" })),
+    h("div", { class: "stat" }, h("b", { text: String(away) }), h("span", { text: "vắng từ 3 ngày" })),
+    h("div", { class: "stat" }, h("b", { text: String(enrich.reduce((a, x) => a + x.min7, 0)) }), h("span", { text: "phút cả lớp, 7 ngày" }))));
+  if (!enrich.length) { root.append(h("div", { class: "panel empty", text: live ? "Chưa có học viên nào gửi tiến độ. Chia sẻ link cho học viên, mỗi người đặt tên rồi học một bài là tiến độ hiện ở đây." : "Chưa có báo cáo nào. Dán báo cáo của học viên vào ô phía trên." })); return; }
+  const sel = h("select", { id: "mgr-sort", style: "width:auto", "aria-label": "Sắp xếp" }, [["xp7", "Sắp theo XP 7 ngày"], ["min7", "Sắp theo phút 7 ngày"], ["today", "Sắp theo XP hôm nay"], ["idle", "Ai vắng lâu nhất"], ["name", "Sắp theo tên"]].map(([v, t]) => h("option", { value: v, text: t })));
+  sel.value = sortBy; sel.onchange = () => { ui.mgrSort = sel.value; render(); };
+  const csv = () => ["Tên,Lớp,XP hôm nay,XP 7 ngày,Phút 7 ngày,Bài 7 ngày,Chuỗi ngày,Tổng XP,Danh hiệu,Vắng (ngày)"].concat(enrich.map((x) => [x.r.name, x.r.group, x.today, x.xp7, x.min7, x.les7, x.r.streak, x.r.xp, x.r.rank, x.idle].map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","))).join("\n");
+  const table = h("table", { class: "tbl mgr" },
+    h("thead", {}, h("tr", {}, ["Học viên", "Hôm nay", "XP 7 ngày", "Phút 7 ngày", "Bài 7 ngày", "Chuỗi", "Tổng XP", "Trạng thái"].map((x) => h("th", { text: x })))),
+    h("tbody", {}, enrich.map((x) => {
+      const open = ui.mgrOpen === x.r.id;
+      const tr = h("tr", { class: "clickable" + (open ? " open" : ""), tabindex: "0", onclick: () => { ui.mgrOpen = open ? null : x.r.id; render(); } },
+        h("td", {}, h("b", { text: S(x.r.name) }), x.r.group ? h("div", { class: "note", text: S(x.r.group) }) : null),
+        h("td", { text: x.today + " XP" }), h("td", { text: String(x.xp7) }), h("td", { text: String(x.min7) }), h("td", { text: String(x.les7) }),
+        h("td", { text: (x.r.streak || 0) + " ngày" }), h("td", {}, String(x.r.xp || 0), h("div", { class: "note", text: S(x.r.rank) })),
+        h("td", {}, h("span", { class: "pill " + (x.idle === 0 ? "ok" : x.idle >= 3 ? "bad" : "or"), text: x.idle === 0 ? "Học hôm nay" : x.idle >= 99 ? "Chưa học" : "Vắng " + x.idle + " ngày" })));
+      if (!open) return tr;
+      const dk = lastDays(14);
+      return [tr, h("tr", { class: "detail" }, h("td", { colspan: "8" }, h("div", { class: "stack" },
+        h("div", { class: "note", text: "Cập nhật " + (x.r.updated ? new Date(x.r.updated).toLocaleString("vi-VN") : "—") + " · đang học " + (x.r.lang === "zh" ? "tiếng Trung" : "tiếng Anh") + " cấp " + lvName(x.r.level || 1) + " · " + (x.r.wordsEn || 0) + " thẻ tiếng Anh, " + (x.r.wordsZh || 0) + " thẻ tiếng Trung" }),
+        barChart(dk, dk.map((k) => (x.r.days[k] && x.r.days[k].xp) || 0), (v) => v + " XP")))) ];
+    })));
+  root.append(h("div", { class: "panel stack" },
+    h("div", { class: "spread" }, h("h2", { text: "Bảng tiến độ" }), h("div", { class: "row" }, sel,
+      h("button", { class: "btn sm", type: "button", onclick: () => { const p = navigator.clipboard && navigator.clipboard.writeText(csv()); if (p) p.then(() => toast("Đã sao chép bảng. Dán vào Excel hoặc Google Sheets."), () => toast("Chưa sao chép được.")); } }, "Sao chép sang Excel"))),
+    h("div", { class: "tbl-wrap" }, table),
+    h("p", { class: "note", text: "Bấm vào một học viên để xem biểu đồ 14 ngày." + (live ? " Bảng tự cập nhật khi học viên học." : "") })));
+};
+
+// ================= music =================
+const MUSIC = [
+  { lang: "en", lv: 1, t: "Twinkle, Twinkle, Little Star", a: "Nhạc thiếu nhi", d: "Giai điệu ai cũng biết, câu ngắn và lặp lại. Bài đầu tiên để tập phát âm âm /t/ và /l/.", w: [["star", "/stɑːr/", "ngôi sao"], ["little", "/ˈlɪtəl/", "nhỏ bé"], ["sky", "/skaɪ/", "bầu trời"], ["wonder", "/ˈwʌndər/", "tự hỏi"], ["diamond", "/ˈdaɪmənd/", "kim cương"]] },
+  { lang: "en", lv: 1, t: "If You're Happy and You Know It", a: "Nhạc thiếu nhi", d: "Vừa hát vừa làm động tác, nhớ ngay các động từ chỉ hành động.", w: [["happy", "/ˈhæpi/", "vui vẻ"], ["clap", "/klæp/", "vỗ tay"], ["stomp", "/stɑːmp/", "dậm chân"], ["hands", "/hændz/", "đôi tay"], ["feet", "/fiːt/", "đôi chân"]] },
+  { lang: "en", lv: 1, t: "You Are My Sunshine", a: "Bài hát dân gian Mỹ", d: "Nhịp chậm, lời đơn giản, rất hợp để hát theo từng câu.", w: [["sunshine", "/ˈsʌnʃaɪn/", "ánh nắng"], ["grey", "/ɡreɪ/", "xám, u ám"], ["dear", "/dɪr/", "người thân yêu"], ["away", "/əˈweɪ/", "đi xa"], ["please", "/pliːz/", "xin hãy"]] },
+  { lang: "en", lv: 2, t: "Count on Me", a: "Bruno Mars", d: "Lời rõ, nhịp vừa, nói về tình bạn. Học cụm từ “count on” và câu điều kiện “if… I’ll…”.", w: [["count on", "/kaʊnt ɑːn/", "tin cậy vào"], ["friend", "/frend/", "bạn"], ["ocean", "/ˈoʊʃən/", "đại dương"], ["need", "/niːd/", "cần"], ["cry", "/kraɪ/", "khóc"]] },
+  { lang: "en", lv: 2, t: "Perfect", a: "Ed Sheeran", d: "Bản tình ca chậm, phát âm rõ từng chữ. Tốt để luyện nối âm.", w: [["perfect", "/ˈpɜːrfɪkt/", "hoàn hảo"], ["darling", "/ˈdɑːrlɪŋ/", "em yêu"], ["barefoot", "/ˈberfʊt/", "chân trần"], ["dance", "/dæns/", "nhảy"], ["grass", "/ɡræs/", "bãi cỏ"]] },
+  { lang: "en", lv: 2, t: "Let It Go", a: "Idina Menzel (phim Frozen)", d: "Bài hát Disney nổi tiếng, giọng Mỹ chuẩn, nhiều từ về cảm xúc.", w: [["kingdom", "/ˈkɪŋdəm/", "vương quốc"], ["hide", "/haɪd/", "giấu"], ["storm", "/stɔːrm/", "cơn bão"], ["free", "/friː/", "tự do"], ["cold", "/koʊld/", "lạnh"]] },
+  { lang: "en", lv: 2, t: "Yesterday", a: "The Beatles", d: "Ca khúc kinh điển, câu ngắn, dùng nhiều thì quá khứ đơn.", w: [["yesterday", "/ˈjestərdeɪ/", "hôm qua"], ["trouble", "/ˈtrʌbəl/", "rắc rối"], ["suddenly", "/ˈsʌdənli/", "bỗng nhiên"], ["shadow", "/ˈʃædoʊ/", "cái bóng"], ["believe", "/bɪˈliːv/", "tin"]] },
+  { lang: "en", lv: 3, t: "Heal the World", a: "Michael Jackson", d: "Lời ý nghĩa về hoà bình, tốc độ vừa phải.", w: [["heal", "/hiːl/", "chữa lành"], ["human race", "/ˈhjuːmən reɪs/", "loài người"], ["care", "/ker/", "quan tâm"], ["living", "/ˈlɪvɪŋ/", "người đang sống"], ["better", "/ˈbetər/", "tốt hơn"]] },
+  { lang: "en", lv: 3, t: "Love Story", a: "Taylor Swift", d: "Kể chuyện theo trình tự, nhiều từ miêu tả cảnh vật.", w: [["balcony", "/ˈbælkəni/", "ban công"], ["prince", "/prɪns/", "hoàng tử"], ["princess", "/ˈprɪnsəs/", "công chúa"], ["scarlet", "/ˈskɑːrlət/", "đỏ thắm"], ["wait", "/weɪt/", "chờ"]] },
+  { lang: "en", lv: 3, t: "Someone Like You", a: "Adele", d: "Giọng Anh, cảm xúc sâu. Học các cụm động từ đời thường.", w: [["settle down", "/ˈsetəl daʊn/", "ổn định cuộc sống"], ["regret", "/rɪˈɡret/", "hối tiếc"], ["memory", "/ˈmeməri/", "kỷ niệm"], ["bittersweet", "/ˌbɪtərˈswiːt/", "vừa ngọt vừa đắng"], ["forget", "/fərˈɡet/", "quên"]] },
+  { lang: "en", lv: 4, t: "Fix You", a: "Coldplay", d: "Hình ảnh ẩn dụ phong phú, hợp để học cách nói giàu cảm xúc.", w: [["fix", "/fɪks/", "sửa, hàn gắn"], ["tears", "/tɪrz/", "nước mắt"], ["ignite", "/ɪɡˈnaɪt/", "thắp sáng"], ["bones", "/boʊnz/", "xương"], ["worth", "/wɜːrθ/", "đáng giá"]] },
+  { lang: "en", lv: 4, t: "Someone You Loved", a: "Lewis Capaldi", d: "Tốc độ nhanh hơn, nhiều cụm động từ. Thử thách cho cấp nâng cao.", w: [["lean on", "/liːn ɑːn/", "dựa vào"], ["get used to", "/ɡet juːst tuː/", "quen với"], ["hold", "/hoʊld/", "ôm"], ["lose", "/luːz/", "mất"], ["heal", "/hiːl/", "lành lại"]] },
+  { lang: "zh", lv: 1, t: "两只老虎", vi: "Hai con hổ", a: "Nhạc thiếu nhi", d: "Bài thiếu nhi quen thuộc nhất Trung Quốc, giai điệu giống “Kìa con bướm vàng”.", w: [["老虎", "lǎo hǔ", "con hổ"], ["跑", "pǎo", "chạy"], ["眼睛", "yǎn jing", "mắt"], ["尾巴", "wěi ba", "cái đuôi"], ["奇怪", "qí guài", "kỳ lạ"]] },
+  { lang: "zh", lv: 1, t: "生日快乐歌", vi: "Chúc mừng sinh nhật", a: "Nhạc thiếu nhi", d: "Giai điệu Happy Birthday bằng tiếng Trung, học ngay để hát trong tiệc.", w: [["生日", "shēng rì", "sinh nhật"], ["快乐", "kuài lè", "vui vẻ"], ["祝", "zhù", "chúc"], ["你", "nǐ", "bạn"]] },
+  { lang: "zh", lv: 1, t: "找朋友", vi: "Tìm bạn", a: "Nhạc thiếu nhi", d: "Câu ngắn, nhiều động từ giao tiếp cơ bản.", w: [["找", "zhǎo", "tìm"], ["朋友", "péng you", "bạn bè"], ["敬礼", "jìng lǐ", "chào"], ["握手", "wò shǒu", "bắt tay"], ["好", "hǎo", "tốt"]] },
+  { lang: "zh", lv: 2, t: "月亮代表我的心", vi: "Ánh trăng nói hộ lòng tôi", a: "邓丽君 · Đặng Lệ Quân", d: "Nhịp chậm, phát âm cực chuẩn. Bài hát kinh điển để luyện thanh điệu.", w: [["月亮", "yuè liang", "mặt trăng"], ["代表", "dài biǎo", "đại diện"], ["心", "xīn", "trái tim"], ["深", "shēn", "sâu"], ["爱", "ài", "yêu"]] },
+  { lang: "zh", lv: 2, t: "甜蜜蜜", vi: "Ngọt ngào", a: "邓丽君 · Đặng Lệ Quân", d: "Giai điệu nhẹ nhàng, lặp lại nhiều, rất dễ hát theo.", w: [["甜蜜", "tián mì", "ngọt ngào"], ["笑", "xiào", "cười"], ["梦", "mèng", "giấc mơ"], ["熟悉", "shú xī", "quen thuộc"], ["见过", "jiàn guo", "đã từng gặp"]] },
+  { lang: "zh", lv: 2, t: "老鼠爱大米", vi: "Chuột yêu gạo", a: "杨臣刚 · Dương Thần Cương", d: "Bài hát vui, từng rất nổi tiếng ở Việt Nam, câu ngắn dễ nhớ.", w: [["老鼠", "lǎo shǔ", "con chuột"], ["大米", "dà mǐ", "gạo"], ["永远", "yǒng yuǎn", "mãi mãi"], ["心疼", "xīn téng", "xót thương"], ["爱", "ài", "yêu"]] },
+  { lang: "zh", lv: 3, t: "小幸运", vi: "Niềm may mắn nhỏ", a: "田馥甄 · Điền Phức Chân", d: "Nhạc phim “Thời thanh xuân tươi đẹp”, lời về tuổi học trò.", w: [["幸运", "xìng yùn", "may mắn"], ["青春", "qīng chūn", "thanh xuân"], ["遇见", "yù jiàn", "gặp gỡ"], ["原来", "yuán lái", "hoá ra"], ["珍惜", "zhēn xī", "trân trọng"]] },
+  { lang: "zh", lv: 3, t: "告白气球", vi: "Bóng bay tỏ tình", a: "周杰伦 · Châu Kiệt Luân", d: "Nhịp vui, lãng mạn, phát âm rõ hơn nhiều bài khác của Châu Kiệt Luân.", w: [["告白", "gào bái", "tỏ tình"], ["气球", "qì qiú", "bóng bay"], ["浪漫", "làng màn", "lãng mạn"], ["微笑", "wēi xiào", "mỉm cười"], ["巴黎", "bā lí", "Paris"]] },
+  { lang: "zh", lv: 3, t: "童话", vi: "Đồng thoại", a: "光良 · Quang Lương", d: "Bản ballad nổi tiếng ở Việt Nam, giai điệu chậm, lời dễ hiểu.", w: [["童话", "tóng huà", "truyện cổ tích"], ["天使", "tiān shǐ", "thiên thần"], ["翅膀", "chì bǎng", "đôi cánh"], ["相信", "xiāng xìn", "tin tưởng"], ["永远", "yǒng yuǎn", "mãi mãi"]] },
+  { lang: "zh", lv: 3, t: "稻香", vi: "Hương lúa", a: "周杰伦 · Châu Kiệt Luân", d: "Lời về quê nhà và hạnh phúc giản dị, nhiều từ đời thường.", w: [["稻", "dào", "lúa"], ["香", "xiāng", "thơm"], ["梦想", "mèng xiǎng", "ước mơ"], ["简单", "jiǎn dān", "đơn giản"], ["幸福", "xìng fú", "hạnh phúc"]] },
+  { lang: "zh", lv: 4, t: "后来", vi: "Về sau", a: "刘若英 · Lưu Nhược Anh", d: "Lời giàu cảm xúc, nhiều từ trừu tượng, hợp cấp nâng cao.", w: [["后来", "hòu lái", "về sau"], ["错过", "cuò guò", "bỏ lỡ"], ["懂得", "dǒng de", "hiểu được"], ["遗憾", "yí hàn", "tiếc nuối"], ["消失", "xiāo shī", "biến mất"]] },
+  { lang: "zh", lv: 4, t: "平凡之路", vi: "Con đường bình phàm", a: "朴树 · Phác Thụ", d: "Ca từ như thơ, nói về hành trình trưởng thành.", w: [["平凡", "píng fán", "bình thường"], ["徘徊", "pái huái", "bồi hồi"], ["迷茫", "mí máng", "mơ hồ"], ["追逐", "zhuī zhú", "theo đuổi"], ["路", "lù", "con đường"]] },
+  { lang: "zh", lv: 4, t: "光年之外", vi: "Ngoài năm ánh sáng", a: "邓紫棋 · Đặng Tử Kỳ (G.E.M.)", d: "Nhạc phim khoa học viễn tưởng, nhiều từ vựng về vũ trụ.", w: [["光年", "guāng nián", "năm ánh sáng"], ["宇宙", "yǔ zhòu", "vũ trụ"], ["命运", "mìng yùn", "số phận"], ["距离", "jù lí", "khoảng cách"], ["遥远", "yáo yuǎn", "xa xôi"]] }
+];
+VIEWS["nghe-nhac"] = (root) => {
+  const lang = L();
+  root.append(header("Nghe nhạc", "Học qua bài hát vừa vui vừa nhớ lâu. Học 5 từ khoá trước, nghe bài hát trên YouTube, rồi hát theo đoạn điệp khúc."));
+  root.append(h("div", { class: "callout" }, h("b", { text: "Cách học của Giáo sư:" }), h("span", { text: " Lượt 1 nghe cho vui. Lượt 2 xem lời bài hát" + (lang === "zh" ? " có pinyin" : "") + " và tìm các từ khoá. Lượt 3 hát theo điệp khúc. Mỗi tuần thuộc 1 bài là bạn tiến bộ rõ rệt." })));
+  const levels = [1, 2, 3, 4], cur = LV();
+  const list = MUSIC.filter((m) => m.lang === lang).sort((a, b) => (a.lv === cur ? -1 : 0) - (b.lv === cur ? -1 : 0) || a.lv - b.lv);
+  root.append(h("div", { class: "grid g-wide" }, list.map((m) => {
+    const key = "music:" + lang + ":" + m.t, heard = done.has(key);
+    const q = m.t + " " + (m.a.split(" · ")[0]) + (lang === "zh" ? " 拼音歌词" : " lyrics");
+    return h("div", { class: "song" + (m.lv === cur ? " fit" : "") },
+      h("div", { class: "song-top" }, h("span", { class: "disc", "aria-hidden": "true" }),
+        h("div", { style: "min-width:0" }, h("div", { class: "song-t" + (lang === "zh" ? " zh" : ""), text: m.t }), m.vi ? h("div", { class: "note", text: m.vi }) : null, h("div", { class: "note", text: m.a })),
+        h("span", { class: "pill " + (m.lv === cur ? "ok" : ""), text: lvName(m.lv) })),
+      h("p", { class: "note", style: "font-size:14px", text: m.d }),
+      h("div", { class: "eyebrow", text: "Từ khoá nên biết" }),
+      h("div", { class: "chips" }, m.w.map(([term, reading, vi]) => h("button", { class: "chip word", type: "button", title: "Nghe và thêm vào thẻ ôn", onclick: () => {
+        speak(term, lang);
+        const c = { id: lang + ":" + (lang === "zh" ? term : term.toLowerCase()), lang, term, reading, vi, sub: "từ bài hát " + m.t };
+        if (addCards([c])) toast("Đã thêm “" + term + "” vào thẻ ôn.");
+      } }, lang === "zh" ? hanziEl(term, reading) : h("b", { text: term }), h("span", { class: "note", text: vi })))),
+      h("div", { class: "song-foot" },
+        h("a", { class: "btn sm primary", href: "https://www.youtube.com/results?search_query=" + encodeURIComponent(q), target: "_blank", rel: "noopener noreferrer" }, "▶ Nghe trên YouTube"),
+        h("button", { class: "btn sm" + (heard ? " ghost" : ""), type: "button", disabled: heard, onclick: () => { markDone(key); addXP(5); bump("listen"); sfx("ok"); toast("+5 XP. Hát hay lắm!"); render(); } }, heard ? "Đã nghe ✓" : "Mình đã nghe xong")));
+  })));
+  root.append(h("p", { class: "note", text: "Bấm vào từ khoá để nghe phát âm và thêm vào thẻ ôn. Ứng dụng không chứa lời bài hát; bạn xem lời trên YouTube hoặc trang có bản quyền." }));
+};
+
 // ================= boot =================
 $("#brand-logo").append(logoEl());
 $("#nudge-logo").append(logoEl());
@@ -1515,6 +2649,9 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#she
 $("#nudge-go").onclick = openInstall;
 $("#nudge-x").onclick = () => { $("#nudge").hidden = true; store.set("nudgeOff", Date.now()); };
 syncInstallBtn();
+renderName();
+$("#me-btn").onclick = () => go("tien-do");
+if (!S(profile.name)) setTimeout(() => { if ($("#sheet").hidden) askName(); }, 600);
 if (isMobile && !isStandalone() && Date.now() - (store.get("nudgeOff", 0) || 0) > 3 * DAY) setTimeout(() => { if ($("#sheet").hidden) $("#nudge").hidden = false; }, 2500);
 $("#brand").onclick = () => go("home");
 $("#lang-en").onclick = () => { settings.lang = "en"; saveSettings(); ui.topic = 0; ui.gram = null; go(current === "han-tu" ? "chu-cai" : current, true); };
