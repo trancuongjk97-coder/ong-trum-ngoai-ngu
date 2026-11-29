@@ -2486,13 +2486,11 @@ const syncLabel = () => syncState === "ok" ? "Đã gửi tiến độ cho quản
 function askName(force) {
   if (S(profile.name) && !force) return;
   const name = h("input", { type: "text", id: "p-name", value: profile.name || "", placeholder: "Ví dụ: Nguyễn Văn An", maxlength: "40", autocomplete: "name" });
-  const group = h("input", { type: "text", id: "p-group", value: profile.group || "", placeholder: "Ví dụ: Lớp tối thứ 3 (không bắt buộc)", maxlength: "40" });
-  const save = () => { const n = S(name.value); if (!n) { name.focus(); return; } profile.name = n; profile.group = S(group.value); saveProfile(); closeInstall(); renderName(); render(); toast("Chào " + n + "! Cùng học nào."); };
+  const save = () => { const n = S(name.value); if (!n) { name.focus(); return; } profile.name = n; saveProfile(); closeInstall(); renderName(); render(); toast("Chào " + n + "! Cùng học nào."); };
   const body = $("#sheet-body");
   body.replaceChildren(
     h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: force ? "Hồ sơ của bạn" : "Chào bạn! Bạn tên là gì?" }), h("p", { class: "note", text: "Tên giúp Giáo sư Cụt gọi bạn và giúp người quản lý lớp xem tiến độ của bạn." }))),
     h("label", { class: "field" }, h("span", { text: "Tên của bạn" }), name),
-    h("label", { class: "field" }, h("span", { text: "Lớp / nhóm" }), group),
     h("button", { class: "btn orange big-cta", type: "button", onclick: save }, force ? "Lưu" : "Bắt đầu học"));
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
   $("#sheet").hidden = false; setTimeout(() => name.focus(), 50);
@@ -2534,7 +2532,7 @@ VIEWS["tien-do"] = (root) => {
   const week = lastDays(7).map(dayStats), sum = (k) => week.reduce((a, d) => a + d[k], 0);
   root.append(h("div", { class: "spread", style: "align-items:flex-end" },
     h("div", {}, h("div", { class: "eyebrow", text: "Báo cáo học tập" }), h("h1", { text: n ? "Tiến độ của " + n : "Tiến độ của bạn" }), h("p", { class: "lead", text: "Mọi con số được ghi tự động khi bạn học. Hôm nay: " + new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric" }) + "." })),
-    h("button", { class: "btn", type: "button", onclick: () => askName(true) }, n ? "Sửa tên / lớp" : "Đặt tên")));
+    h("button", { class: "btn", type: "button", onclick: () => askName(true) }, n ? "Sửa tên" : "Đặt tên")));
   root.append(h("div", { class: "stats six" },
     [["min", "phút học hôm nay", t.min], ["xp", "XP hôm nay", t.xp], ["lessons", "bài lộ trình", t.lessons], ["cards", "lượt ôn thẻ", t.cards], ["ls", "câu nghe + nói", t.listen + t.speak], ["wr", "bài viết + đọc", t.write + t.read]]
       .map(([k, label, v], i) => h("div", { class: "stat" + (i === 0 ? " hot" : "") }, h("b", { text: String(v) }), h("span", { text: label })))));
