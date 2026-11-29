@@ -609,6 +609,30 @@ a.gvideo{grid-template-columns:1fr}
 .bub-body.hide{filter:blur(6px);cursor:pointer;user-select:none}
 @media (prefers-reduced-motion: reduce){.balloon{animation-duration:12s}}
 
+.search-btn{border-radius:999px;padding:7px 12px;border:1px solid var(--line)!important}
+.search-btn svg{width:18px;height:18px}
+@media (max-width:560px){.search-btn span{display:none}}
+.dict-bar input{font-size:18px;padding:13px 16px}
+.ai-entry .pair{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.side{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.side.en{background:var(--en-soft)}.side.zh{background:var(--zh-soft)}
+.side .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.side .big{font-size:28px;font-weight:700;word-break:break-word}
+.side .big.zh{font-family:var(--f-zh);font-size:40px;font-weight:500}
+.side .sub{color:var(--muted);font-size:14px}
+.pair{display:grid;gap:12px}
+.tip{background:var(--sunk);border-radius:10px;padding:10px 12px;font-size:14px}
+.essay-score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sent-list{display:flex;flex-direction:column;gap:8px}
+.sent-check{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.sent-check.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.sent-check.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.sc-mark{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.sent-check.ok .sc-mark{background:var(--ok)}.sent-check.bad .sc-mark{background:var(--bad)}
+.fixed{color:var(--ok);margin-top:4px}
+.essay-text{white-space:pre-wrap;line-height:1.75;font-size:16px}
+.essay-text.zh{font-size:19px}
+.essay-img{max-height:320px;width:auto;max-width:100%;border-radius:12px;border:1px solid var(--line);align-self:flex-start}
 .exam-badge{display:inline-grid;place-items:center;min-width:54px;height:40px;padding:0 10px;border-radius:12px;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:800;font-size:15px}
 .exam-badge.big{min-width:80px;height:64px;font-size:22px;border-radius:18px}
 .fmt{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -755,6 +779,7 @@ a.gvideo{grid-template-columns:1fr}
       <button type="button" id="lang-zh" aria-pressed="false"><span class="bd b-zh">中</span>Tiếng Trung</button>
     </div>
     <select class="level" id="level" aria-label="Trình độ"></select>
+    <button class="btn ghost search-btn" id="search-btn" type="button" aria-label="Tra từ" title="Tra từ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></svg><span>Tra từ</span></button>
     <button class="me-btn" id="me-btn" type="button" hidden aria-label="Tiến độ của tôi"></button>
     <button class="btn orange install-btn" id="install-btn" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Cài app
@@ -836,6 +861,8 @@ const ICONS = {
   prof: "M12 4l10 4-10 4L2 8zM6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5",
   bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0",
   exam: "M7 3h10v18H7zM10 7h4M10 11h4M10 15h2M4 6h3M17 6h3",
+  search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4",
+  check2: "M4 4h12v16H4zM8 8h4M8 12h2M14 15l2.5 2.5L21 13",
   seed: "M12 21v-8M12 13c0-4 3-7 8-7 0 4-3 7-8 7zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z",
   smile: "M12 21a9 9 0 100-18 9 9 0 000 18zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01",
   brief: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
@@ -1097,6 +1124,7 @@ const SECTIONS = [
     { id: "chu-cai", label: (l) => (l === "zh" ? "Pinyin & thanh điệu" : "Bảng chữ cái & IPA"), icon: "abc" },
     { id: "han-tu", label: "Hán tự", icon: "han", only: "zh" } ] },
   { g: "Kiến thức", items: [
+    { id: "tra-tu", label: "Tra từ", icon: "search" },
     { id: "tu-vung", label: "Từ vựng", icon: "vocab" },
     { id: "ngu-phap", label: "Ngữ pháp", icon: "grammar" },
     { id: "chuyen-nganh", label: "Chuyên ngành", icon: "brief" },
@@ -1105,7 +1133,8 @@ const SECTIONS = [
     { id: "nghe", label: "Nghe", icon: "listen" },
     { id: "noi", label: "Nói", icon: "speak" },
     { id: "doc", label: "Đọc", icon: "read" },
-    { id: "viet", label: "Viết", icon: "write" } ] },
+    { id: "viet", label: "Viết", icon: "write" },
+    { id: "cham-bai", label: "AI chấm bài viết", icon: "check2" } ] },
   { g: "Ôn tập & giải trí", items: [
     { id: "on-the", label: "Ôn thẻ", icon: "cards" },
     { id: "nghe-nhac", label: "Nghe nhạc & nhạc phim", icon: "music" },
@@ -4495,6 +4524,181 @@ VIEWS["quan-ly"] = (root) => {
   root.insertBefore(info, root.children[1] || null);
 };
 
+// ================= dictionary (offline index + AI) =================
+const fold = (s) => S(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ");
+let DICT = null;
+function buildDict() {
+  if (DICT) return DICT;
+  const out = [], seen = new Set();
+  const push = (c, src) => { if (!c || !c.term || seen.has(c.id)) return; seen.add(c.id); out.push(Object.assign(c, { src, k: fold(c.term) + " | " + fold(c.reading) + " | " + fold(c.vi) + " | " + fold(c.sub) })); };
+  for (const lang of ["en", "zh"]) {
+    arr(DATA[lang].vocab).forEach((t) => arr(t.words).forEach((w) => push(cardFromWord(w, lang), "Từ vựng · " + S(t.topic) + " · " + lvName(Number(t.level) || 1))));
+    arr(SPEC.fields).forEach((f) => arr((f[lang] || {}).words).forEach((w) => push(lang === "zh" ? { id: "zh:" + S(w.zh), lang, term: S(w.zh), reading: S(w.py), vi: S(w.vi), sub: S(w.hv), ex: S(w.ex && w.ex.zh), exVi: S(w.ex && w.ex.vi) } : { id: "en:" + S(w.w).toLowerCase(), lang, term: S(w.w), reading: S(w.ipa), vi: S(w.vi), sub: "", ex: S(w.ex), exVi: S(w.exVi) }, "Chuyên ngành · " + f.name)));
+    MUSIC.filter((m) => m.lang === lang).forEach((m) => m.w.forEach(([term, reading, vi]) => push({ id: lang + ":" + (lang === "zh" ? term : term.toLowerCase()), lang, term, reading, vi, sub: "" }, "Bài hát · " + m.t)));
+  }
+  arr(ZH.hanzi).forEach((lv) => arr(lv.chars).forEach((c) => push({ id: "zh:" + S(c.c), lang: "zh", term: S(c.c), reading: S(c.py), vi: S(c.vi), sub: "Hán Việt: " + S(c.hv), ex: S(c.words) }, "Hán tự · " + lvName(Number(lv.level) || 1))));
+  DICT = out; return out;
+}
+function searchDict(q) {
+  const f = fold(q); if (!f) return [];
+  const raw = S(q);
+  return buildDict().map((c) => {
+    let s = 0; const t = fold(c.term), r = fold(c.reading).replace(/[\/\[\]]/g, ""), v = fold(c.vi);
+    if (c.term === raw || t === f) s = 100; else if (r.replace(/ /g, "") === f.replace(/ /g, "")) s = 90;
+    else if (v.split(/[,;·]/).some((x) => x.trim() === f)) s = 85; else if (t.startsWith(f)) s = 70; else if (v.includes(f)) s = 50; else if (c.k.includes(f)) s = 30;
+    if (s && c.lang === L()) s += 5;
+    return s ? { c, s } : null;
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 30).map((x) => x.c);
+}
+function dictRow(c) {
+  const zh = c.lang === "zh";
+  return h("div", { class: "li" },
+    h("div", { class: "main" }, picEl(c) || h("span", { class: "pic empty-pic", "aria-hidden": "true" }), spk(c.term, c.lang), h("div", {},
+      h("div", { class: "row", style: "gap:8px" }, langTag(c.lang), zh ? h("span", { class: "term zh" }, hanziEl(c.term, c.reading)) : h("span", { class: "term", text: c.term }), zh ? pinyinEl(c.reading) : h("span", { class: "note", text: c.reading })),
+      h("div", { style: "font-weight:600", text: c.vi }), c.sub ? h("div", { class: "note", text: c.sub }) : null,
+      c.ex ? h("div", { class: "meta" }, h("span", { class: zh ? "zh" : "", text: c.ex }), c.exVi ? " — " + c.exVi : "") : null,
+      h("div", { class: "note", style: "font-size:12px", text: "📚 " + c.src }))),
+    h("button", { class: "btn sm" + (hasCard(c.id) ? " ghost" : ""), type: "button", disabled: hasCard(c.id), onclick: (e) => { addCards([Object.assign({}, c)]); e.currentTarget.textContent = "Đã thêm"; e.currentTarget.disabled = true; } }, hasCard(c.id) ? "Đã thêm" : "+ Thẻ"));
+}
+const dictHist = arr(store.get("dictHist", []));
+function aiEntry(e) {
+  const box = h("div", { class: "panel stack ai-entry" });
+  box.append(h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow", text: "Giáo sư Cụt tra giúp" }), h("h2", { text: S(e.vi) || S(e.query) }), S(e.pos) ? h("div", { class: "note", text: S(e.pos) }) : null)));
+  const enC = S(e.en) ? { id: "en:" + S(e.en).toLowerCase(), lang: "en", term: S(e.en), reading: S(e.ipa), vi: S(e.vi), sub: S(e.pos) } : null;
+  const zhC = S(e.zh) ? { id: "zh:" + S(e.zh), lang: "zh", term: S(e.zh), reading: S(e.pinyin), vi: S(e.vi), sub: S(e.hanviet) ? "Hán Việt: " + S(e.hanviet) : "" } : null;
+  const side = (c, cls) => c && h("div", { class: "side " + cls }, h("div", { class: "top" }, langTag(c.lang), h("div", { class: "row", style: "gap:6px" }, spk(c.term, c.lang), h("button", { class: "btn sm", type: "button", disabled: hasCard(c.id), onclick: (ev) => { addCards([c]); ev.currentTarget.textContent = "Đã thêm"; ev.currentTarget.disabled = true; } }, hasCard(c.id) ? "Đã thêm" : "+ Thẻ"))),
+    c.lang === "zh" ? h("div", { class: "big zh" }, hanziEl(c.term, c.reading)) : h("div", { class: "big", text: c.term }),
+    c.lang === "zh" ? h("div", { class: "sub" }, pinyinEl(c.reading), c.sub ? " · " + c.sub : "") : h("div", { class: "sub", text: c.reading }));
+  box.append(h("div", { class: "pair" }, side(enC, "en"), side(zhC, "zh")));
+  if (arr(e.examples).length) box.append(h("div", { class: "eyebrow", text: "Câu ví dụ" }), arr(e.examples).slice(0, 3).map((x) => h("div", { class: "ex" }, h("div", { class: "stack", style: "gap:2px" },
+    h("div", { class: "row", style: "gap:6px" }, spk(x.en, "en"), h("span", { text: S(x.en) })),
+    h("div", { class: "row", style: "gap:6px" }, spk(x.zh, "zh"), hanziEl(x.zh, x.pinyin, ""), h("span", { class: "note" }, pinyinEl(x.pinyin))),
+    h("div", { class: "vi", text: S(x.vi) })))));
+  if (S(e.note)) box.append(h("div", { class: "tip", text: "💡 " + S(e.note) }));
+  return box;
+}
+VIEWS["tra-tu"] = (root) => {
+  root.append(header("Tra từ", "Gõ tiếng Việt, tiếng Anh, chữ Hán hoặc pinyin. App tìm trong hơn 2.300 từ có sẵn (không cần mạng); không có thì hỏi Giáo sư Cụt."));
+  const inp = h("input", { type: "search", id: "dict-q", value: ui.dictQ || "", placeholder: "Ví dụ: kiên nhẫn · patience · 耐心 · nai xin", autocomplete: "off", "aria-label": "Từ cần tra" });
+  const results = h("div"), aiBox = h("div");
+  let ctl;
+  const askAI = async (q) => {
+    q = S(q); if (!q) { inp.focus(); return; }
+    ctl?.abort(); ctl = new AbortController();
+    aiBox.replaceChildren(h("div", { class: "panel" }, thinking("Giáo sư đang tra “" + q + "”…")));
+    const prompt = `Bạn là từ điển song ngữ Anh–Trung cho người Việt. Người dùng tra (có thể là tiếng Việt, tiếng Anh, tiếng Trung hoặc pinyin): «${q.slice(0, 120)}»
+Trả về DUY NHẤT JSON: {"vi":"nghĩa tiếng Việt ngắn gọn","pos":"từ loại (tiếng Việt)","en":"từ/cụm tiếng Anh tương ứng thông dụng nhất","ipa":"/IPA giọng Mỹ/","zh":"chữ Hán giản thể","pinyin":"pinyin có dấu, âm tiết cách nhau bằng dấu cách","hanviet":"âm Hán Việt","examples":[{"en":"…","zh":"…","pinyin":"…","vi":"…"}],"note":"1–2 câu tiếng Việt: cách dùng, phân biệt từ gần nghĩa, mẹo nhớ"} với 2 câu ví dụ ngắn, đời thường.`;
+    try {
+      const e = await askJSON(prompt, "quick", ctl.signal); e.query = q;
+      aiBox.replaceChildren(aiEntry(e));
+      dictHist.unshift({ q, at: Date.now() }); dictHist.splice(12); store.set("dictHist", dictHist);
+    } catch (err) { if (!(err && err.code === "cancelled")) aiBox.replaceChildren(h("div", { class: "err", text: errText(err) })); }
+  };
+  const run = () => {
+    const q = S(inp.value); ui.dictQ = q; aiBox.replaceChildren();
+    if (!q) { results.replaceChildren(dictHist.length ? h("div", { class: "panel stack" }, h("div", { class: "eyebrow", text: "Bạn đã tra gần đây" }), h("div", { class: "chips" }, dictHist.map((x) => h("button", { class: "schip", type: "button", onclick: () => { inp.value = x.q; run(); } }, x.q)))) : h("p", { class: "note", text: "Mẹo: bấm 🔍 Tra từ trên đầu trang để tra nhanh ở bất kỳ đâu." })); return; }
+    const found = searchDict(q);
+    results.replaceChildren(h("div", { class: "panel stack" },
+      h("div", { class: "spread" }, h("h3", { text: found.length ? "Tìm thấy " + found.length + " từ trong app" : "Không có “" + q + "” trong kho từ của app" }),
+        h("button", { class: "btn orange", type: "button", onclick: () => askAI(q) }, "🤖 Hỏi Giáo sư")),
+      found.length ? h("div", { class: "list" }, found.map(dictRow)) : h("p", { class: "note", text: "Bấm “Hỏi Giáo sư” để AI tra cả tiếng Anh và tiếng Trung cho bạn." })));
+  };
+  let t; inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 180); });
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const f = searchDict(inp.value); if (!f.length) askAI(inp.value); else run(); } });
+  root.append(h("div", { class: "searchbar dict-bar" }, inp, h("button", { class: "btn primary", type: "button", onclick: run }, "Tra")), aiBox, results);
+  run();
+  setTimeout(() => inp.focus(), 30);
+};
+
+// ================= AI essay checker =================
+async function askJSONImage(prompt, blob, signal) {
+  await aiReady;
+  if (sampleFn) {
+    const lim = await sampleFn.limits().catch(() => null);
+    if (!lim || !lim.images) throw { code: "images_unavailable" };
+    return sampleFn.json(prompt, { images: [blob], modelTier: "default", signal });
+  }
+  if (settings.apiKey) {
+    const data = await blobToB64(blob);
+    return parseLoose(await callApi([{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: blob.type || "image/jpeg", data } }, { type: "text", text: prompt + "\n\nChỉ trả về JSON." }] }], "default", signal));
+  }
+  throw { code: "no_ai" };
+}
+const ESSAY_TYPES = [["free", "Đoạn văn tự do"], ["email", "Email / thư"], ["ielts", "Bài luận IELTS / VSTEP"], ["hsk", "Bài viết HSK"], ["diary", "Nhật ký"], ["sentence", "Từng câu lẻ"]];
+const essayHist = arr(store.get("essayHist", []));
+function essayResult(r, lang) {
+  const zh = lang === "zh", sents = arr(r.sentences), okN = sents.filter((s) => s.correct).length;
+  const box = h("div", { class: "stack" });
+  box.append(h("div", { class: "panel essay-score" },
+    h("div", { class: "ring", style: `--p:${Math.max(0, Math.min(100, (Number(r.score) || 0) * 10))}` }, h("span", {}, h("b", { text: String(r.score ?? "–") }), h("small", { text: "/ 10" }))),
+    h("div", { class: "stack", style: "gap:6px;min-width:0;flex:1" },
+      h("div", { class: "row" }, h("span", { class: "pill " + ((Number(r.score) || 0) >= 7 ? "ok" : (Number(r.score) || 0) >= 5 ? "or" : "bad"), text: S(r.verdict) || "Đã chấm" }), S(r.level) ? h("span", { class: "pill acc", text: "Trình độ ước tính: " + S(r.level) }) : null, sents.length ? h("span", { class: "pill", text: okN + "/" + sents.length + " câu đúng" }) : null),
+      h("p", { text: S(r.comment) }))));
+  if (S(r.transcript)) box.append(h("details", { class: "panel" }, h("summary", { text: "Chữ Giáo sư đọc được từ ảnh" }), h("p", { class: zh ? "zh" : "", style: "white-space:pre-wrap", text: S(r.transcript) })));
+  if (sents.length) box.append(h("div", { class: "panel stack" }, h("h3", { text: "Chấm từng câu" }), h("div", { class: "sent-list" }, sents.map((s, i) => h("div", { class: "sent-check " + (s.correct ? "ok" : "bad") },
+    h("span", { class: "sc-mark", text: s.correct ? "✓" : "✗" }),
+    h("div", { style: "min-width:0;flex:1" }, h("div", { class: zh ? "zh" : "", style: s.correct ? "" : "text-decoration:line-through;text-decoration-color:var(--bad)", text: (i + 1) + ". " + S(s.original) }),
+      !s.correct && S(s.fixed) ? h("div", { class: "fixed" + (zh ? " zh" : "") }, "→ ", h("b", { text: S(s.fixed) }), " ", spk(S(s.fixed), lang)) : null,
+      S(s.explain) ? h("div", { class: "note", text: S(s.explain) }) : null))))));
+  const copyBtn = (text) => h("button", { class: "btn sm ghost", type: "button", onclick: () => navigator.clipboard?.writeText(text).then(() => toast("Đã sao chép."), () => toast("Chưa sao chép được.")) }, "Sao chép");
+  if (S(r.corrected)) box.append(h("div", { class: "panel stack" }, h("div", { class: "spread" }, h("h3", { text: "Bài đã sửa lỗi" }), h("div", { class: "row" }, spk(S(r.corrected), lang), copyBtn(S(r.corrected)))), h("p", { class: zh ? "zh essay-text" : "essay-text", text: S(r.corrected) }), zh && S(r.pinyin) ? h("p", { class: "note" }, pinyinEl(r.pinyin)) : null));
+  if (S(r.better)) box.append(h("div", { class: "panel stack" }, h("div", { class: "spread" }, h("h3", { text: "Bản viết hay hơn (để học theo)" }), h("div", { class: "row" }, spk(S(r.better), lang), copyBtn(S(r.better)))), h("p", { class: zh ? "zh essay-text" : "essay-text", text: S(r.better) })));
+  if (arr(r.tips).length) box.append(h("div", { class: "panel stack" }, h("h3", { text: "Cách tiến bộ" }), arr(r.tips).map((t) => h("div", { class: "tip-line", text: S(t) }))));
+  return box;
+}
+VIEWS["cham-bai"] = (root) => {
+  const lang = L(), zh = lang === "zh";
+  root.append(header("AI chấm bài viết", "Gửi bài viết " + (zh ? "tiếng Trung" : "tiếng Anh") + " (gõ, dán hoặc chụp ảnh bài viết tay). Giáo sư Cụt chấm từng câu đúng hay sai, sửa lỗi và giải thích bằng tiếng Việt."));
+  const st = ui.essay || (ui.essay = { type: "free", topic: "", text: "", img: null, imgUrl: "" });
+  const typeChips = h("div", { class: "chips" }, ESSAY_TYPES.map(([id, label]) => h("button", { class: "schip" + (st.type === id ? " on" : ""), type: "button", onclick: () => { st.type = id; render(); } }, label)));
+  const topic = h("input", { type: "text", id: "essay-topic", value: st.topic, placeholder: "Đề bài (không bắt buộc), ví dụ: Describe your hometown" }); topic.oninput = () => (st.topic = topic.value);
+  const ta = h("textarea", { id: "essay-text", class: zh ? "zh" : "", style: "min-height:200px", placeholder: zh ? "Viết hoặc dán bài tiếng Trung vào đây…" : "Write or paste your English text here…" }); ta.value = st.text;
+  const count = h("span", { class: "note" });
+  const cnt = () => { const n = zh ? [...ta.value].filter(isHan).length : (ta.value.trim().match(/\S+/g) || []).length; count.textContent = n + (zh ? " chữ" : " từ"); };
+  ta.oninput = () => { st.text = ta.value; cnt(); }; cnt();
+  const file = h("input", { type: "file", accept: "image/*", id: "essay-img", hidden: true, onchange: () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 15 * 1024 * 1024) { toast("Ảnh quá lớn (tối đa 15 MB)."); return; } st.img = f; st.imgUrl = URL.createObjectURL(f); render(); } });
+  const out = h("div");
+  let ctl;
+  const check = async () => {
+    const text = S(ta.value);
+    if (!st.img && text.length < 3) { ta.focus(); toast("Hãy viết bài hoặc chọn ảnh bài viết."); return; }
+    ctl?.abort(); ctl = new AbortController(); btn.disabled = true;
+    out.replaceChildren(h("div", { class: "panel" }, thinking(st.img ? "Giáo sư đang đọc chữ trong ảnh và chấm bài…" : "Giáo sư đang chấm từng câu…")));
+    const typeLabel = (ESSAY_TYPES.find((x) => x[0] === st.type) || ESSAY_TYPES[0])[1];
+    const prompt = `Bạn là giáo viên ${zh ? "tiếng Trung" : "tiếng Anh"} giàu kinh nghiệm, chấm bài cho học viên người Việt (trình độ đang học: ${lvName(LV())} – ${LEVELS[LV() - 1][lang]}).
+Loại bài: ${typeLabel}.${S(st.topic) ? " Đề bài: " + S(st.topic) + "." : ""}
+${st.img ? "Bài viết nằm trong ẢNH đính kèm (có thể viết tay). Đọc chính xác chữ trong ảnh trước, rồi chấm." + (text ? " Học viên ghi chú thêm: " + text.slice(0, 500) : "") : "Bài viết:\n\"\"\"\n" + text.slice(0, 6000) + "\n\"\"\""}
+Yêu cầu: chấm TỪNG CÂU xem đúng hay sai (ngữ pháp, từ vựng, chính tả${zh ? ", chữ Hán, trật tự từ, lượng từ" : ", mạo từ, chia động từ"}). Câu đúng nhưng chưa tự nhiên vẫn là đúng, góp ý trong explain. Giải thích bằng tiếng Việt, ngắn, dễ hiểu.
+Trả về DUY NHẤT JSON:
+{"transcript":"${st.img ? "chữ đọc được từ ảnh" : ""}","score":số 0-10,"verdict":"Rất tốt | Tốt | Khá | Cần sửa nhiều","level":"trình độ ước tính (${zh ? "HSK 1–6" : "A1–C2"})","sentences":[{"original":"câu gốc","correct":true hoặc false,"fixed":"câu đã sửa (nếu sai)","explain":"vì sao sai và quy tắc (tiếng Việt)"}],"corrected":"toàn bài đã sửa lỗi, giữ ý người viết","better":"bản viết hay hơn, tự nhiên hơn, cùng ý","comment":"nhận xét chung 2–4 câu (tiếng Việt)","tips":["2–4 lời khuyên cụ thể để tiến bộ"]${zh ? ',"pinyin":"pinyin của bài đã sửa"' : ""}}`;
+    try {
+      const r = st.img ? await askJSONImage(prompt, st.img, ctl.signal) : await askJSON(prompt, "default", ctl.signal);
+      out.replaceChildren(essayResult(r, lang));
+      essayHist.unshift({ at: Date.now(), lang, type: st.type, text: (S(r.transcript) || text).slice(0, 400), score: r.score, verdict: S(r.verdict), r });
+      essayHist.splice(10); store.set("essayHist", essayHist);
+      bump("write"); addXP(15);
+      out.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e) {
+      if (e && e.code === "cancelled") return;
+      out.replaceChildren(h("div", { class: "err", text: e && e.code === "images_unavailable" ? "Chỗ này chưa gửi được ảnh cho AI. Hãy gõ lại bài viết vào ô chữ." : errText(e) }));
+    } finally { btn.disabled = false; }
+  };
+  const btn = h("button", { class: "btn orange cta", type: "button", onclick: check }, "✨ Chấm bài");
+  root.append(h("div", { class: "panel stack" },
+    h("div", { class: "field" }, h("span", { text: "Loại bài" }), typeChips),
+    h("label", { class: "field" }, h("span", { text: "Đề bài" }), topic),
+    h("label", { class: "field" }, h("span", { text: "Bài viết của bạn" }), ta),
+    h("div", { class: "spread" }, count, h("div", { class: "row" },
+      file, h("button", { class: "btn", type: "button", onclick: () => file.click() }, "📷 Chụp / chọn ảnh bài viết tay"),
+      st.img ? h("button", { class: "btn ghost", type: "button", onclick: () => { st.img = null; st.imgUrl = ""; render(); } }, "Bỏ ảnh") : null)),
+    st.imgUrl ? h("img", { src: st.imgUrl, alt: "Ảnh bài viết", class: "essay-img" }) : null,
+    h("div", { class: "row" }, btn, aiResolved && aiMode() === "none" ? h("span", { class: "note", text: hasClaude ? "Cần đăng nhập Claude và cho phép dùng AI." : "Cần kết nối AI: dán API key trong Cài đặt." }) : null)), out);
+  if (essayHist.filter((x) => x.lang === lang).length) root.append(h("details", { class: "panel" }, h("summary", { text: "Bài đã chấm gần đây" }),
+    h("div", { class: "list", style: "margin-top:8px" }, essayHist.filter((x) => x.lang === lang).map((x) => h("div", { class: "li" },
+      h("div", { class: "main" }, h("span", { class: "pill " + ((Number(x.score) || 0) >= 7 ? "ok" : "or"), text: (x.score ?? "–") + "/10" }), h("div", { style: "min-width:0" }, h("div", { class: zh ? "zh" : "", style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60ch", text: x.text }), h("div", { class: "note", text: new Date(x.at).toLocaleString("vi-VN") + " · " + (x.verdict || "") }))),
+      h("button", { class: "btn sm", type: "button", onclick: () => { out.replaceChildren(essayResult(x.r, lang)); out.scrollIntoView({ behavior: "smooth" }); } }, "Xem lại"))))));
+};
+
 // ================= boot =================
 $("#brand-logo").append(logoEl());
 const setBarH = () => document.documentElement.style.setProperty("--bar-h", Math.round($(".bar").getBoundingClientRect().height) + "px");
@@ -4510,6 +4714,7 @@ $("#nudge-x").onclick = () => { $("#nudge").hidden = true; store.set("nudgeOff",
 syncInstallBtn();
 renderName();
 $("#me-btn").onclick = () => go("tien-do");
+$("#search-btn").onclick = () => { go("tra-tu"); setTimeout(() => $("#dict-q")?.focus(), 50); };
 handleConnect();
 const invited = handleInvite();
 if (!invited && !S(profile.name) && !hasClaude && !store.get("nameSkip", false)) setTimeout(() => { if ($("#sheet").hidden) askName(); }, 600);
