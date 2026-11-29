@@ -2832,22 +2832,35 @@ async function resolveNames(rows) {
   try { const ps = await userNs.profiles(ids); ids.forEach((id) => { mgrNames[id] = (ps[id] && ps[id].name) || ""; }); if (current === "quan-ly" || current === "xep-hang") render(); } catch {}
 }
 function scheduleSync(soon) { try { clearTimeout(syncT); syncT = setTimeout(doSync, soon ? 1500 : 6000); } catch {} }
+// Chạy ngầm: tự gửi tiến độ + sao lưu khi mở app, khi thoát / chuyển app, và 5 phút một lần.
+if (!hasClaude) {
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") doSync(true); else scheduleSync(true); });
+  window.addEventListener("pagehide", () => doSync(true));
+  window.addEventListener("online", () => scheduleSync(true));
+  setInterval(() => { if (document.visibilityState === "visible") doSync(true); }, 300000);
+  setTimeout(() => scheduleSync(true), 4000);
+}
 const syncUrl = () => S(settings.syncUrl || window.SYNC_URL || "");
-async function doSync() {
+let backupSig = store.get("backupSig", "");
+async function doSync(force) {
   const useDb = !!(dbNs && myUid), url = syncUrl();
   if (!useDb && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return;
+  if (!S(profile.name)) return;
   const rep = buildReport(); if (useDb) rep.uid = myUid;
   const sig = JSON.stringify(Object.assign({}, rep, { updated: 0 }));
-  if (sig === lastSent) return;
-  const wait = 45000 - (Date.now() - lastSyncAt);
-  if (wait > 0) { syncT = setTimeout(doSync, wait); return; }
+  const needBackup = !useDb && sig !== backupSig && (force || Date.now() - (store.get("backupAt", 0) || 0) > 180000);
+  if (sig === lastSent && !needBackup) return;
+  const wait = (force ? 0 : 45000) - (Date.now() - lastSyncAt);
+  if (wait > 0) { clearTimeout(syncT); syncT = setTimeout(() => doSync(force), wait); return; }
   lastSyncAt = Date.now();
   try {
     if (useDb) await dbNs.doc("progress/" + myUid).set(rep);
     else {
       const body = Object.assign({}, rep);
-      if (Date.now() - (store.get("backupAt", 0) || 0) > 600000 || !store.get("backupAt", 0)) { try { const b = await makeMoveCode(); if (b.length < 400000) { body.backup = b; store.set("backupAt", Date.now()); } } catch {} }
-      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+      if (needBackup) { try { const b = await makeMoveCode(); if (b.length < 400000) body.backup = b; } catch {} }
+      const txt = JSON.stringify(body);
+      await fetch(url, { method: "POST", mode: "no-cors", keepalive: txt.length < 60000, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: txt });
+      if (body.backup) { backupSig = sig; store.set("backupSig", sig); store.set("backupAt", Date.now()); }
     }
     lastSent = sig; syncState = "ok";
   }
