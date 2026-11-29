@@ -617,6 +617,7 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .cert-prev{width:100%;border-radius:10px;box-shadow:0 6px 20px -8px rgba(0,0,0,.35);background:#f6ead0;min-height:120px}
 .cert-ic{font-size:30px;line-height:1}
 .cert-panel{border:2px solid var(--gold)}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.cert-card{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.cert-thumb{width:100%;aspect-ratio:1754/1240;border-radius:8px;background:#f6ead0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #sheet .sheet:has(.cert-prev){max-width:760px}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;padding-top:10px}
 .pod{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px;text-align:center}
@@ -5212,7 +5213,7 @@ async function drawCertificate(info) {
   x.fillStyle = ink; x.font = "500 32px 'Be Vietnam Pro', sans-serif";
   wrapText(x, S(info.content), 1200).slice(0, 3).forEach((l, i) => x.fillText(l, W / 2, 840 + i * 46));
   // medal (left bottom)
-  const mx = 300, my = 1000;
+  const mx = 300, my = 980;
   x.fillStyle = red; x.beginPath(); x.moveTo(mx - 50, my - 10); x.lineTo(mx - 85, my + 120); x.lineTo(mx - 45, my + 100); x.lineTo(mx - 25, my + 135); x.lineTo(mx, my + 10); x.fill();
   x.beginPath(); x.moveTo(mx + 50, my - 10); x.lineTo(mx + 85, my + 120); x.lineTo(mx + 45, my + 100); x.lineTo(mx + 25, my + 135); x.lineTo(mx, my + 10); x.fill();
   const mg = x.createRadialGradient(mx - 20, my - 30, 10, mx, my, 90); mg.addColorStop(0, "#fff3b0"); mg.addColorStop(0.6, "#e7b923"); mg.addColorStop(1, "#a97a06");
@@ -5221,17 +5222,17 @@ async function drawCertificate(info) {
   // date + signer (right bottom)
   const d = info.date ? new Date(info.date) : new Date();
   x.textAlign = "center"; x.fillStyle = ink; x.font = "italic 500 30px 'Noto Serif', serif";
-  x.fillText("Ngày " + d.getDate() + " tháng " + (d.getMonth() + 1) + " năm " + d.getFullYear(), W - 420, 990);
-  x.font = "700 30px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.role) || "NGƯỜI QUẢN LÝ", W - 420, 1035);
+  x.fillText("Ngày " + d.getDate() + " tháng " + (d.getMonth() + 1) + " năm " + d.getFullYear(), W - 420, 930);
+  x.font = "700 30px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.role) || "NGƯỜI QUẢN LÝ", W - 420, 975);
   // stamp
-  const sx = W - 640, sy = 1090;
+  const sx = W - 700, sy = 1045;
   x.save(); x.globalAlpha = 0.82; x.strokeStyle = red; x.lineWidth = 6; x.beginPath(); x.arc(sx, sy, 78, 0, Math.PI * 2); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, 62, 0, Math.PI * 2); x.stroke();
   x.fillStyle = red; x.font = "700 17px 'Be Vietnam Pro', sans-serif"; const txt = (" * " + S(info.org).toUpperCase() + " * ").slice(0, 34);
   for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + ((i - txt.length / 2) * (Math.PI * 1.7)) / txt.length; x.save(); x.translate(sx + 70 * Math.cos(a), sy + 70 * Math.sin(a)); x.rotate(a + Math.PI / 2); x.fillText(txt[i], 0, 6); x.restore(); }
   if (logo) x.drawImage(logo, sx - 42, sy - 42, 84, 84);
   x.restore();
-  x.fillStyle = "#1b2a6b"; x.font = "700 64px 'Dancing Script', cursive"; x.fillText(S(info.signer) || "", W - 400, 1135);
-  x.fillStyle = ink; x.font = "700 28px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.signer) || "", W - 400, 1185);
+  x.fillStyle = "#1b2a6b"; x.font = "700 64px 'Dancing Script', cursive"; x.fillText(S(info.signer) || "", W - 400, 1065);
+  x.fillStyle = ink; x.font = "700 28px 'Be Vietnam Pro', sans-serif"; x.fillText(S(info.signer) || "", W - 400, 1110);
   return c;
 }
 const canvasBlob = (c) => new Promise((res) => c.toBlob((b) => res(b), "image/png"));
@@ -5246,7 +5247,7 @@ async function shareCert(c, name, text) {
   toast("Máy này chưa gửi ảnh trực tiếp được. Bấm “Tải ảnh” rồi gửi ảnh qua Zalo.");
 }
 function certEditor(init) {
-  const st = Object.assign({ org: settings.certOrg || "Ông Trùm Ngoại Ngữ", signer: settings.certSigner || "", role: settings.certRole || "NGƯỜI QUẢN LÝ", date: today(), no: String(Date.now()).slice(-6) + "/GK" }, init);
+  const st = Object.assign({ org: settings.certOrg || "Ông Trùm Ngoại Ngữ", signer: settings.certSigner || "Trần Xuân Cường", role: settings.certRole || "NGƯỜI QUẢN LÝ", date: today(), no: String(Date.now()).slice(-6) + "/GK" }, init);
   const body = $("#sheet-body"), prev = h("img", { class: "cert-prev", alt: "Xem trước giấy khen" });
   let canvas = null, t;
   const redraw = () => { clearTimeout(t); t = setTimeout(async () => { canvas = await drawCertificate(st); prev.src = canvas.toDataURL("image/png"); }, 150); };
@@ -5257,6 +5258,7 @@ function certEditor(init) {
     h("div", { class: "row" },
       h("button", { class: "btn primary", type: "button", onclick: async () => { canvas = canvas || await drawCertificate(st); saveCert(canvas, st.name); } }, "⬇ Tải ảnh"),
       h("button", { class: "btn orange", type: "button", onclick: async () => { canvas = canvas || await drawCertificate(st); shareCert(canvas, st.name, "Chúc mừng " + st.name + " đạt danh hiệu " + st.title + "!"); } }, "📤 Gửi qua Zalo / Messenger"),
+      init.onApprove ? h("button", { class: "btn primary", type: "button", onclick: async () => { canvas = canvas || await drawCertificate(st); init.onApprove(st, canvas); } }, "✅ Duyệt & cấp") : null,
       init.manager ? h("button", { class: "btn ghost", type: "button", onclick: () => { settings.certSigner = st.signer; settings.certRole = st.role; settings.certOrg = st.org; saveSettings(); toast("Đã lưu thông tin người ký."); } }, "Lưu người ký") : null));
   $("#sheet").hidden = false; redraw();
 }
@@ -5273,7 +5275,8 @@ VIEWS["tien-do"] = (root) => {
     if (fresh.length) { store.set("certSeen", seen.concat(fresh.map((a) => a.key))); setTimeout(() => { confetti(); sfx("win"); toast("🎉 Chúc mừng! Bạn vừa nhận giấy khen mới."); }, 300); }
     box.append(h("div", { class: "list" }, ach.map((a) => h("div", { class: "li" },
       h("div", { class: "main" }, h("span", { class: "cert-ic", text: "📜" }), h("div", {}, h("b", { text: certTitle(s.score) }), h("div", { class: "note", text: a.text }))),
-      h("button", { class: "btn orange sm", type: "button", onclick: () => certEditor({ name: S(profile.name) || "Học sinh", title: certTitle(s.score), content: a.text + " với điểm học tập " + s.score + "/100." }) }, "Xem giấy khen")))));
+      h("span", { class: "pill", text: "⏳ Chờ thầy/cô duyệt" })))),
+      h("p", { class: "note", text: "Bạn đã đủ điều kiện nhận giấy khen! Thầy/cô quản lý lớp sẽ duyệt và gửi giấy khen có chữ ký cho bạn qua Zalo." }));
   }
   root.insertBefore(box, root.children[2] || null);
 };
@@ -5286,7 +5289,7 @@ VIEWS["xep-hang"] = (root) => {
   const done = items.filter((x) => x.ach.length);
   const open = (x) => certEditor({ manager: true, name: displayName(x.r), title: certTitle(x.s.score), content: (x.ach[0] ? x.ach[0].text : "Đã có thành tích học tập tốt") + ", đạt " + x.s.score + "/100 điểm học tập, xếp loại " + x.s.grade + "." });
   const panel = h("div", { class: "panel stack cert-panel" }, h("div", { class: "spread" }, h("h2", { text: "🏅 Giấy khen" }), h("span", { class: "pill ok", text: done.length + " học sinh đã học hết lộ trình" })),
-    h("p", { class: "note", text: "Học sinh học hết lộ trình tự nhận giấy khen trong app của các em. Bạn cũng có thể tạo giấy khen có chữ ký của bạn rồi tải ảnh hoặc gửi qua Zalo." }),
+    h("p", { class: "note", text: "Giấy khen chờ duyệt nằm ở đầu trang Quản lý lớp. Ở đây bạn vẫn có thể tạo giấy khen cho bất kỳ học sinh nào." }),
     done.length ? h("div", { class: "list" }, done.map((x) => h("div", { class: "li" },
       h("div", { class: "main" }, h("span", { class: "cert-ic", text: x.s.medal }), h("div", {}, h("b", { text: displayName(x.r) }), h("div", { class: "note", text: x.ach.map((a) => a.text).join(" · ") }))),
       h("button", { class: "btn orange sm", type: "button", onclick: () => open(x) }, "Tạo giấy khen")))) : h("p", { class: "note", text: "Chưa có học sinh nào học hết lộ trình. Bạn vẫn có thể tạo giấy khen cho bất kỳ học sinh nào bằng nút 🏅 trong bảng bên dưới." }));
@@ -5297,6 +5300,44 @@ VIEWS["xep-hang"] = (root) => {
     sorted.forEach((tr) => { const name = tr.querySelector("td b")?.textContent; const x = items.find((y) => displayName(y.r) === name); tr.append(h("td", {}, x ? h("button", { class: "btn sm", type: "button", title: "Tạo giấy khen", onclick: () => open(x) }, "🏅") : null)); });
     table.closest(".panel")?.before(panel);
   } else root.append(panel);
+};
+
+// manager: certificates waiting for approval, at the top of the class page
+const certKey = (r, a) => S(r.id || displayName(r)) + "|" + a.key;
+function certInfoFor(r, a) {
+  const s = studyScore(r), issued = store.get("certIssued", {})[certKey(r, a)];
+  let hsh = 0; for (const ch of certKey(r, a)) hsh = (hsh * 31 + ch.charCodeAt(0)) % 1000000;
+  return { manager: true, name: displayName(r), title: certTitle(s.score), content: a.text + ", đạt " + s.score + "/100 điểm học tập, xếp loại " + s.grade + ".",
+    org: settings.certOrg || "Ông Trùm Ngoại Ngữ", signer: settings.certSigner || "Trần Xuân Cường", role: settings.certRole || "NGƯỜI QUẢN LÝ",
+    date: issued ? issued.date : today(), no: issued ? issued.no : String(hsh).padStart(6, "0") + "/GK" };
+}
+const _qlCert = VIEWS["quan-ly"];
+VIEWS["quan-ly"] = (root) => {
+  _qlCert(root);
+  const rows = managerRows(); if (!rows.length) return;
+  const issued = store.get("certIssued", {});
+  const all = []; rows.forEach((r) => achievementsOf(r).forEach((a) => all.push({ r, a, k: certKey(r, a) })));
+  if (!all.length) return;
+  const pending = all.filter((x) => !issued[x.k]), done = all.filter((x) => issued[x.k]);
+  const approve = (x) => (st, canvas) => {
+    const m = store.get("certIssued", {}); m[x.k] = { date: st.date, no: st.no, name: st.name, at: Date.now() }; store.set("certIssued", m);
+    closeInstall(); confetti(); sfx("win"); toast("Đã duyệt giấy khen cho " + st.name + ". Gửi ảnh cho em ấy nhé!");
+    shareCert(canvas, st.name, "Chúc mừng " + st.name + " đạt danh hiệu " + st.title + "!").catch(() => {});
+    render();
+  };
+  const thumb = (x) => { const img = h("img", { class: "cert-thumb", alt: "Bản xem trước giấy khen của " + displayName(x.r) }); drawCertificate(certInfoFor(x.r, x.a)).then((c) => { img.src = c.toDataURL("image/jpeg", 0.8); }); return img; };
+  const panel = h("div", { class: "panel stack cert-panel" },
+    h("div", { class: "spread" }, h("h2", { text: "🏅 Giấy khen chờ duyệt" }), h("span", { class: "pill " + (pending.length ? "or" : "ok"), text: pending.length ? pending.length + " giấy chờ bạn duyệt" : "Đã duyệt hết" })),
+    h("p", { class: "note", text: "Học sinh học hết lộ trình sẽ hiện ở đây kèm bản xem trước giấy khen. Bạn xem, sửa nếu cần, rồi bấm “Duyệt & cấp” để gửi cho em ấy." }),
+    pending.length ? h("div", { class: "cert-grid" }, pending.map((x) => h("div", { class: "cert-card" }, thumb(x),
+      h("b", { text: displayName(x.r) }), h("div", { class: "note", text: x.a.text }),
+      h("div", { class: "row" },
+        h("button", { class: "btn primary sm", type: "button", onclick: async () => { const st = certInfoFor(x.r, x.a); approve(x)(st, await drawCertificate(st)); } }, "✅ Duyệt & cấp"),
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => certEditor(Object.assign(certInfoFor(x.r, x.a), { onApprove: approve(x) })) }, "✏️ Xem / sửa"))))) : null,
+    done.length ? h("details", {}, h("summary", { text: "Đã cấp (" + done.length + ")" }), h("div", { class: "list" }, done.map((x) => h("div", { class: "li" },
+      h("div", { class: "main" }, h("span", { class: "cert-ic", text: "📜" }), h("div", {}, h("b", { text: displayName(x.r) }), h("div", { class: "note", text: "Cấp ngày " + new Date(issued[x.k].date).toLocaleDateString("vi-VN") + " · Số " + issued[x.k].no }))),
+      h("button", { class: "btn sm", type: "button", onclick: () => certEditor(certInfoFor(x.r, x.a)) }, "Xem lại"))))) : null);
+  root.insertBefore(panel, root.children[1] || null);
 };
 
 // ================= boot =================
