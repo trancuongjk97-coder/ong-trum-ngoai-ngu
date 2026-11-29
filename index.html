@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a95ef">
-<meta name="description" content="Học tiếng Anh và tiếng Trung từ cơ bản đến nâng cao: nghe, nói, đọc, viết, chữ cái, Hán tự, ngữ pháp, từ vựng.">
+<meta name="description" content="Há»c tiáº¿ng Anh vÃ  tiáº¿ng Trung tá»« cÆ¡ báº£n Ä‘áº¿n nÃ¢ng cao: nghe, nÃ³i, Ä‘á»c, viáº¿t, chá»¯ cÃ¡i, HÃ¡n tá»±, ngá»¯ phÃ¡p, tá»« vá»±ng.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ông Trùm NN">
+<meta name="apple-mobile-web-app-title" content="Ã”ng TrÃ¹m NN">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -617,6 +617,7 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .cert-prev{width:100%;border-radius:10px;box-shadow:0 6px 20px -8px rgba(0,0,0,.35);background:#f6ead0;min-height:120px}
 .cert-ic{font-size:30px;line-height:1}
 .cert-panel{border:2px solid var(--gold)}
+.move-det{margin-top:6px}.move-det summary{cursor:pointer;font-weight:600;color:var(--accent,#1a73e8)}.move-box{margin-top:10px}
 .look-li{width:100%;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;padding:10px 4px}.look-li:hover{background:var(--sunk)}.look-open{border:1px solid var(--line);border-radius:12px;padding:8px}
 .cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.cert-card{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.cert-thumb{width:100%;aspect-ratio:1754/1240;border-radius:8px;background:#f6ead0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #sheet .sheet:has(.cert-prev){max-width:760px}
@@ -2096,16 +2097,7 @@ VIEWS["cai-dat"] = (root) => {
     (() => { const k = h("input", { type: "password", id: "key", placeholder: "sk-ant-…", value: settings.apiKey || "", autocomplete: "off", "aria-label": "API key" });
       return h("div", { class: "row" }, h("div", { style: "flex:1;min-width:220px" }, k), h("button", { class: "btn", type: "button", onclick: () => { settings.apiKey = S(k.value); saveSettings(); toast(settings.apiKey ? "Đã lưu API key." : "Đã xoá API key."); } }, "Lưu")); })()));
 
-  const ta = h("textarea", { id: "backup", spellcheck: "false", style: "font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:90px" });
-  root.append(h("div", { class: "panel stack" }, h("h2", { text: "Sao lưu tiến độ" }),
-    h("p", { class: "note", text: "Thẻ ôn và tiến độ được lưu trên thiết bị này. Tạo mã sao lưu để chuyển sang máy khác." }), ta,
-    h("div", { class: "row" },
-      h("button", { class: "btn", type: "button", onclick: () => { ta.value = JSON.stringify({ v: 1, cards, done: [...done], log }); } }, "Tạo mã sao lưu"),
-      h("button", { class: "btn", type: "button", onclick: () => { if (!ta.value) ta.value = JSON.stringify({ v: 1, cards, done: [...done], log }); const p = navigator.clipboard && navigator.clipboard.writeText(ta.value); if (p) p.then(() => toast("Đã sao chép."), () => { ta.select(); toast("Nhấn Ctrl+C để sao chép."); }); else { ta.select(); toast("Nhấn Ctrl+C để sao chép."); } } }, "Sao chép"),
-      h("button", { class: "btn", type: "button", onclick: () => {
-        let d; try { d = JSON.parse(ta.value); } catch { toast("Mã không hợp lệ."); return; }
-        let n = 0; for (const c of arr(d.cards)) { if (c && c.id && c.term && !hasCard(c.id)) { cards.push({ id: S(c.id), lang: c.lang === "zh" ? "zh" : "en", term: S(c.term), reading: S(c.reading), vi: S(c.vi), sub: S(c.sub), ex: S(c.ex), exPy: S(c.exPy), exVi: S(c.exVi), box: Math.min(5, Math.max(0, Number(c.box) || 0)), due: Number(c.due) || Date.now() }); n++; } }
-        for (const k of arr(d.done)) done.add(S(k)); store.set("done", [...done]); saveCards(); toast("Đã nhập " + n + " thẻ."); } }, "Nhập"))));
+  root.append(h("div", { class: "panel stack" }, h("h2", { text: "Sao lưu & chuyển máy" }), moveBox()));
 };
 
 // ================= fun layer: sound, confetti, XP =================
@@ -2868,9 +2860,64 @@ function askName(force) {
     h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: force ? "Hồ sơ của bạn" : "Chào bạn! Bạn tên là gì?" }), h("p", { class: "note", text: "Không bắt buộc. Tên giúp Giáo sư Cụt gọi bạn; chỉ người quản lý lớp thấy tên và tiến độ của bạn." }))),
     h("label", { class: "field" }, h("span", { text: "Tên của bạn" }), name),
     h("button", { class: "btn orange big-cta", type: "button", onclick: save }, force ? "Lưu" : "Bắt đầu học"),
-    !force ? h("button", { class: "btn ghost", type: "button", onclick: () => { store.set("nameSkip", true); closeInstall(); } }, "Để sau") : null);
+    !force ? h("button", { class: "btn ghost", type: "button", onclick: () => { store.set("nameSkip", true); closeInstall(); } }, "Để sau") : null,
+    h("details", { class: "move-det", open: force ? "" : null }, h("summary", { text: force ? "Mã học viên & chuyển máy" : "Đã học ở máy khác? Chuyển dữ liệu về đây" }), moveBox()));
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
   $("#sheet").hidden = false; setTimeout(() => name.focus(), 50);
+}
+// ===== learner code + move to another device =====
+const learnerCode = (id) => "HV-" + S(id).slice(-6).toUpperCase();
+const MOVE_SKIP = ["settings"];
+async function makeMoveCode() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("otnn:") && !MOVE_SKIP.includes(k.slice(5))) data[k.slice(5)] = localStorage.getItem(k); }
+  const st = Object.assign({}, settings); delete st.apiKey; delete st.syncKey; delete st.manager; data.settings = JSON.stringify(st);
+  const json = JSON.stringify({ v: 1, id: profile.id, name: S(profile.name), at: Date.now(), data });
+  let bytes = new TextEncoder().encode(json), tag = "OTNNMOVE1:";
+  if (window.CompressionStream) { try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); tag = "OTNNMOVE1Z:"; } catch {} }
+  let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return tag + btoa(bin);
+}
+async function readMoveCode(text) {
+  const m = String(text || "").match(/OTNNMOVE1(Z?):([A-Za-z0-9+/=]+)/); if (!m) return null;
+  let bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+  if (m[1]) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  const d = JSON.parse(new TextDecoder().decode(bytes)); return d && d.id && d.data ? d : null;
+}
+async function applyMoveCode(text) {
+  let d; try { d = await readMoveCode(text); } catch { d = null; }
+  if (!d) { toast("Mã chuyển máy không đúng. Hãy dán lại đầy đủ."); return false; }
+  if (d.id === profile.id) { toast("Đây chính là dữ liệu của máy này rồi."); return false; }
+  if (!confirm("Chuyển dữ liệu của " + (d.name || "học viên") + " (" + learnerCode(d.id) + ") về máy này?\nTiến độ đang có trên máy này sẽ được thay thế.")) return false;
+  const keep = { manager: settings.manager, syncKey: settings.syncKey, apiKey: settings.apiKey };
+  Object.keys(localStorage).filter((k) => k.startsWith("otnn:")).forEach((k) => localStorage.removeItem(k));
+  for (const [k, v] of Object.entries(d.data)) localStorage.setItem("otnn:" + k, v);
+  let st = {}; try { st = JSON.parse(d.data.settings || "{}"); } catch {}
+  for (const k in keep) if (keep[k] !== undefined) st[k] = keep[k];
+  localStorage.setItem("otnn:settings", JSON.stringify(st));
+  toast("Đã chuyển xong! Đang mở lại app…"); setTimeout(() => location.reload(), 900); return true;
+}
+function moveBox() {
+  const ta = h("textarea", { spellcheck: "false", placeholder: "Dán mã chuyển máy (bắt đầu bằng OTNNMOVE1…) vào đây", style: "font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:70px" });
+  const file = h("input", { type: "file", accept: ".txt,.otnn,text/plain", hidden: true, onchange: async () => { const f = file.files[0]; if (f) { ta.value = await f.text(); applyMoveCode(ta.value); } } });
+  const exportCode = async (mode) => {
+    const code = await makeMoveCode(), fname = "ong-trum-" + (fold(profile.name).replace(/[^a-z0-9]+/g, "-") || "hoc-vien") + "-" + learnerCode(profile.id) + ".txt";
+    if (mode === "file") {
+      const blob = new Blob([code], { type: "text/plain" });
+      if (hasClaude) { const dl = await window.claude.use("downloads").catch(() => null); if (dl) { try { await dl.save({ filename: fname, data: blob }); toast("Đã lưu tệp chuyển máy."); } catch { toast("Chưa lưu tệp."); } } return; }
+      const f = new File([blob], fname, { type: "text/plain" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Dữ liệu học Ông Trùm Ngoại Ngữ" }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      const url = URL.createObjectURL(blob), a = h("a", { href: url, download: fname }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); toast("Đã tải tệp chuyển máy.");
+    } else { ta.value = code; try { await navigator.clipboard.writeText(code); toast("Đã sao chép mã. Dán vào Zalo gửi cho chính bạn."); } catch { ta.select(); toast("Hãy giữ và chọn Sao chép."); } }
+  };
+  return h("div", { class: "stack move-box" },
+    h("div", { class: "okbox" }, "Mã học viên của bạn: ", h("b", { text: learnerCode(profile.id) }), " — mỗi người một mã riêng, không trùng với ai, kể cả khi trùng tên."),
+    h("b", { text: "📤 Chuyển sang máy khác" }),
+    h("p", { class: "note", text: "Tạo mã (hoặc tệp) chứa toàn bộ tiến độ, thẻ ôn, giấy khen của bạn. Gửi qua Zalo cho chính mình rồi mở trên máy mới." }),
+    h("div", { class: "row" }, h("button", { class: "btn orange", type: "button", onclick: () => exportCode("file") }, "📦 Tạo tệp chuyển máy"), h("button", { class: "btn", type: "button", onclick: () => exportCode("copy") }, "📋 Sao chép mã")),
+    h("b", { text: "📥 Nhận dữ liệu từ máy cũ" }),
+    ta, file,
+    h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => applyMoveCode(ta.value) }, "Chuyển dữ liệu về máy này"), h("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "📁 Chọn tệp")));
 }
 function renderName() {
   const b = $("#me-btn"); if (!b) return;
@@ -3006,7 +3053,7 @@ VIEWS["quan-ly"] = (root) => {
       const open = ui.mgrOpen === x.r.id, ev = assessLearner(x.r, x.idle);
       const pos = arr(x.r.now).find((p) => p.lang === x.r.lang) || arr(x.r.now)[0];
       const tr = h("tr", { class: "clickable" + (open ? " open" : ""), tabindex: "0", onclick: () => { ui.mgrOpen = open ? null : x.r.id; render(); } },
-        h("td", {}, h("b", { text: displayName(x.r) }), arr(x.r.classes).length ? h("div", { class: "note", text: arr(x.r.classes).map((c) => c.name).join(", ") }) : null),
+        h("td", {}, h("b", { text: displayName(x.r) }), h("div", { class: "note", text: learnerCode(x.r.id) + (arr(x.r.classes).length ? " · " + arr(x.r.classes).map((c) => c.name).join(", ") : "") })),
         h("td", {}, pos ? [h("div", { text: (pos.lang === "zh" ? "Tiếng Trung" : "Tiếng Anh") + " · " + lvName(pos.level) }), h("div", { class: "note", text: pos.label }), h("div", { class: "mini-bar" }, h("i", { style: `width:${pos.pct}%` }))] : h("span", { class: "note", text: "Chưa bắt đầu lộ trình" })),
         h("td", { text: x.today + " XP" }), h("td", { text: String(x.xp7) }), h("td", { text: String(x.min7) }),
         h("td", { text: (x.r.streak || 0) + " ngày" }),
@@ -5416,19 +5463,19 @@ function certApprovalPanel() {
 function learnerIdle(r) { const ks = Object.keys(r.days || {}).filter((k) => Object.values(r.days[k] || {}).some((v) => v > 0)).sort(); return ks.length ? Math.round((new Date(today()) - new Date(ks[ks.length - 1])) / DAY) : 99; }
 function learnerLookupPanel() {
   const rows = managerRows();
-  const inp = h("input", { type: "search", value: ui.lookQ || "", placeholder: "Gõ tên học viên (không cần dấu)…", "aria-label": "Tìm học viên", autocomplete: "off" });
+  const inp = h("input", { type: "search", value: ui.lookQ || "", placeholder: "Gõ tên hoặc mã học viên (HV-…), không cần dấu", "aria-label": "Tìm học viên", autocomplete: "off" });
   const out = h("div", { class: "stack" });
   const show = () => {
     const q = fold(inp.value).trim(); ui.lookQ = inp.value;
     if (!q) { out.replaceChildren(h("p", { class: "note", text: rows.length ? "Có " + rows.length + " học viên. Gõ vài chữ trong tên để xem chi tiết." : "Chưa có dữ liệu học viên trên máy này." })); return; }
-    const hits = rows.filter((r) => fold(displayName(r)).includes(q) || arr(r.classes).some((c) => fold(c.name).includes(q))).slice(0, 20);
+    const hits = rows.filter((r) => fold(displayName(r)).includes(q) || fold(learnerCode(r.id)).includes(q) || arr(r.classes).some((c) => fold(c.name).includes(q))).slice(0, 20);
     if (!hits.length) { out.replaceChildren(h("p", { class: "note", text: "Không tìm thấy học viên nào tên “" + inp.value + "”." })); return; }
     out.replaceChildren(...hits.map((r) => {
       const idle = learnerIdle(r), ev = assessLearner(r, idle), sc = studyScore(r), ach = achievementsOf(r), open = ui.lookOpen === (r.id || displayName(r));
       const head = h("button", { class: "li look-li", type: "button", "aria-expanded": String(open), onclick: () => { ui.lookOpen = open ? null : (r.id || displayName(r)); show(); } },
         h("div", { class: "main" }, h("span", { class: "cert-ic", text: sc.medal || "🎓" }), h("div", { style: "text-align:left" },
           h("div", { class: "row", style: "gap:8px" }, h("b", { text: displayName(r) }), h("span", { class: "pill " + ev.cls, text: ev.label }), ach.length ? h("span", { class: "pill acc", text: "🏅 " + certTitle(sc.score) }) : null),
-          h("div", { class: "note", text: sc.score + "/100 · " + sc.grade + " · " + (idle === 0 ? "học hôm nay" : idle >= 99 ? "chưa học" : "vắng " + idle + " ngày") + " · chuỗi " + (r.streak || 0) + " ngày · " + (r.xp || 0) + " XP" + (arr(r.classes).length ? " · lớp " + arr(r.classes).map((c) => c.name).join(", ") : "") }))),
+          h("div", { class: "note", text: learnerCode(r.id) + " · " + sc.score + "/100 · " + sc.grade + " · " + (idle === 0 ? "học hôm nay" : idle >= 99 ? "chưa học" : "vắng " + idle + " ngày") + " · chuỗi " + (r.streak || 0) + " ngày · " + (r.xp || 0) + " XP" + (arr(r.classes).length ? " · lớp " + arr(r.classes).map((c) => c.name).join(", ") : "") }))),
         h("span", { "aria-hidden": "true", text: open ? "▲" : "▼" }));
       if (!open) return head;
       return h("div", { class: "stack look-open" }, head, learnerDetail({ r }, ev),
