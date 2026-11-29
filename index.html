@@ -111,7 +111,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:20px}
 .btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
 .btn:disabled{opacity:.5;cursor:default}
 .btn svg{width:16px;height:16px}
-input[type=text],input[type=password],input[type=search],textarea,select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
+input[type=text],input[type=password],input[type=search],input[type=tel],textarea,select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:110px;line-height:1.6}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--muted)}
@@ -617,6 +617,7 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .cert-prev{width:100%;border-radius:10px;box-shadow:0 6px 20px -8px rgba(0,0,0,.35);background:#f6ead0;min-height:120px}
 .cert-ic{font-size:30px;line-height:1}
 .cert-panel{border:2px solid var(--gold)}
+.id-card{border:2px dashed var(--gold,#c9a227);border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff8e1,#fff);color:#3a2a12;display:grid;gap:8px}.id-row{display:flex;justify-content:space-between;gap:10px}.id-row span{color:#7a6a50}.id-code{text-align:center;margin-top:6px}.id-code span{display:block;font-size:12px;letter-spacing:.15em;color:#7a6a50}.id-code b{font-size:34px;letter-spacing:.08em;color:#b3121c}
 .move-det{margin-top:6px}.move-det summary{cursor:pointer;font-weight:600;color:var(--accent,#1a73e8)}.move-box{margin-top:10px}
 .look-li{width:100%;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;padding:10px 4px}.look-li:hover{background:var(--sunk)}.look-open{border:1px solid var(--line);border-radius:12px;padding:8px}
 .cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.cert-card{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.cert-thumb{width:100%;aspect-ratio:1754/1240;border-radius:8px;background:#f6ead0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -2792,7 +2793,7 @@ function dayStats(k) {
 }
 function buildReport() {
   const lessons = Object.values(game.path || {}).reduce((n, p) => n + Object.keys(p || {}).length, 0);
-  return { v: 1, id: profile.id, name: S(profile.name) || "Chưa đặt tên", group: S(profile.group), updated: Date.now(), xp: game.xp, rank: rank(game.xp).name, streak: streak(),
+  return { v: 1, id: profile.id, name: S(profile.name) || "Chưa đặt tên", phone: S(profile.phone), group: S(profile.group), updated: Date.now(), xp: game.xp, rank: rank(game.xp).name, streak: streak(),
     classes: arr(store.get("classes", [])).map((c) => ({ id: c.id, name: c.name })), survey: store.get("survey", null),
     now: learnerPosition(), recent: arr(game.hist).slice(-10), plans: settings.plans || null,
     roadmap: roadmapStatus(),
@@ -2843,7 +2844,11 @@ async function doSync() {
   lastSyncAt = Date.now();
   try {
     if (useDb) await dbNs.doc("progress/" + myUid).set(rep);
-    else await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rep) });
+    else {
+      const body = Object.assign({}, rep);
+      if (Date.now() - (store.get("backupAt", 0) || 0) > 600000 || !store.get("backupAt", 0)) { try { const b = await makeMoveCode(); if (b.length < 400000) { body.backup = b; store.set("backupAt", Date.now()); } } catch {} }
+      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    }
     lastSent = sig; syncState = "ok";
   }
   catch (e) { syncState = (e && e.code) || "error"; }
@@ -2851,19 +2856,84 @@ async function doSync() {
 }
 const syncLabel = () => syncState === "ok" ? "Đã gửi tiến độ cho quản lý lúc " + new Date(lastSyncAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + "." : syncState ? "Chưa gửi được tiến độ (cần quyền “Người đóng góp” trên link được chia sẻ)." : "Tiến độ sẽ tự gửi cho quản lý sau mỗi bài học.";
 
+const phoneDigits = (v) => S(v).replace(/\D/g, "").replace(/^84/, "0").slice(0, 12);
 function askName(force) {
   if (S(profile.name) && !force) return;
-  const name = h("input", { type: "text", id: "p-name", value: profile.name || "", placeholder: "Ví dụ: Nguyễn Văn An", maxlength: "40", autocomplete: "name" });
-  const save = () => { const n = S(name.value); if (!n) { name.focus(); return; } profile.name = n; saveProfile(); closeInstall(); renderName(); render(); toast("Chào " + n + "! Cùng học nào."); };
   const body = $("#sheet-body");
+  const name = h("input", { type: "text", id: "p-name", value: profile.name || "", placeholder: "Ví dụ: Nguyễn Văn An", maxlength: "40", autocomplete: "name" });
+  const phone = h("input", { type: "tel", id: "p-phone", value: profile.phone || "", placeholder: "Ví dụ: 0912 345 678", maxlength: "15", autocomplete: "tel", inputmode: "tel" });
+  const isNew = !S(profile.name);
+  const save = () => {
+    const n = S(name.value), ph = phoneDigits(phone.value);
+    if (!n) { name.focus(); return; }
+    if (phone.value && ph.length < 9) { toast("Số điện thoại chưa đúng."); phone.focus(); return; }
+    profile.name = n; profile.phone = ph; saveProfile(); renderName(); render();
+    if (isNew || !store.get("codeSaved", false)) showAccountCard(true); else { closeInstall(); toast("Đã lưu hồ sơ."); }
+  };
+  const loginBox = h("div", { class: "stack", hidden: true });
+  const tabs = h("div", { class: "tabs" },
+    h("button", { class: "tab", "aria-selected": "true", type: "button", onclick: (e) => { regBox.hidden = false; loginBox.hidden = true; tabs.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t === e.currentTarget))); } }, isNew ? "Tạo tài khoản mới" : "Hồ sơ của bạn"),
+    h("button", { class: "tab", type: "button", onclick: (e) => { regBox.hidden = true; loginBox.hidden = false; tabs.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t === e.currentTarget))); } }, "Tôi đã có tài khoản"));
+  const regBox = h("div", { class: "stack" },
+    h("label", { class: "field" }, h("span", { text: "Họ và tên" }), name),
+    h("label", { class: "field" }, h("span", { text: "Số điện thoại (để lấy lại tài khoản khi đổi máy)" }), phone),
+    h("button", { class: "btn orange big-cta", type: "button", onclick: save }, isNew ? "Tạo tài khoản & bắt đầu học" : "Lưu"),
+    !isNew ? h("button", { class: "btn ghost", type: "button", onclick: () => showAccountCard(false) }, "🪪 Xem mã học viên của tôi") : null,
+    !force ? h("button", { class: "btn ghost", type: "button", onclick: () => { store.set("nameSkip", true); closeInstall(); } }, "Để sau") : null);
+  loginBox.append(loginForm());
   body.replaceChildren(
-    h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: force ? "Hồ sơ của bạn" : "Chào bạn! Bạn tên là gì?" }), h("p", { class: "note", text: "Không bắt buộc. Tên giúp Giáo sư Cụt gọi bạn; chỉ người quản lý lớp thấy tên và tiến độ của bạn." }))),
-    h("label", { class: "field" }, h("span", { text: "Tên của bạn" }), name),
-    h("button", { class: "btn orange big-cta", type: "button", onclick: save }, force ? "Lưu" : "Bắt đầu học"),
-    !force ? h("button", { class: "btn ghost", type: "button", onclick: () => { store.set("nameSkip", true); closeInstall(); } }, "Để sau") : null,
-    h("details", { class: "move-det", open: force ? "" : null }, h("summary", { text: force ? "Mã học viên & chuyển máy" : "Đã học ở máy khác? Chuyển dữ liệu về đây" }), moveBox()));
-  name.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+    h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: isNew ? "Chào bạn! Tạo tài khoản học" : "Hồ sơ của bạn" }), h("p", { class: "note", text: "Chỉ người quản lý lớp thấy tên, số điện thoại và tiến độ của bạn." }))),
+    tabs, regBox, loginBox,
+    h("details", { class: "move-det" }, h("summary", { text: "Chuyển máy bằng mã hoặc tệp (không cần mạng)" }), moveBox()));
+  [name, phone].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
   $("#sheet").hidden = false; setTimeout(() => name.focus(), 50);
+}
+function showAccountCard(fresh) {
+  const code = learnerCode(profile.id), body = $("#sheet-body");
+  const txt = "Tài khoản Ông Trùm Ngoại Ngữ\nHọ tên: " + S(profile.name) + "\nSĐT: " + (S(profile.phone) || "(chưa có)") + "\nMã học viên: " + code + "\nĐổi máy: mở app → Tôi đã có tài khoản → nhập SĐT + họ tên (hoặc mã học viên).";
+  const ok = h("input", { type: "checkbox", id: "code-ok" });
+  const done = h("button", { class: "btn orange big-cta", type: "button", disabled: fresh, onclick: () => { store.set("codeSaved", true); closeInstall(); toast("Chào " + S(profile.name) + "! Cùng học nào."); } }, "Tôi đã lưu, bắt đầu học");
+  ok.onchange = () => { done.disabled = !ok.checked; };
+  body.replaceChildren(...[
+    h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: fresh ? "🎉 Tạo tài khoản thành công!" : "Mã học viên của bạn" }), h("p", { class: "note", text: "Hãy lưu lại thông tin dưới đây. Khi đổi điện thoại hoặc xoá app, bạn dùng nó để lấy lại toàn bộ bài đã học." }))),
+    h("div", { class: "id-card" },
+      h("div", { class: "id-row" }, h("span", { text: "Họ tên" }), h("b", { text: S(profile.name) })),
+      h("div", { class: "id-row" }, h("span", { text: "Số điện thoại" }), h("b", { text: S(profile.phone) || "chưa có" })),
+      h("div", { class: "id-code" }, h("span", { text: "MÃ HỌC VIÊN" }), h("b", { text: code }))),
+    h("div", { class: "callout" }, h("b", { text: "⚠️ Nhớ lưu lại: " }), "chụp màn hình trang này, hoặc bấm Sao chép rồi gửi vào Zalo cho chính bạn (mục “Cloud của tôi”)."),
+    !S(profile.phone) ? h("p", { class: "note", text: "Bạn chưa nhập số điện thoại nên chưa đăng nhập lại được khi đổi máy. Nên bấm vào tên của bạn (góc trên) để thêm số điện thoại." }) : null,
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(txt); toast("Đã sao chép. Dán vào Zalo để lưu nhé."); } catch { toast("Hãy chụp màn hình để lưu."); } } }, "📋 Sao chép"),
+      navigator.share ? h("button", { class: "btn", type: "button", onclick: () => navigator.share({ title: "Mã học viên", text: txt }).catch(() => {}) }, "📤 Gửi qua Zalo") : null),
+    fresh ? h("label", { class: "row", style: "gap:8px;cursor:pointer" }, ok, h("span", { text: "Tôi đã lưu mã học viên" })) : null,
+    fresh ? done : h("button", { class: "btn", type: "button", onclick: closeInstall }, "Đóng")].filter(Boolean));
+  $("#sheet").hidden = false;
+}
+function loginForm() {
+  const ph = h("input", { type: "tel", placeholder: "Số điện thoại lúc tạo tài khoản", inputmode: "tel", autocomplete: "tel" });
+  const nm = h("input", { type: "text", placeholder: "Họ và tên lúc tạo tài khoản, hoặc mã HV-…", autocomplete: "name" });
+  const msg = h("div");
+  const go = async () => {
+    const p = phoneDigits(ph.value), n = S(nm.value).trim();
+    if (p.length < 9) { ph.focus(); toast("Nhập đúng số điện thoại."); return; }
+    if (!n) { nm.focus(); return; }
+    const url = syncUrl();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { msg.replaceChildren(h("div", { class: "err", text: "App chưa nối máy chủ lớp học. Hãy dùng cách chuyển bằng mã/tệp bên dưới." })); return; }
+    msg.replaceChildren(h("div", { class: "note", text: "Đang tìm tài khoản…" }));
+    try {
+      const isCode = /^hv-?[a-z0-9]{6}$/i.test(n.replace(/\s/g, ""));
+      const q = "?action=restore&phone=" + encodeURIComponent(p) + (isCode ? "&code=" + encodeURIComponent(n.replace(/\s/g, "").toUpperCase().replace(/^HV-?/, "")) : "&name=" + encodeURIComponent(fold(n)));
+      const r = await (await fetch(url + q)).json();
+      if (r && r.ok && r.backup) { msg.replaceChildren(h("div", { class: "okbox", text: "Đã tìm thấy tài khoản của " + S(r.name) + "." })); store.set("codeSaved", true); await applyMoveCode(r.backup); return; }
+      msg.replaceChildren(h("div", { class: "err", text: r && r.error === "not_found" ? "Không tìm thấy. Kiểm tra lại số điện thoại và họ tên (đúng như lúc tạo), hoặc nhập mã học viên." : "Máy chủ lớp học chưa hỗ trợ đăng nhập. Hãy báo người quản lý cập nhật Google Sheet, hoặc dùng cách chuyển bằng mã/tệp." }));
+    } catch { msg.replaceChildren(h("div", { class: "err", text: navigator.onLine ? "Chưa kết nối được máy chủ. Thử lại sau." : "Cần có mạng để đăng nhập." })); }
+  };
+  [ph, nm].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
+  return h("div", { class: "stack" },
+    h("p", { class: "note", text: "Nhập đúng số điện thoại và họ tên như lúc tạo tài khoản để lấy lại toàn bộ bài đã học." }),
+    h("label", { class: "field" }, h("span", { text: "Số điện thoại" }), ph),
+    h("label", { class: "field" }, h("span", { text: "Họ và tên (hoặc mã học viên)" }), nm),
+    h("button", { class: "btn primary big-cta", type: "button", onclick: go }, "Đăng nhập & lấy lại bài học"), msg);
 }
 // ===== learner code + move to another device =====
 const learnerCode = (id) => "HV-" + S(id).slice(-6).toUpperCase();
@@ -5463,19 +5533,19 @@ function certApprovalPanel() {
 function learnerIdle(r) { const ks = Object.keys(r.days || {}).filter((k) => Object.values(r.days[k] || {}).some((v) => v > 0)).sort(); return ks.length ? Math.round((new Date(today()) - new Date(ks[ks.length - 1])) / DAY) : 99; }
 function learnerLookupPanel() {
   const rows = managerRows();
-  const inp = h("input", { type: "search", value: ui.lookQ || "", placeholder: "Gõ tên hoặc mã học viên (HV-…), không cần dấu", "aria-label": "Tìm học viên", autocomplete: "off" });
+  const inp = h("input", { type: "search", value: ui.lookQ || "", placeholder: "Gõ tên, mã HV-… hoặc số điện thoại", "aria-label": "Tìm học viên", autocomplete: "off" });
   const out = h("div", { class: "stack" });
   const show = () => {
     const q = fold(inp.value).trim(); ui.lookQ = inp.value;
     if (!q) { out.replaceChildren(h("p", { class: "note", text: rows.length ? "Có " + rows.length + " học viên. Gõ vài chữ trong tên để xem chi tiết." : "Chưa có dữ liệu học viên trên máy này." })); return; }
-    const hits = rows.filter((r) => fold(displayName(r)).includes(q) || fold(learnerCode(r.id)).includes(q) || arr(r.classes).some((c) => fold(c.name).includes(q))).slice(0, 20);
+    const hits = rows.filter((r) => fold(displayName(r)).includes(q) || fold(learnerCode(r.id)).includes(q) || (q.replace(/\D/g, "").length >= 4 && S(r.phone).includes(q.replace(/\D/g, ""))) || arr(r.classes).some((c) => fold(c.name).includes(q))).slice(0, 20);
     if (!hits.length) { out.replaceChildren(h("p", { class: "note", text: "Không tìm thấy học viên nào tên “" + inp.value + "”." })); return; }
     out.replaceChildren(...hits.map((r) => {
       const idle = learnerIdle(r), ev = assessLearner(r, idle), sc = studyScore(r), ach = achievementsOf(r), open = ui.lookOpen === (r.id || displayName(r));
       const head = h("button", { class: "li look-li", type: "button", "aria-expanded": String(open), onclick: () => { ui.lookOpen = open ? null : (r.id || displayName(r)); show(); } },
         h("div", { class: "main" }, h("span", { class: "cert-ic", text: sc.medal || "🎓" }), h("div", { style: "text-align:left" },
           h("div", { class: "row", style: "gap:8px" }, h("b", { text: displayName(r) }), h("span", { class: "pill " + ev.cls, text: ev.label }), ach.length ? h("span", { class: "pill acc", text: "🏅 " + certTitle(sc.score) }) : null),
-          h("div", { class: "note", text: learnerCode(r.id) + " · " + sc.score + "/100 · " + sc.grade + " · " + (idle === 0 ? "học hôm nay" : idle >= 99 ? "chưa học" : "vắng " + idle + " ngày") + " · chuỗi " + (r.streak || 0) + " ngày · " + (r.xp || 0) + " XP" + (arr(r.classes).length ? " · lớp " + arr(r.classes).map((c) => c.name).join(", ") : "") }))),
+          h("div", { class: "note", text: learnerCode(r.id) + (S(r.phone) ? " · ☎ " + S(r.phone) : "") + " · " + sc.score + "/100 · " + sc.grade + " · " + (idle === 0 ? "học hôm nay" : idle >= 99 ? "chưa học" : "vắng " + idle + " ngày") + " · chuỗi " + (r.streak || 0) + " ngày · " + (r.xp || 0) + " XP" + (arr(r.classes).length ? " · lớp " + arr(r.classes).map((c) => c.name).join(", ") : "") }))),
         h("span", { "aria-hidden": "true", text: open ? "▲" : "▼" }));
       if (!open) return head;
       return h("div", { class: "stack look-open" }, head, learnerDetail({ r }, ev),
@@ -5508,6 +5578,7 @@ $("#search-btn").onclick = () => { go("tra-tu"); setTimeout(() => $("#dict-q")?.
 handleConnect();
 const invited = handleInvite();
 if (!invited && !S(profile.name) && !hasClaude && !store.get("nameSkip", false)) setTimeout(() => { if ($("#sheet").hidden) askName(); }, 600);
+else if (!hasClaude && S(profile.name) && !store.get("codeSaved", false) && !isManager()) setTimeout(() => { if ($("#sheet").hidden) askName(true); }, 900);
 setTimeout(checkReminders, 1500);
 if (isMobile && !isStandalone() && Date.now() - (store.get("nudgeOff", 0) || 0) > 3 * DAY) setTimeout(() => { if ($("#sheet").hidden) $("#nudge").hidden = false; }, 2500);
 $("#brand").onclick = () => go("home");
