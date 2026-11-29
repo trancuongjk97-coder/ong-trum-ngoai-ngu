@@ -2876,13 +2876,30 @@ function askName(force) {
   const name = h("input", { type: "text", id: "p-name", value: profile.name || "", placeholder: "Ví dụ: Nguyễn Văn An", maxlength: "40", autocomplete: "name" });
   const phone = h("input", { type: "tel", id: "p-phone", value: profile.phone || "", placeholder: "Ví dụ: 0912 345 678", maxlength: "15", autocomplete: "tel", inputmode: "tel" });
   const isNew = !S(profile.name);
-  const save = () => {
+  let saving = false;
+  const save = async () => {
     const n = S(name.value), ph = phoneDigits(phone.value);
     if (!n) { name.focus(); return; }
     if (phone.value && ph.length < 9) { toast("Số điện thoại chưa đúng."); phone.focus(); return; }
+    if (saving) return;
+    if (ph && ph !== phoneDigits(profile.phone)) {
+      const url = syncUrl();
+      if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
+        saving = true; dupMsg.replaceChildren(h("div", { class: "note", text: "Đang kiểm tra số điện thoại…" }));
+        let r = null;
+        try { r = await (await fetch(url + "?action=check&phone=" + encodeURIComponent(ph) + "&id=" + encodeURIComponent(profile.id))).json(); } catch {}
+        saving = false; dupMsg.replaceChildren();
+        if (r && r.ok && r.exists) {
+          dupMsg.replaceChildren(h("div", { class: "err" }, "Số điện thoại " + ph + " đã có tài khoản rồi, không tạo thêm được. Nếu đó là bạn, hãy bấm ", h("b", { text: "“Tôi đã có tài khoản”" }), " để đăng nhập. Nếu không, hãy dùng số khác."));
+          const lp = loginBox.querySelector("input[type=tel]"); if (lp) lp.value = ph;
+          return;
+        }
+      }
+    }
     profile.name = n; profile.phone = ph; saveProfile(); renderName(); render();
     if (isNew || !store.get("codeSaved", false)) showAccountCard(true); else { closeInstall(); toast("Đã lưu hồ sơ."); }
   };
+  const dupMsg = h("div");
   const loginBox = h("div", { class: "stack", hidden: true });
   const tabs = h("div", { class: "tabs" },
     h("button", { class: "tab", "aria-selected": "true", type: "button", onclick: (e) => { regBox.hidden = false; loginBox.hidden = true; tabs.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t === e.currentTarget))); } }, isNew ? "Tạo tài khoản mới" : "Hồ sơ của bạn"),
@@ -2890,6 +2907,7 @@ function askName(force) {
   const regBox = h("div", { class: "stack" },
     h("label", { class: "field" }, h("span", { text: "Họ và tên" }), name),
     h("label", { class: "field" }, h("span", { text: "Số điện thoại (để lấy lại tài khoản khi đổi máy)" }), phone),
+    dupMsg,
     h("button", { class: "btn orange big-cta", type: "button", onclick: save }, isNew ? "Tạo tài khoản & bắt đầu học" : "Lưu"),
     !isNew ? h("button", { class: "btn ghost", type: "button", onclick: () => showAccountCard(false) }, "🪪 Xem mã học viên của tôi") : null,
     !force ? h("button", { class: "btn ghost", type: "button", onclick: () => { store.set("nameSkip", true); closeInstall(); } }, "Để sau") : null);
