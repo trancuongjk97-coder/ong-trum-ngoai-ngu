@@ -617,6 +617,7 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .cert-prev{width:100%;border-radius:10px;box-shadow:0 6px 20px -8px rgba(0,0,0,.35);background:#f6ead0;min-height:120px}
 .cert-ic{font-size:30px;line-height:1}
 .cert-panel{border:2px solid var(--gold)}
+.pick-name{display:grid;gap:8px}.pick-name .btn{width:100%}
 .id-card{border:2px dashed var(--gold,#c9a227);border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff8e1,#fff);color:#3a2a12;display:grid;gap:8px}.id-row{display:flex;justify-content:space-between;gap:10px}.id-row span{color:#7a6a50}.id-code{text-align:center;margin-top:6px}.id-code span{display:block;font-size:12px;letter-spacing:.15em;color:#7a6a50}.id-code b{font-size:34px;letter-spacing:.08em;color:#b3121c}
 .move-det{margin-top:6px}.move-det summary{cursor:pointer;font-weight:600;color:var(--accent,#1a73e8)}.move-box{margin-top:10px}
 .look-li{width:100%;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;padding:10px 4px}.look-li:hover{background:var(--sunk)}.look-open{border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -2944,11 +2945,27 @@ function loginForm() {
   const ph = h("input", { type: "tel", placeholder: "Số điện thoại lúc tạo tài khoản", inputmode: "tel", autocomplete: "tel" });
   const nm = h("input", { type: "text", placeholder: "Họ và tên lúc tạo tài khoản, hoặc mã HV-…", autocomplete: "name" });
   const msg = h("div");
-  const go = async () => {
+  let wrongPick = false;
+  const pickName = async () => {
+    const p = phoneDigits(ph.value), url = syncUrl();
+    if (wrongPick) { msg.replaceChildren(h("div", { class: "err", text: "Bạn đã chọn sai tên. Hãy nhập mã học viên (HV-…) hoặc nhờ người quản lý lớp hỗ trợ." })); return; }
+    msg.replaceChildren(h("div", { class: "note", text: "Đang tìm tài khoản…" }));
+    let r = null;
+    try { r = await (await fetch(url + "?action=hint&phone=" + encodeURIComponent(p))).json(); } catch {}
+    if (!r || !r.ok || !Array.isArray(r.options) || r.options.length < 2) {
+      if (r && r.error === "locked") { msg.replaceChildren(h("div", { class: "err", text: "Đã chọn sai nên tạm khoá trong 6 giờ. Bạn vẫn đăng nhập được ngay bằng số điện thoại + mã học viên (HV-…)." })); return; }
+      msg.replaceChildren(h("div", { class: "err", text: r && r.error === "not_found" ? "Không có tài khoản nào dùng số điện thoại này." : r ? "Máy chủ lớp học chưa hỗ trợ tính năng này. Hãy nhập họ tên hoặc mã học viên." : "Chưa kết nối được máy chủ. Thử lại sau." }));
+      return;
+    }
+    msg.replaceChildren(h("div", { class: "pick-name" },
+      h("p", { class: "note" }, h("b", { text: "Tên đăng nhập của bạn là tên nào?" }), " Chọn đúng tên lúc tạo tài khoản (chỉ được chọn 1 lần)."),
+      ...r.options.map((o) => h("button", { class: "btn big-cta", type: "button", onclick: () => { nm.value = S(o); go(true); } }, S(o)))));
+  };
+  const go = async (picked) => {
     const p = phoneDigits(ph.value), n = S(nm.value).trim();
     if (p.length < 9) { ph.focus(); toast("Nhập đúng số điện thoại."); return; }
-    if (!n) { nm.focus(); return; }
     const url = syncUrl();
+    if (!n) { if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) pickName(); else nm.focus(); return; }
     if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { msg.replaceChildren(h("div", { class: "err", text: "App chưa nối máy chủ lớp học. Hãy dùng cách chuyển bằng mã/tệp bên dưới." })); return; }
     msg.replaceChildren(h("div", { class: "note", text: "Đang tìm tài khoản…" }));
     try {
@@ -2956,15 +2973,18 @@ function loginForm() {
       const q = "?action=restore&phone=" + encodeURIComponent(p) + (isCode ? "&code=" + encodeURIComponent(n.replace(/\s/g, "").toUpperCase().replace(/^HV-?/, "")) : "&name=" + encodeURIComponent(fold(n)));
       const r = await (await fetch(url + q)).json();
       if (r && r.ok && r.backup) { msg.replaceChildren(h("div", { class: "okbox", text: "Đã tìm thấy tài khoản của " + S(r.name) + "." })); store.set("codeSaved", true); await applyMoveCode(r.backup); return; }
+      if (r && r.error === "locked") { msg.replaceChildren(h("div", { class: "err", text: "Đã nhập sai quá nhiều lần nên tạm khoá đăng nhập bằng tên trong 6 giờ. Bạn vẫn đăng nhập được ngay bằng số điện thoại + mã học viên (HV-…)." })); return; }
+      if (picked === true && r && r.error === "not_found") { wrongPick = true; nm.value = ""; msg.replaceChildren(h("div", { class: "err", text: "Sai tên rồi. Hãy nhập mã học viên (HV-…) để đăng nhập, hoặc nhờ người quản lý lớp hỗ trợ." })); return; }
       msg.replaceChildren(h("div", { class: "err", text: r && r.error === "not_found" ? "Không tìm thấy. Kiểm tra lại số điện thoại và họ tên (đúng như lúc tạo), hoặc nhập mã học viên." : "Máy chủ lớp học chưa hỗ trợ đăng nhập. Hãy báo người quản lý cập nhật Google Sheet, hoặc dùng cách chuyển bằng mã/tệp." }));
     } catch { msg.replaceChildren(h("div", { class: "err", text: navigator.onLine ? "Chưa kết nối được máy chủ. Thử lại sau." : "Cần có mạng để đăng nhập." })); }
   };
   [ph, nm].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
+  const forgot = h("button", { class: "btn ghost", type: "button", onclick: () => { nm.value = ""; if (phoneDigits(ph.value).length < 9) { ph.focus(); toast("Nhập số điện thoại trước."); return; } pickName(); } }, "Quên tên đăng nhập? Chỉ cần số điện thoại");
   return h("div", { class: "stack" },
     h("p", { class: "note", text: "Nhập đúng số điện thoại và họ tên như lúc tạo tài khoản để lấy lại toàn bộ bài đã học." }),
     h("label", { class: "field" }, h("span", { text: "Số điện thoại" }), ph),
     h("label", { class: "field" }, h("span", { text: "Họ và tên (hoặc mã học viên)" }), nm),
-    h("button", { class: "btn primary big-cta", type: "button", onclick: go }, "Đăng nhập & lấy lại bài học"), msg);
+    h("button", { class: "btn primary big-cta", type: "button", onclick: () => go() }, "Đăng nhập & lấy lại bài học"), forgot, msg);
 }
 // ===== learner code + move to another device =====
 const learnerCode = (id) => "HV-" + S(id).slice(-6).toUpperCase();
