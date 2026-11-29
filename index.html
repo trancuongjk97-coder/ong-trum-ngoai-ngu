@@ -609,6 +609,30 @@ a.gvideo{grid-template-columns:1fr}
 .bub-body.hide{filter:blur(6px);cursor:pointer;user-select:none}
 @media (prefers-reduced-motion: reduce){.balloon{animation-duration:12s}}
 
+.kid-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.kid-vid{display:flex;flex-direction:column;gap:6px;text-align:left;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:8px 8px 12px;background:var(--surface);cursor:pointer;color:var(--ink)}
+.kid-vid:hover{border-color:var(--orange)}
+.kid-vid b{font-size:15px;padding:0 4px}.kid-vid b.zh{font-size:18px;font-family:var(--f-zh);font-weight:500}
+.kid-vid .note{padding:0 4px}
+.next-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px solid var(--accent);background:linear-gradient(135deg,var(--accent-soft),var(--surface) 70%)}
+.next-ic{font-size:34px;line-height:1}
+.guide-steps{display:flex;flex-direction:column;gap:8px}
+.guide-step{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.guide-step.first{border:2px solid var(--orange);background:var(--orange-soft)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:28;width:64px;height:64px;border-radius:50%;border:3px solid #fff;padding:0;background:#3a95ef;cursor:pointer;box-shadow:0 10px 28px -6px rgba(10,40,90,.55);overflow:hidden}
+.fab .fab-logo{width:100%;height:100%}
+.fab-dot{position:absolute;right:6px;top:6px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.in-lesson .fab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.fab-panel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:29;width:min(390px,calc(100% - 32px));max-height:min(620px,calc(100vh - 140px));display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 24px 60px -14px rgba(0,0,0,.45)}
+.in-lesson .fab-panel{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+.fab-head{display:flex;gap:10px;align-items:center}
+.fab-head .fab-hlogo{width:40px;height:40px;flex:none}
+.fab-head > div{display:flex;flex-direction:column;line-height:1.25}
+.fab-head .pbtn.dark{background:var(--sunk);color:var(--ink)}
+.fab-thread{flex:1;min-height:160px;max-height:none;background:var(--sunk);border-radius:14px;padding:10px}
+.fab-thread .msg.bot{background:var(--surface)}
+.fab-quick{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:560px){.fab{width:56px;height:56px}.fab-panel{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .rm-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#d8f5e4,#e6f2ff);border-radius:22px;padding:20px;color:#15213d}
 .rm-hero .lead,.rm-hero .note{color:#3b4b66}
 .rm-today{border:2px solid var(--orange)}
@@ -1108,6 +1132,7 @@ function render() {
   sel.replaceChildren(...LEVELS.map((l) => h("option", { value: String(l.n), text: l.name + " · " + l[settings.lang] })));
   sel.value = String(settings.level);
   const main = $("#main"); main.replaceChildren();
+  try { renderFab(); } catch {}
   try { (VIEWS[current] || VIEWS.home)(main); }
   catch (e) { console.error(e); main.append(h("div", { class: "err", text: "Phần này đang gặp lỗi hiển thị. Hãy chọn mục khác." })); }
 }
@@ -3055,7 +3080,7 @@ VIEWS["be-choi"] = (root) => {
   const topics = [...new Set(all.map((c) => c.topic))].filter((t) => all.filter((c) => c.topic === t).length >= 4);
   const topic = ui.kidTopic && topics.includes(ui.kidTopic) ? ui.kidTopic : "";
   const pool = topic ? all.filter((c) => c.topic === topic) : all.filter((c) => c.level <= 2).length >= 8 ? all.filter((c) => c.level <= 2) : all;
-  root.append(tabs("kidGame", [["book", "Sách hình"], ["pick", "Nghe chọn hình"], ["match", "Lật thẻ tìm cặp"], ["balloon", "Bắn bóng bay"], ["tf", "Đúng hay Sai"], ["spell", lang === "zh" ? "Chọn chữ Hán" : "Ghép chữ cái"]], () => { ui.kidState = null; render(); }));
+  root.append(tabs("kidGame", [["book", "Sách hình"], ["pick", "Nghe chọn hình"], ["match", "Lật thẻ tìm cặp"], ["balloon", "Bắn bóng bay"], ["tf", "Đúng hay Sai"], ["spell", lang === "zh" ? "Chọn chữ Hán" : "Ghép chữ cái"], ["video", "📺 Xem video"]], () => { ui.kidState = null; render(); }));
   root.append(h("div", { class: "chips" }, h("button", { class: "tab", type: "button", "aria-selected": String(!topic), onclick: () => { ui.kidTopic = ""; ui.kidState = null; render(); } }, "Tất cả"),
     topics.map((t) => h("button", { class: "tab", type: "button", "aria-selected": String(t === topic), onclick: () => { ui.kidTopic = t; ui.kidState = null; render(); } }, t))));
   const g = ui.kidGame || "book";
@@ -4032,6 +4057,143 @@ VIEWS.home = (root) => {
     h("button", { class: "btn orange cta", type: "button", onclick: () => { ui.rmDay = null; go("tu-so-0"); } }, doneDays ? "Học tiếp hôm nay" : "Bắt đầu ngày 1")), root.children[0] || null);
 };
 
+// ================= kids videos =================
+const KIDS_VIDEOS = {
+  en: [
+    ["songs", "XqZsoesa55w", "Baby Shark", "Cá mập con · Pinkfong"], ["songs", "tVlcKp3bWH8", "Hello!", "Bài hát chào hỏi"], ["songs", "9UasekNr8KI", "The Wheels On The Bus", "Bánh xe buýt quay tròn"],
+    ["songs", "ZhODBFQ2-bQ", "Five Little Monkeys", "Năm chú khỉ con"], ["songs", "_6HzoUcx3eo", "Old MacDonald Had A Farm", "Nông trại ông MacDonald"], ["songs", "GoSq-yZcJ-4", "Walking In The Jungle", "Đi dạo trong rừng"],
+    ["songs", "WX8HmogNyCY", "Head Shoulders Knees & Toes", "Đầu, vai, đầu gối, ngón chân"], ["songs", "wCio_xVlgQ0", "Brush Your Teeth", "Đánh răng nào"], ["songs", "9FcCV286-gA", "The Animals On The Farm", "Con vật ở nông trại"],
+    ["learn", "kDdg2M1_EuE", "The Alphabet Is So Much Fun", "Học bảng chữ cái"], ["learn", "EVTB8xIHWU0", "ABC Phonics Songs", "Đánh vần âm chữ cái (30 phút)"], ["learn", "Aq4UAss33qA", "Count And Move", "Đếm số và vận động"],
+    ["learn", "loINl3Ln6Ck", "Days Of The Week", "Các ngày trong tuần"], ["learn", "zxIpA5nF_LY", "What's Your Favorite Color?", "Màu sắc"], ["learn", "TJhfl5vdxp4", "The Shape Song", "Hình khối"], ["learn", "mfReSbQ7jzE", "Fruit Song", "Trái cây"],
+    ["cartoon", "XTcdaRqRYzQ", "Alphablocks", "Hoạt hình học đọc chữ"], ["cartoon", "-dKDf6im0C4", "Numberblocks", "Hoạt hình học số (25 phút)"], ["cartoon", "wAWZ-mauiUM", "Peppa Pig", "Heo Peppa"],
+    ["cartoon", "mNt8QH-fyyY", "Bluey", "Chú chó Bluey"], ["cartoon", "vSYadh2xmcI", "Sesame Street: Elmo's Song", "Elmo hát"], ["cartoon", "Na9yeWugxf4", "Little Fox Stories", "Truyện kể bằng tiếng Anh"]
+  ],
+  zh: [
+    ["songs", "0P0aApWogd0", "两只老虎", "Hai con hổ"], ["songs", "GxtknJ9KFKY", "满天都是小星星", "Ngôi sao nhỏ"], ["songs", "7_9eZubA7X8", "找朋友", "Tìm bạn"],
+    ["songs", "n4iWaZrRAl8", "生日快乐歌", "Chúc mừng sinh nhật (có pinyin)"], ["songs", "xnfouNwRZmo", "拔萝卜", "Nhổ củ cải"], ["songs", "4sGc0EYVBd0", "小燕子", "Chim én nhỏ"],
+    ["songs", "RmSyJoIvC80", "世上只有妈妈好", "Trên đời chỉ có mẹ là tốt nhất"], ["songs", "4XcYhPHnLDs", "鲨鱼宝宝", "Cá mập con · Pinkfong"], ["songs", "mUQpz1itMdQ", "一起去动物园", "Cùng đi sở thú"],
+    ["learn", "5N7huUBTli0", "数字歌", "Bài hát đếm số"], ["learn", "UulTlStNp5k", "颜色歌", "Màu sắc · Little Fox"], ["learn", "5OfYsamG-48", "拼音字母歌", "Bài hát pinyin"], ["learn", "fFfXcKfj8ac", "居家安全歌", "An toàn trong nhà · BabyBus (1 giờ)"],
+    ["cartoon", "Ux_BfIHGVUk", "超级飞侠", "Biệt đội máy bay siêu đẳng"], ["cartoon", "Ii_8Coxthm8", "汪汪队立大功", "Đội chó cứu hộ PAW Patrol"], ["cartoon", "Vw8GIf7KYLY", "杰克和豆茎", "Jack và cây đậu thần · Little Fox"]
+  ]
+};
+KID_GAMES.video = (root, pool, lang) => {
+  const cat = ui.kidVid || "all", list = arr(KIDS_VIDEOS[lang]).filter((v) => cat === "all" || v[0] === cat);
+  root.append(h("div", { class: "chips" }, [["all", "Tất cả"], ["songs", "🎵 Bài hát"], ["learn", "🔤 Chữ, số, màu sắc"], ["cartoon", "📺 Hoạt hình & truyện"]].map(([id, l]) =>
+    h("button", { class: "schip" + (cat === id ? " on" : ""), type: "button", onclick: () => { ui.kidVid = id; render(); } }, l))));
+  root.append(h("div", { class: "callout" }, h("b", { text: "Xem cùng bé:" }), h("span", { text: " Bật phụ đề, dừng video hỏi bé “" + (lang === "zh" ? "这是什么？" : "What's this?") + "”, hát theo điệp khúc. Mỗi ngày 15–20 phút là đủ, đừng để bé xem quá lâu." })));
+  root.append(h("div", { class: "kid-vids" }, list.map(([c, id, t, vi]) => h("button", { class: "kid-vid", type: "button", onclick: () => { playVideo({ yt: id, title: t, sub: vi, lang }); bump("listen"); } },
+    h("span", { class: "gthumb" }, h("img", { src: ytThumb(id), alt: "", loading: "lazy", onerror: (e) => e.target.remove() }), h("span", { class: "thumb-play", "aria-hidden": "true", text: "▶" })),
+    h("b", { class: lang === "zh" ? "zh" : "", text: t }), h("span", { class: "note", text: vi })))));
+};
+
+// ================= what to learn first / next =================
+function nextStep() {
+  const lang = L(), lvl = LV();
+  if (lvl === 1) { const days = buildRoadmap(lang), cur = days.find((d) => !rmDayDone(lang, d)); if (cur) return { title: "Học từ số 0 · Ngày " + cur.n + ": " + cur.title, why: cur.goal, run: () => { ui.rmDay = null; go("tu-so-0"); } }; }
+  const pos = learnerPosition().find((p) => p.lang === lang);
+  if (dueCards().length >= 15) return { title: "Ôn " + dueCards().length + " thẻ đến hạn", why: "Nhiều thẻ sắp quên, ôn ngay để không mất công học lại.", run: () => { ui.cardsTab = "review"; go("on-the"); } };
+  if (pos && pos.done < pos.total) return { title: "Lộ trình vui · " + pos.label, why: "Bài tiếp theo trong lộ trình cấp " + lvName(lvl) + " (" + pos.pct + "% đã xong).", run: () => go("lo-trinh") };
+  if (lvl < 4) return { title: "Thi vượt cấp " + lvName(lvl), why: "Bạn đã xong cấp này. Thi để lên cấp " + lvName(lvl + 1) + ".", run: () => { lessonBack = "home"; startLesson(levelTestNode(lang, lvl)); } };
+  return { title: "Chuyên ngành", why: "Học ngoại ngữ cho công việc của bạn.", run: () => go("chuyen-nganh") };
+}
+function levelGuide(lang, lvl) {
+  const langName = lang === "zh" ? "tiếng Trung" : "tiếng Anh";
+  const gram = byLevel(DATA[lang].grammar)[0], topic = byLevel(DATA[lang].vocab)[0];
+  if (lvl === 1) return [
+    { t: "Bắt đầu “Học từ số 0” — Ngày 1", why: "Lộ trình từng ngày cho người chưa biết gì. Chỉ cần làm theo thứ tự.", run: () => { ui.rmDay = null; go("tu-so-0"); } },
+    { t: lang === "zh" ? "Làm quen 4 thanh điệu và pinyin" : "Làm quen bảng chữ cái và âm", why: "Nghe đúng âm trước thì sau này nói mới chuẩn.", run: () => go("chu-cai") },
+    { t: "Học bài đầu tiên trong Lộ trình vui", why: "Mỗi bài 3–5 phút, có điểm và sao.", run: () => go("lo-trinh") },
+    { t: "Đặt giờ tự học mỗi ngày", why: "App nhắc bạn đúng giờ để giữ thói quen.", run: () => go("lich-hoc") },
+    { t: "Học cùng con? Mở Bé chơi", why: "Trò chơi và video thiếu nhi bằng " + langName + ".", run: () => go("be-choi") }];
+  return [
+    { t: "Đã biết một ít? Thi vượt cấp " + lvName(lvl - 1 || 1), why: "Đúng 80% là bỏ qua cấp đó, không mất thời gian học lại.", run: () => { lessonBack = "lo-trinh"; startLesson(levelTestNode(lang, Math.max(1, lvl - 1))); } },
+    { t: "Học bài tiếp theo trong Lộ trình vui cấp " + lvName(lvl), why: "Lộ trình xếp sẵn từ dễ đến khó theo chủ đề.", run: () => go("lo-trinh") },
+    gram ? { t: "Ngữ pháp bài 1: " + S(gram.title), why: "Xem video bài giảng rồi làm bài kiểm tra.", run: () => { ui.gram = gram.id; go("ngu-phap"); } } : null,
+    topic ? { t: "Từ vựng chủ đề “" + S(topic.topic) + "”", why: "Thêm cả chủ đề vào thẻ ôn để app nhắc ôn.", run: () => { ui.topic = 0; go("tu-vung"); } } : null,
+    lvl >= 3 ? { t: "Ngoại ngữ chuyên ngành", why: "Từ vựng và mẫu câu cho công việc.", run: () => go("chuyen-nganh") } : { t: "Luyện nghe và nói 5 câu", why: "Nghe chép và nói nhại mỗi ngày giúp phản xạ nhanh.", run: () => go("noi") },
+    { t: "Đặt lộ trình riêng", why: "Chọn nhịp học, app tính ngày đạt mục tiêu.", run: () => { go("lo-trinh"); setTimeout(() => planForm(lang), 100); } }].filter(Boolean);
+}
+function showLevelGuide() {
+  const lang = L(), lvl = LV(), steps = levelGuide(lang, lvl), body = $("#sheet-body");
+  body.replaceChildren(
+    h("div", { class: "sheet-head" }, logoEl("lg"), h("div", {}, h("h2", { id: "sheet-title", text: "Cấp " + lvName(lvl) + ": bắt đầu từ đâu?" }), h("p", { class: "note", text: "Giáo sư Cụt gợi ý thứ tự học " + (lang === "zh" ? "tiếng Trung" : "tiếng Anh") + " " + LEVELS[lvl - 1][lang] + ". Làm bước 1 trước nhé!" }))),
+    h("div", { class: "guide-steps" }, steps.map((s, i) => h("div", { class: "guide-step" + (i === 0 ? " first" : "") }, h("span", { class: "sq-n", text: String(i + 1) }),
+      h("div", { style: "flex:1;min-width:0" }, h("b", { text: s.t }), h("div", { class: "note", text: s.why })),
+      h("button", { class: "btn sm " + (i === 0 ? "orange" : ""), type: "button", onclick: () => { closeInstall(); s.run(); } }, i === 0 ? "Bắt đầu" : "Mở")))),
+    h("p", { class: "note", text: "Có thắc mắc? Bấm chú cánh cụt ở góc màn hình để hỏi Giáo sư bất cứ lúc nào." }));
+  $("#sheet").hidden = false;
+}
+const _homeNext = VIEWS.home;
+VIEWS.home = (root) => {
+  _homeNext(root);
+  const n = nextStep();
+  if (root.querySelector(".rm-banner") && /^Học từ số 0/.test(n.title)) return;
+  root.insertBefore(h("div", { class: "panel next-card" }, h("span", { class: "next-ic", "aria-hidden": "true", text: "👉" }),
+    h("div", { style: "flex:1;min-width:0" }, h("div", { class: "eyebrow", text: "Học gì tiếp theo?" }), h("h3", { text: n.title }), h("div", { class: "note", text: n.why })),
+    h("div", { class: "row" }, h("button", { class: "btn orange", type: "button", onclick: n.run }, "Học ngay"), h("button", { class: "btn ghost", type: "button", onclick: showLevelGuide }, "Xem cả lộ trình cấp này"))), root.children[0] || null);
+};
+
+// ================= floating chatbot =================
+const fabMsgs = arr(store.get("fabchat", []));
+function sectionLabel(id) { for (const g of SECTIONS) for (const i of g.items) if (i.id === id) return typeof i.label === "function" ? i.label(L()) : i.label; return id === "bai-hoc" ? "Bài học trong lộ trình" : "Trang chủ"; }
+function fabContext() {
+  const lang = L(), parts = ["Học viên đang học " + (lang === "zh" ? "tiếng Trung" : "tiếng Anh") + ", cấp " + lvName(LV()) + " (" + LEVELS[LV() - 1][lang] + ").", "Đang mở mục: " + sectionLabel(current) + "."];
+  if (current === "bai-hoc" && lesson) { const st = lesson.steps[lesson.i]; if (st) parts.push("Đang làm câu: " + (st.ask || st.t) + (st.c ? " · từ " + st.c.term + " (" + st.c.vi + ")" : "") + (st.show && st.show.text ? " · " + st.show.text : "")); }
+  if (current === "ngu-phap") { const g = byLevel(DATA[lang].grammar).find((x) => x.id === ui.gram) || byLevel(DATA[lang].grammar)[0]; if (g) parts.push("Bài ngữ pháp đang xem: " + S(g.title) + " — " + S(g.formula)); }
+  try { const n = nextStep(); parts.push("Gợi ý bước tiếp theo trong app: " + n.title + "."); } catch {}
+  return parts.join("\n");
+}
+function renderFab() {
+  let fab = $("#fab"), panel = $("#fab-panel");
+  if (!fab) {
+    fab = h("button", { id: "fab", class: "fab", type: "button", "aria-label": "Hỏi Giáo sư Cụt", title: "Hỏi Giáo sư Cụt" }, logoEl("fab-logo"), h("span", { class: "fab-dot", "aria-hidden": "true" }));
+    panel = h("div", { id: "fab-panel", class: "fab-panel", role: "dialog", "aria-label": "Chat với Giáo sư Cụt", hidden: true });
+    document.body.append(panel, fab);
+    fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) drawFab(); };
+  }
+  fab.hidden = current === "giao-su";
+  if (fab.hidden) panel.hidden = true;
+}
+function drawFab() {
+  const panel = $("#fab-panel");
+  const thread = h("div", { class: "chat fab-thread" });
+  const draw = () => {
+    thread.replaceChildren(h("div", { class: "msg bot" }, mdNodes("Chào bạn! Mình là **Giáo sư Cụt**. Bạn đang ở mục **" + sectionLabel(current) + "**. Hỏi mình bất cứ điều gì: học gì trước, nghĩa của từ, ngữ pháp, cách dùng app…")),
+      ...fabMsgs.map((m) => h("div", { class: "msg " + (m.role === "user" ? "me" : "bot") }, m.role === "user" ? m.content : mdNodes(m.content))));
+    requestAnimationFrame(() => (thread.scrollTop = thread.scrollHeight));
+  };
+  draw();
+  const ta = h("textarea", { placeholder: "Gõ câu hỏi…", "aria-label": "Câu hỏi" });
+  let ctl;
+  const send = async (q) => {
+    q = S(q); if (!q) { ta.focus(); return; }
+    ctl?.abort(); ctl = new AbortController();
+    fabMsgs.push({ role: "user", content: q }); ta.value = ""; draw();
+    const bot = h("div", { class: "msg bot" }, thinking()); thread.append(bot); thread.scrollTop = thread.scrollHeight; sendBtn.disabled = true;
+    const rules = `Bạn là "Giáo sư Cụt", trợ lý của ứng dụng học ngoại ngữ "Ông Trùm Ngoại Ngữ" cho người Việt (tiếng Anh và tiếng Trung, có các mục: Học từ số 0, Lộ trình vui, Bảng chữ cái/Pinyin, Hán tự, Từ vựng, Ngữ pháp có video, Chuyên ngành, Nghe, Nói, Đọc, Viết tay, Ôn thẻ, Nghe nhạc, Bé chơi, Cười mà học, Lịch học, Khảo sát, Tiến độ).
+${fabContext()}
+Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (tối đa khoảng 8 dòng), dùng gạch đầu dòng khi liệt kê. Khi người học hỏi nên học gì, hãy chỉ đúng mục trong app và bước cụ thể. Ví dụ ${L() === "zh" ? "tiếng Trung luôn kèm pinyin và nghĩa" : "tiếng Anh kèm nghĩa tiếng Việt"}. Không dùng bảng.`;
+    try {
+      const text = await askChat([{ role: "user", content: rules }, ...fabMsgs.slice(-10)], (t) => { bot.replaceChildren(mdNodes(t)); thread.scrollTop = thread.scrollHeight; }, ctl.signal);
+      fabMsgs.push({ role: "assistant", content: text }); if (fabMsgs.length > 30) fabMsgs.splice(0, fabMsgs.length - 30); store.set("fabchat", fabMsgs);
+    } catch (e) {
+      if (e && e.code === "cancelled") { bot.remove(); return; }
+      fabMsgs.pop(); bot.replaceChildren(h("span", { style: "color:var(--bad)", text: errText(e) }));
+    } finally { sendBtn.disabled = false; }
+  };
+  const sendBtn = h("button", { class: "btn primary", type: "button", onclick: () => send(ta.value) }, "Gửi");
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(ta.value); } });
+  const quick = ["Mình nên học gì trước?", current === "bai-hoc" ? "Giải thích câu đang làm" : "Giải thích phần mình đang xem", "Dịch giúp mình một câu", "Cách dùng app này thế nào?"];
+  panel.replaceChildren(
+    h("div", { class: "fab-head" }, logoEl("fab-hlogo"), h("div", { style: "flex:1;min-width:0" }, h("b", { text: "Giáo sư Cụt" }), h("span", { class: "note", text: aiResolved && aiMode() === "none" ? "Cần kết nối AI để trả lời" : "Luôn sẵn sàng giải đáp" })),
+      h("button", { class: "pbtn dark", type: "button", "aria-label": "Xoá cuộc trò chuyện", title: "Xoá cuộc trò chuyện", onclick: () => { fabMsgs.length = 0; store.set("fabchat", fabMsgs); draw(); } }, "↺"),
+      h("button", { class: "pbtn dark", type: "button", "aria-label": "Đóng", onclick: () => (panel.hidden = true) }, "✕")),
+    thread,
+    h("div", { class: "fab-quick" }, quick.map((q) => h("button", { class: "btn sm ghost qchip", type: "button", onclick: () => (q.startsWith("Dịch") ? (ta.value = "Dịch giúp mình: ", ta.focus()) : send(q)) }, q))),
+    h("div", { class: "composer" }, ta, sendBtn));
+  ta.focus();
+}
+
 // ================= boot =================
 $("#brand-logo").append(logoEl());
 const setBarH = () => document.documentElement.style.setProperty("--bar-h", Math.round($(".bar").getBoundingClientRect().height) + "px");
@@ -4054,7 +4216,7 @@ if (isMobile && !isStandalone() && Date.now() - (store.get("nudgeOff", 0) || 0) 
 $("#brand").onclick = () => go("home");
 $("#lang-en").onclick = () => { settings.lang = "en"; saveSettings(); ui.topic = 0; ui.gram = null; go(current === "han-tu" ? "chu-cai" : current, true); };
 $("#lang-zh").onclick = () => { settings.lang = "zh"; saveSettings(); ui.topic = 0; ui.gram = null; go(current, true); };
-$("#level").onchange = (e) => { settings.level = Number(e.target.value) || 1; saveSettings(); ui.topic = 0; ui.gram = null; ui.listenI = 0; ui.speakI = 0; ui.readI = 0; ui.writeI = 0; ui.wState = null; render(); };
+$("#level").onchange = (e) => { settings.level = Number(e.target.value) || 1; saveSettings(); ui.topic = 0; ui.gram = null; ui.listenI = 0; ui.speakI = 0; ui.readI = 0; ui.writeI = 0; ui.wState = null; render(); showLevelGuide(); };
 window.addEventListener("hashchange", () => { if (/^#lop-/.test(location.hash)) { handleInvite(); return; } const id = location.hash.slice(1); if (id && id !== current) go(id); });
 go(location.hash.slice(1) || "home");
 if (window.__PWA__ && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
