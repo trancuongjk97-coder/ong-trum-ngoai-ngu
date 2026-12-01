@@ -1,0 +1,1577 @@
+{
+ "days": [
+  {
+   "date": "2026-12-01",
+   "en": {
+    "level": 1,
+    "topic": "Trong phòng tắm",
+    "words": [
+     {
+      "w": "shampoo",
+      "ipa": "/ʃæmˈpuː/",
+      "pos": "n",
+      "vi": "dầu gội đầu",
+      "ex": "This shampoo smells nice.",
+      "exVi": "Dầu gội này thơm."
+     },
+     {
+      "w": "bathtub",
+      "ipa": "/ˈbæθtʌb/",
+      "pos": "n",
+      "vi": "bồn tắm",
+      "ex": "The cat sleeps in the bathtub.",
+      "exVi": "Con mèo ngủ trong bồn tắm."
+     },
+     {
+      "w": "faucet",
+      "ipa": "/ˈfɔːsɪt/",
+      "pos": "n",
+      "vi": "vòi nước",
+      "ex": "Please turn off the faucet.",
+      "exVi": "Làm ơn tắt vòi nước."
+     },
+     {
+      "w": "bath mat",
+      "ipa": "/ˈbæθ mæt/",
+      "pos": "n",
+      "vi": "thảm chùi chân phòng tắm",
+      "ex": "The bath mat is soft.",
+      "exVi": "Thảm phòng tắm rất mềm."
+     },
+     {
+      "w": "hair dryer",
+      "ipa": "/ˈher draɪər/",
+      "pos": "n",
+      "vi": "máy sấy tóc",
+      "ex": "My sister has a hair dryer.",
+      "exVi": "Chị tôi có một cái máy sấy tóc."
+     },
+     {
+      "w": "sponge",
+      "ipa": "/spʌndʒ/",
+      "pos": "n",
+      "vi": "miếng bọt biển",
+      "ex": "The sponge is yellow.",
+      "exVi": "Miếng bọt biển màu vàng."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "My hair is dirty. I need some ___.",
+      "options": [
+       "shampoo",
+       "mirror",
+       "comb",
+       "towel"
+      ],
+      "answer": 0,
+      "explain": "Tóc bẩn thì cần dầu gội (shampoo)."
+     },
+     {
+      "q": "After a shower, I dry myself with a ___.",
+      "options": [
+       "comb",
+       "towel",
+       "faucet",
+       "bathtub"
+      ],
+      "answer": 1,
+      "explain": "Lau khô người bằng khăn (towel)."
+     },
+     {
+      "q": "There ___ a mirror on the wall.",
+      "options": [
+       "are",
+       "be",
+       "is",
+       "am"
+      ],
+      "answer": 2,
+      "explain": "“a mirror” là số ít nên dùng “is”."
+     },
+     {
+      "q": "Please turn ___ the faucet. Don't waste water.",
+      "options": [
+       "on",
+       "up",
+       "in",
+       "off"
+      ],
+      "answer": 3,
+      "explain": "turn off = tắt."
+     }
+    ]
+   },
+   "zh": {
+    "level": 1,
+    "topic": "Trong phòng tắm",
+    "words": [
+     {
+      "zh": "牙刷",
+      "py": "yá shuā",
+      "hv": "Nha loát",
+      "vi": "bàn chải đánh răng",
+      "en": "toothbrush",
+      "ex": {
+       "zh": "我的牙刷是蓝色的。",
+       "py": "wǒ de yá shuā shì lán sè de.",
+       "vi": "Bàn chải của tôi màu xanh dương."
+      }
+     },
+     {
+      "zh": "镜子",
+      "py": "jìng zi",
+      "hv": "Kính tử",
+      "vi": "gương",
+      "en": "mirror",
+      "ex": {
+       "zh": "镜子在那儿。",
+       "py": "jìng zi zài nàr.",
+       "vi": "Gương ở đằng kia."
+      }
+     },
+     {
+      "zh": "梳子",
+      "py": "shū zi",
+      "hv": "Sơ tử",
+      "vi": "cái lược",
+      "en": "comb",
+      "ex": {
+       "zh": "我没有梳子。",
+       "py": "wǒ méi yǒu shū zi.",
+       "vi": "Tôi không có lược."
+      }
+     },
+     {
+      "zh": "肥皂",
+      "py": "féi zào",
+      "hv": "Phì tạo",
+      "vi": "xà phòng",
+      "en": "soap",
+      "ex": {
+       "zh": "请给我一块肥皂。",
+       "py": "qǐng gěi wǒ yí kuài féi zào.",
+       "vi": "Làm ơn đưa tôi một bánh xà phòng."
+      }
+     },
+     {
+      "zh": "洗发水",
+      "py": "xǐ fà shuǐ",
+      "hv": "Tẩy phát thủy",
+      "vi": "dầu gội đầu",
+      "en": "shampoo",
+      "ex": {
+       "zh": "洗发水没有了。",
+       "py": "xǐ fà shuǐ méi yǒu le.",
+       "vi": "Hết dầu gội rồi."
+      }
+     },
+     {
+      "zh": "吹风机",
+      "py": "chuī fēng jī",
+      "hv": "Xuy phong cơ",
+      "vi": "máy sấy tóc",
+      "en": "hair dryer",
+      "ex": {
+       "zh": "吹风机在桌子上。",
+       "py": "chuī fēng jī zài zhuō zi shang.",
+       "vi": "Máy sấy tóc ở trên bàn."
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "我___买牙膏。 (Tôi muốn mua kem đánh răng.)",
+      "options": [
+       "要",
+       "是",
+       "在",
+       "很"
+      ],
+      "answer": 0,
+      "explain": "“要” + động từ: muốn làm gì."
+     },
+     {
+      "q": "我的牙刷___蓝色的。",
+      "options": [
+       "有",
+       "是",
+       "在",
+       "去"
+      ],
+      "answer": 1,
+      "explain": "Cấu trúc “是……的” để nói về màu sắc."
+     },
+     {
+      "q": "这___毛巾很大。",
+      "options": [
+       "个",
+       "本",
+       "条",
+       "口"
+      ],
+      "answer": 2,
+      "explain": "Lượng từ của khăn (vật dài) là “条”."
+     },
+     {
+      "q": "我没___梳子。",
+      "options": [
+       "是",
+       "在",
+       "不",
+       "有"
+      ],
+      "answer": 3,
+      "explain": "Phủ định của “有” là “没有”."
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "en": {
+    "level": 2,
+    "topic": "Ở sân bay",
+    "words": [
+     {
+      "w": "carry-on",
+      "ipa": "/ˈkæri ɑːn/",
+      "pos": "n",
+      "vi": "hành lý xách tay",
+      "ex": "My carry-on is very light.",
+      "exVi": "Hành lý xách tay của tôi rất nhẹ."
+     },
+     {
+      "w": "window seat",
+      "ipa": "/ˈwɪndoʊ siːt/",
+      "pos": "n",
+      "vi": "ghế cạnh cửa sổ",
+      "ex": "I always ask for a window seat.",
+      "exVi": "Tôi luôn xin ghế cạnh cửa sổ."
+     },
+     {
+      "w": "aisle seat",
+      "ipa": "/aɪl siːt/",
+      "pos": "n",
+      "vi": "ghế cạnh lối đi",
+      "ex": "He prefers an aisle seat.",
+      "exVi": "Anh ấy thích ghế cạnh lối đi hơn."
+     },
+     {
+      "w": "baggage claim",
+      "ipa": "/ˈbæɡɪdʒ kleɪm/",
+      "pos": "n",
+      "vi": "nơi nhận hành lý",
+      "ex": "Let's meet at the baggage claim.",
+      "exVi": "Hãy gặp nhau ở nơi nhận hành lý."
+     },
+     {
+      "w": "duty-free shop",
+      "ipa": "/ˌduːti ˈfriː ʃɑːp/",
+      "pos": "n",
+      "vi": "cửa hàng miễn thuế",
+      "ex": "She bought perfume at the duty-free shop.",
+      "exVi": "Cô ấy mua nước hoa ở cửa hàng miễn thuế."
+     },
+     {
+      "w": "flight attendant",
+      "ipa": "/ˈflaɪt ətendənt/",
+      "pos": "n",
+      "vi": "tiếp viên hàng không",
+      "ex": "The flight attendant was very kind.",
+      "exVi": "Cô tiếp viên hàng không rất tử tế."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "The plane ___ off an hour ago.",
+      "options": [
+       "took",
+       "takes",
+       "has taken",
+       "take"
+      ],
+      "answer": 0,
+      "explain": "“an hour ago” → quá khứ đơn: took."
+     },
+     {
+      "q": "I like looking at the clouds, so I chose a ___.",
+      "options": [
+       "carry-on",
+       "window seat",
+       "aisle seat",
+       "boarding pass"
+      ],
+      "answer": 1,
+      "explain": "Muốn ngắm mây thì chọn ghế cạnh cửa sổ."
+     },
+     {
+      "q": "You can't get on the plane ___ a boarding pass.",
+      "options": [
+       "with",
+       "by",
+       "without",
+       "for"
+      ],
+      "answer": 2,
+      "explain": "without = không có."
+     },
+     {
+      "q": "This bag is ___ than that one, so it can be my carry-on.",
+      "options": [
+       "small",
+       "smallest",
+       "as small",
+       "smaller"
+      ],
+      "answer": 3,
+      "explain": "So sánh hơn của “small” là “smaller”."
+     }
+    ]
+   },
+   "zh": {
+    "level": 2,
+    "topic": "Ở sân bay",
+    "words": [
+     {
+      "zh": "起飞",
+      "py": "qǐ fēi",
+      "hv": "Khởi phi",
+      "vi": "cất cánh",
+      "en": "to take off",
+      "ex": {
+       "zh": "飞机八点起飞。",
+       "py": "fēi jī bā diǎn qǐ fēi.",
+       "vi": "Máy bay cất cánh lúc tám giờ."
+      }
+     },
+     {
+      "zh": "降落",
+      "py": "jiàng luò",
+      "hv": "Giáng lạc",
+      "vi": "hạ cánh",
+      "en": "to land",
+      "ex": {
+       "zh": "飞机已经降落了。",
+       "py": "fēi jī yǐ jīng jiàng luò le.",
+       "vi": "Máy bay đã hạ cánh rồi."
+      }
+     },
+     {
+      "zh": "登机口",
+      "py": "dēng jī kǒu",
+      "hv": "Đăng cơ khẩu",
+      "vi": "cửa lên máy bay",
+      "en": "boarding gate",
+      "ex": {
+       "zh": "登机口在前面。",
+       "py": "dēng jī kǒu zài qián miàn.",
+       "vi": "Cửa lên máy bay ở phía trước."
+      }
+     },
+     {
+      "zh": "靠窗",
+      "py": "kào chuāng",
+      "hv": "Kháo song",
+      "vi": "cạnh cửa sổ",
+      "en": "by the window",
+      "ex": {
+       "zh": "我想要靠窗的座位。",
+       "py": "wǒ xiǎng yào kào chuāng de zuò wèi.",
+       "vi": "Tôi muốn ghế cạnh cửa sổ."
+      }
+     },
+     {
+      "zh": "托运",
+      "py": "tuō yùn",
+      "hv": "Thác vận",
+      "vi": "ký gửi (hành lý)",
+      "en": "to check in (luggage)",
+      "ex": {
+       "zh": "这个箱子要托运吗？",
+       "py": "zhè ge xiāng zi yào tuō yùn ma?",
+       "vi": "Vali này có cần ký gửi không?"
+      }
+     },
+     {
+      "zh": "安检",
+      "py": "ān jiǎn",
+      "hv": "An kiểm",
+      "vi": "kiểm tra an ninh",
+      "en": "security check",
+      "ex": {
+       "zh": "过安检要排队。",
+       "py": "guò ān jiǎn yào pái duì.",
+       "vi": "Qua kiểm tra an ninh phải xếp hàng."
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "飞机已经降落___。",
+      "options": [
+       "了",
+       "过",
+       "着",
+       "吗"
+      ],
+      "answer": 0,
+      "explain": "“已经……了”: đã … rồi."
+     },
+     {
+      "q": "请给我看___您的登机牌。",
+      "options": [
+       "一点儿",
+       "一下",
+       "一起",
+       "一共"
+      ],
+      "answer": 1,
+      "explain": "Động từ + “一下”: làm một chút, nói cho lịch sự."
+     },
+     {
+      "q": "我想要靠窗___座位。",
+      "options": [
+       "得",
+       "地",
+       "的",
+       "了"
+      ],
+      "answer": 2,
+      "explain": "Định ngữ + “的” + danh từ."
+     },
+     {
+      "q": "登机口___前面。",
+      "options": [
+       "有",
+       "是",
+       "去",
+       "在"
+      ],
+      "answer": 3,
+      "explain": "“在” + nơi chốn: ở đâu."
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "en": {
+    "level": 3,
+    "topic": "Giải quyết mâu thuẫn",
+    "words": [
+     {
+      "w": "misunderstanding",
+      "ipa": "/ˌmɪsʌndərˈstændɪŋ/",
+      "pos": "n",
+      "vi": "sự hiểu lầm",
+      "ex": "It was just a misunderstanding.",
+      "exVi": "Đó chỉ là một sự hiểu lầm."
+     },
+     {
+      "w": "compromise",
+      "ipa": "/ˈkɑːmprəmaɪz/",
+      "pos": "n",
+      "vi": "sự thỏa hiệp",
+      "ex": "They finally reached a compromise.",
+      "exVi": "Cuối cùng họ đã đi đến thỏa hiệp."
+     },
+     {
+      "w": "blame",
+      "ipa": "/bleɪm/",
+      "pos": "v",
+      "vi": "đổ lỗi",
+      "ex": "Don't blame others for your mistakes.",
+      "exVi": "Đừng đổ lỗi cho người khác vì sai lầm của mình."
+     },
+     {
+      "w": "make up",
+      "ipa": "/meɪk ʌp/",
+      "pos": "phr",
+      "vi": "làm hòa",
+      "ex": "The two sisters made up quickly.",
+      "exVi": "Hai chị em nhanh chóng làm hòa."
+     },
+     {
+      "w": "grudge",
+      "ipa": "/ɡrʌdʒ/",
+      "pos": "n",
+      "vi": "mối hận, sự ấm ức",
+      "ex": "She doesn't hold a grudge against anyone.",
+      "exVi": "Cô ấy không để bụng ai cả."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "He apologized ___ breaking the vase.",
+      "options": [
+       "for",
+       "to",
+       "about",
+       "of"
+      ],
+      "answer": 0,
+      "explain": "apologize for + V-ing: xin lỗi vì điều gì."
+     },
+     {
+      "q": "If you ___ calm down, we can't talk.",
+      "options": [
+       "won't be",
+       "don't",
+       "didn't",
+       "not"
+      ],
+      "answer": 1,
+      "explain": "Câu điều kiện loại 1: If + hiện tại đơn."
+     },
+     {
+      "q": "They reached a ___: each side gave up something.",
+      "options": [
+       "grudge",
+       "blame",
+       "compromise",
+       "misunderstanding"
+      ],
+      "answer": 2,
+      "explain": "Mỗi bên nhường một chút là thỏa hiệp (compromise)."
+     },
+     {
+      "q": "She said she ___ angry any more.",
+      "options": [
+       "isn't being",
+       "not was",
+       "won't",
+       "wasn't"
+      ],
+      "answer": 3,
+      "explain": "Câu tường thuật lùi thì: isn't → wasn't."
+     }
+    ]
+   },
+   "zh": {
+    "level": 3,
+    "topic": "Giải quyết mâu thuẫn",
+    "words": [
+     {
+      "zh": "和好",
+      "py": "hé hǎo",
+      "hv": "Hòa hảo",
+      "vi": "làm lành",
+      "en": "to make up",
+      "ex": {
+       "zh": "他们终于和好了。",
+       "py": "tā men zhōng yú hé hǎo le.",
+       "vi": "Cuối cùng họ đã làm lành."
+      }
+     },
+     {
+      "zh": "责怪",
+      "py": "zé guài",
+      "hv": "Trách quái",
+      "vi": "trách móc",
+      "en": "to blame",
+      "ex": {
+       "zh": "别责怪自己。",
+       "py": "bié zé guài zì jǐ.",
+       "vi": "Đừng tự trách mình."
+      }
+     },
+     {
+      "zh": "赌气",
+      "py": "dǔ qì",
+      "hv": "Đổ khí",
+      "vi": "giận dỗi",
+      "en": "to sulk",
+      "ex": {
+       "zh": "别赌气了，我们谈谈吧。",
+       "py": "bié dǔ qì le, wǒ men tán tan ba.",
+       "vi": "Đừng giận dỗi nữa, chúng ta nói chuyện đi."
+      }
+     },
+     {
+      "zh": "顶嘴",
+      "py": "dǐng zuǐ",
+      "hv": "Đỉnh chủy",
+      "vi": "cãi lại",
+      "en": "to talk back",
+      "ex": {
+       "zh": "他总是跟妈妈顶嘴。",
+       "py": "tā zǒng shì gēn mā ma dǐng zuǐ.",
+       "vi": "Cậu ấy lúc nào cũng cãi lại mẹ."
+      }
+     },
+     {
+      "zh": "劝架",
+      "py": "quàn jià",
+      "hv": "Khuyến giá",
+      "vi": "can ngăn cãi nhau",
+      "en": "to mediate a quarrel",
+      "ex": {
+       "zh": "邻居过来劝架。",
+       "py": "lín jū guò lái quàn jià.",
+       "vi": "Hàng xóm sang can ngăn."
+      }
+     },
+     {
+      "zh": "认错",
+      "py": "rèn cuò",
+      "hv": "Nhận thác",
+      "vi": "nhận lỗi",
+      "en": "to admit a mistake",
+      "ex": {
+       "zh": "他已经认错了。",
+       "py": "tā yǐ jīng rèn cuò le.",
+       "vi": "Anh ấy đã nhận lỗi rồi."
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "你应该___她道歉。",
+      "options": [
+       "向",
+       "把",
+       "被",
+       "比"
+      ],
+      "answer": 0,
+      "explain": "“向 + người + 道歉”: xin lỗi ai."
+     },
+     {
+      "q": "他们终于和好___。",
+      "options": [
+       "着",
+       "了",
+       "的",
+       "得"
+      ],
+      "answer": 1,
+      "explain": "“终于……了”: cuối cùng đã …."
+     },
+     {
+      "q": "先冷静一下___说。",
+      "options": [
+       "又",
+       "还",
+       "再",
+       "都"
+      ],
+      "answer": 2,
+      "explain": "“先……再……”: trước … rồi mới …."
+     },
+     {
+      "q": "___责怪自己，这不是你的错。",
+      "options": [
+       "没",
+       "不是",
+       "无",
+       "别"
+      ],
+      "answer": 3,
+      "explain": "“别” = đừng."
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-04",
+   "en": {
+    "level": 4,
+    "topic": "Tư duy phản biện",
+    "words": [
+     {
+      "w": "premise",
+      "ipa": "/ˈpremɪs/",
+      "pos": "n",
+      "vi": "tiền đề",
+      "ex": "The argument rests on a false premise.",
+      "exVi": "Lập luận này dựa trên một tiền đề sai."
+     },
+     {
+      "w": "plausible",
+      "ipa": "/ˈplɔːzəbl/",
+      "pos": "adj",
+      "vi": "hợp lý, có vẻ đúng",
+      "ex": "She offered a plausible explanation.",
+      "exVi": "Cô ấy đưa ra một lời giải thích hợp lý."
+     },
+     {
+      "w": "inference",
+      "ipa": "/ˈɪnfərəns/",
+      "pos": "n",
+      "vi": "sự suy luận",
+      "ex": "That is a reasonable inference from the evidence.",
+      "exVi": "Đó là một suy luận hợp lý từ bằng chứng."
+     },
+     {
+      "w": "anecdotal",
+      "ipa": "/ˌænɪkˈdoʊtl/",
+      "pos": "adj",
+      "vi": "dựa trên chuyện kể, chưa kiểm chứng",
+      "ex": "The evidence is purely anecdotal.",
+      "exVi": "Bằng chứng chỉ hoàn toàn dựa trên chuyện kể."
+     },
+     {
+      "w": "counterexample",
+      "ipa": "/ˈkaʊntərɪɡˌzæmpl/",
+      "pos": "n",
+      "vi": "phản ví dụ",
+      "ex": "One counterexample is enough to disprove the rule.",
+      "exVi": "Một phản ví dụ là đủ để bác bỏ quy tắc."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "Had the premise been true, the conclusion ___ valid.",
+      "options": [
+       "would have been",
+       "will be",
+       "had been",
+       "is"
+      ],
+      "answer": 0,
+      "explain": "Đảo ngữ điều kiện loại 3: Had + S + V3, S + would have + V3."
+     },
+     {
+      "q": "“My uncle smoked and lived to 95” is merely ___ evidence.",
+      "options": [
+       "statistical",
+       "anecdotal",
+       "scientific",
+       "official"
+      ],
+      "answer": 1,
+      "explain": "Chuyện kể của một người là bằng chứng anecdotal."
+     },
+     {
+      "q": "Not only ___ the claim, but she also offered an alternative.",
+      "options": [
+       "she refuted",
+       "she did refute",
+       "did she refute",
+       "refuted she"
+      ],
+      "answer": 2,
+      "explain": "“Not only” đầu câu → đảo trợ động từ."
+     },
+     {
+      "q": "The committee demanded that the report ___ revised.",
+      "options": [
+       "is",
+       "was",
+       "will be",
+       "be"
+      ],
+      "answer": 3,
+      "explain": "demand that + S + V nguyên thể (giả định): be."
+     }
+    ]
+   },
+   "zh": {
+    "level": 4,
+    "topic": "Tư duy phản biện",
+    "words": [
+     {
+      "zh": "论据",
+      "py": "lùn jù",
+      "hv": "Luận cứ",
+      "vi": "luận cứ",
+      "en": "argument, grounds",
+      "ex": {
+       "zh": "他的论据不够充分。",
+       "py": "tā de lùn jù bú gòu chōng fèn.",
+       "vi": "Luận cứ của anh ấy chưa đủ thuyết phục."
+      }
+     },
+     {
+      "zh": "反驳",
+      "py": "fǎn bó",
+      "hv": "Phản bác",
+      "vi": "phản bác",
+      "en": "to refute",
+      "ex": {
+       "zh": "没有人能反驳她的观点。",
+       "py": "méi yǒu rén néng fǎn bó tā de guān diǎn.",
+       "vi": "Không ai phản bác được quan điểm của cô ấy."
+      }
+     },
+     {
+      "zh": "质疑",
+      "py": "zhì yí",
+      "hv": "Chất nghi",
+      "vi": "nghi vấn, đặt câu hỏi nghi ngờ",
+      "en": "to question, to doubt",
+      "ex": {
+       "zh": "有人质疑这个结果。",
+       "py": "yǒu rén zhì yí zhè ge jié guǒ.",
+       "vi": "Có người nghi ngờ kết quả này."
+      }
+     },
+     {
+      "zh": "片面",
+      "py": "piàn miàn",
+      "hv": "Phiến diện",
+      "vi": "phiến diện",
+      "en": "one-sided",
+      "ex": {
+       "zh": "这种看法太片面了。",
+       "py": "zhè zhǒng kàn fǎ tài piàn miàn le.",
+       "vi": "Cách nhìn này quá phiến diện."
+      }
+     },
+     {
+      "zh": "依据",
+      "py": "yī jù",
+      "hv": "Y cứ",
+      "vi": "căn cứ, cơ sở",
+      "en": "basis",
+      "ex": {
+       "zh": "你的判断有什么依据？",
+       "py": "nǐ de pàn duàn yǒu shén me yī jù?",
+       "vi": "Phán đoán của bạn có căn cứ gì?"
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "我们可以___事实推理。",
+      "options": [
+       "根据",
+       "虽然",
+       "关于",
+       "通常"
+      ],
+      "answer": 0,
+      "explain": "“根据”: dựa theo."
+     },
+     {
+      "q": "这种看法太片面___。",
+      "options": [
+       "的",
+       "了",
+       "过",
+       "着"
+      ],
+      "answer": 1,
+      "explain": "“太 + tính từ + 了”."
+     },
+     {
+      "q": "___有很多论据，他还是不能说服大家。",
+      "options": [
+       "因为",
+       "如果",
+       "尽管",
+       "只要"
+      ],
+      "answer": 2,
+      "explain": "“尽管……还是……”: mặc dù … vẫn …."
+     },
+     {
+      "q": "没有人___反驳她的观点。",
+      "options": [
+       "得",
+       "着",
+       "被",
+       "能"
+      ],
+      "answer": 3,
+      "explain": "“能” + động từ: có thể làm được."
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-05",
+   "en": {
+    "level": 1,
+    "topic": "Ở công viên",
+    "words": [
+     {
+      "w": "bench",
+      "ipa": "/bentʃ/",
+      "pos": "n",
+      "vi": "ghế dài",
+      "ex": "We sit on a bench.",
+      "exVi": "Chúng tôi ngồi trên ghế dài."
+     },
+     {
+      "w": "swing",
+      "ipa": "/swɪŋ/",
+      "pos": "n",
+      "vi": "xích đu",
+      "ex": "The girl is on the swing.",
+      "exVi": "Cô bé đang chơi xích đu."
+     },
+     {
+      "w": "kite",
+      "ipa": "/kaɪt/",
+      "pos": "n",
+      "vi": "con diều",
+      "ex": "My kite is yellow.",
+      "exVi": "Con diều của tôi màu vàng."
+     },
+     {
+      "w": "pond",
+      "ipa": "/pɑːnd/",
+      "pos": "n",
+      "vi": "cái ao",
+      "ex": "There are ducks in the pond.",
+      "exVi": "Có mấy con vịt trong ao."
+     },
+     {
+      "w": "picnic",
+      "ipa": "/ˈpɪknɪk/",
+      "pos": "n",
+      "vi": "buổi dã ngoại",
+      "ex": "Let's have a picnic today.",
+      "exVi": "Hôm nay chúng ta đi dã ngoại nhé."
+     },
+     {
+      "w": "squirrel",
+      "ipa": "/ˈskwɜːrəl/",
+      "pos": "n",
+      "vi": "con sóc",
+      "ex": "The squirrel eats a nut.",
+      "exVi": "Con sóc ăn hạt dẻ."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "There ___ two ducks in the pond.",
+      "options": [
+       "are",
+       "is",
+       "am",
+       "be"
+      ],
+      "answer": 0,
+      "explain": "“two ducks” số nhiều → are."
+     },
+     {
+      "q": "We sit ___ the bench.",
+      "options": [
+       "at",
+       "on",
+       "in",
+       "to"
+      ],
+      "answer": 1,
+      "explain": "Ngồi trên ghế dài: on the bench."
+     },
+     {
+      "q": "The children ___ playing now.",
+      "options": [
+       "is",
+       "am",
+       "are",
+       "be"
+      ],
+      "answer": 2,
+      "explain": "The children (số nhiều) + are + V-ing."
+     },
+     {
+      "q": "Look! The ___ is flying in the sky.",
+      "options": [
+       "pond",
+       "bench",
+       "swing",
+       "kite"
+      ],
+      "answer": 3,
+      "explain": "Con diều (kite) bay trên trời."
+     }
+    ]
+   },
+   "zh": {
+    "level": 1,
+    "topic": "Ở công viên",
+    "words": [
+     {
+      "zh": "风筝",
+      "py": "fēng zheng",
+      "hv": "Phong tranh",
+      "vi": "con diều",
+      "en": "kite",
+      "ex": {
+       "zh": "我有一个红风筝。",
+       "py": "wǒ yǒu yí ge hóng fēng zheng.",
+       "vi": "Tôi có một con diều đỏ."
+      }
+     },
+     {
+      "zh": "草地",
+      "py": "cǎo dì",
+      "hv": "Thảo địa",
+      "vi": "bãi cỏ",
+      "en": "lawn",
+      "ex": {
+       "zh": "孩子们在草地上玩儿。",
+       "py": "hái zi men zài cǎo dì shang wánr.",
+       "vi": "Bọn trẻ chơi trên bãi cỏ."
+      }
+     },
+     {
+      "zh": "长椅",
+      "py": "cháng yǐ",
+      "hv": "Trường ỷ",
+      "vi": "ghế dài",
+      "en": "bench",
+      "ex": {
+       "zh": "他坐在长椅上。",
+       "py": "tā zuò zài cháng yǐ shang.",
+       "vi": "Anh ấy ngồi trên ghế dài."
+      }
+     },
+     {
+      "zh": "秋千",
+      "py": "qiū qiān",
+      "hv": "Thu thiên",
+      "vi": "xích đu",
+      "en": "swing",
+      "ex": {
+       "zh": "妹妹喜欢秋千。",
+       "py": "mèi mei xǐ huan qiū qiān.",
+       "vi": "Em gái thích xích đu."
+      }
+     },
+     {
+      "zh": "湖",
+      "py": "hú",
+      "hv": "Hồ",
+      "vi": "hồ nước",
+      "en": "lake",
+      "ex": {
+       "zh": "公园里有一个湖。",
+       "py": "gōng yuán li yǒu yí ge hú.",
+       "vi": "Trong công viên có một cái hồ."
+      }
+     },
+     {
+      "zh": "散步",
+      "py": "sàn bù",
+      "hv": "Tản bộ",
+      "vi": "đi dạo",
+      "en": "to take a walk",
+      "ex": {
+       "zh": "我爸爸喜欢散步。",
+       "py": "wǒ bà ba xǐ huan sàn bù.",
+       "vi": "Bố tôi thích đi dạo."
+      }
+     },
+     {
+      "zh": "松鼠",
+      "py": "sōng shǔ",
+      "hv": "Tùng thử",
+      "vi": "con sóc",
+      "en": "squirrel",
+      "ex": {
+       "zh": "树上有一只松鼠。",
+       "py": "shù shang yǒu yì zhī sōng shǔ.",
+       "vi": "Trên cây có một con sóc."
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "公园里___一个湖。",
+      "options": [
+       "有",
+       "是",
+       "在",
+       "和"
+      ],
+      "answer": 0,
+      "explain": "Nơi chốn + “有” + vật: ở đâu có gì."
+     },
+     {
+      "q": "他坐___长椅上。",
+      "options": [
+       "是",
+       "在",
+       "有",
+       "和"
+      ],
+      "answer": 1,
+      "explain": "“坐在……上”: ngồi trên …."
+     },
+     {
+      "q": "树上有一___松鼠。",
+      "options": [
+       "口",
+       "本",
+       "只",
+       "张"
+      ],
+      "answer": 2,
+      "explain": "Lượng từ của con vật nhỏ là “只”."
+     },
+     {
+      "q": "我爸爸___散步。 (Bố tôi thích đi dạo.)",
+      "options": [
+       "认识",
+       "觉得",
+       "高兴",
+       "喜欢"
+      ],
+      "answer": 3,
+      "explain": "“喜欢” = thích."
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-06",
+   "en": {
+    "level": 2,
+    "topic": "Sửa chữa trong nhà",
+    "words": [
+     {
+      "w": "hammer",
+      "ipa": "/ˈhæmər/",
+      "pos": "n",
+      "vi": "cái búa",
+      "ex": "Can I borrow your hammer?",
+      "exVi": "Tôi mượn búa của bạn được không?"
+     },
+     {
+      "w": "screwdriver",
+      "ipa": "/ˈskruːdraɪvər/",
+      "pos": "n",
+      "vi": "tua vít",
+      "ex": "I need a screwdriver to fix this chair.",
+      "exVi": "Tôi cần tua vít để sửa chiếc ghế này."
+     },
+     {
+      "w": "nail",
+      "ipa": "/neɪl/",
+      "pos": "n",
+      "vi": "cái đinh",
+      "ex": "He hung the picture on a nail.",
+      "exVi": "Anh ấy treo bức tranh lên đinh."
+     },
+     {
+      "w": "leak",
+      "ipa": "/liːk/",
+      "pos": "v",
+      "vi": "rò rỉ",
+      "ex": "The kitchen pipe is leaking.",
+      "exVi": "Ống nước nhà bếp đang bị rò."
+     },
+     {
+      "w": "ladder",
+      "ipa": "/ˈlædər/",
+      "pos": "n",
+      "vi": "cái thang",
+      "ex": "Be careful on the ladder.",
+      "exVi": "Cẩn thận khi leo thang."
+     },
+     {
+      "w": "light bulb",
+      "ipa": "/ˈlaɪt bʌlb/",
+      "pos": "n",
+      "vi": "bóng đèn",
+      "ex": "She changed the light bulb herself.",
+      "exVi": "Cô ấy tự thay bóng đèn."
+     },
+     {
+      "w": "toolbox",
+      "ipa": "/ˈtuːlbɑːks/",
+      "pos": "n",
+      "vi": "hộp dụng cụ",
+      "ex": "The toolbox is under the stairs.",
+      "exVi": "Hộp dụng cụ ở dưới cầu thang."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "She changed the light bulb ___.",
+      "options": [
+       "herself",
+       "her",
+       "hers",
+       "she"
+      ],
+      "answer": 0,
+      "explain": "Đại từ phản thân: herself = tự cô ấy."
+     },
+     {
+      "q": "You ___ be careful on the ladder. It's dangerous.",
+      "options": [
+       "can't",
+       "should",
+       "don't",
+       "wouldn't"
+      ],
+      "answer": 1,
+      "explain": "should: nên."
+     },
+     {
+      "q": "The pipe ___ leaking since yesterday.",
+      "options": [
+       "is",
+       "was",
+       "has been",
+       "will be"
+      ],
+      "answer": 2,
+      "explain": "“since” → hiện tại hoàn thành (tiếp diễn): has been leaking."
+     },
+     {
+      "q": "I need a ___ to turn these screws.",
+      "options": [
+       "hammer",
+       "ladder",
+       "nail",
+       "screwdriver"
+      ],
+      "answer": 3,
+      "explain": "Vặn ốc vít bằng tua vít (screwdriver)."
+     }
+    ]
+   },
+   "zh": {
+    "level": 2,
+    "topic": "Sửa chữa trong nhà",
+    "words": [
+     {
+      "zh": "修理",
+      "py": "xiū lǐ",
+      "hv": "Tu lý",
+      "vi": "sửa chữa",
+      "en": "to repair",
+      "ex": {
+       "zh": "爸爸在修理椅子。",
+       "py": "bà ba zài xiū lǐ yǐ zi.",
+       "vi": "Bố đang sửa ghế."
+      }
+     },
+     {
+      "zh": "灯泡",
+      "py": "dēng pào",
+      "hv": "Đăng phao",
+      "vi": "bóng đèn",
+      "en": "light bulb",
+      "ex": {
+       "zh": "这个灯泡坏了。",
+       "py": "zhè ge dēng pào huài le.",
+       "vi": "Bóng đèn này hỏng rồi."
+      }
+     },
+     {
+      "zh": "锤子",
+      "py": "chuí zi",
+      "hv": "Chùy tử",
+      "vi": "cái búa",
+      "en": "hammer",
+      "ex": {
+       "zh": "你有锤子吗？",
+       "py": "nǐ yǒu chuí zi ma?",
+       "vi": "Bạn có búa không?"
+      }
+     },
+     {
+      "zh": "钉子",
+      "py": "dīng zi",
+      "hv": "Đinh tử",
+      "vi": "cái đinh",
+      "en": "nail",
+      "ex": {
+       "zh": "我需要几个钉子。",
+       "py": "wǒ xū yào jǐ ge dīng zi.",
+       "vi": "Tôi cần mấy cái đinh."
+      }
+     },
+     {
+      "zh": "梯子",
+      "py": "tī zi",
+      "hv": "Thê tử",
+      "vi": "cái thang",
+      "en": "ladder",
+      "ex": {
+       "zh": "梯子在门后边。",
+       "py": "tī zi zài mén hòu bian.",
+       "vi": "Cái thang ở sau cửa."
+      }
+     },
+     {
+      "zh": "漏水",
+      "py": "lòu shuǐ",
+      "hv": "Lậu thủy",
+      "vi": "rò nước",
+      "en": "to leak water",
+      "ex": {
+       "zh": "厨房漏水了。",
+       "py": "chú fáng lòu shuǐ le.",
+       "vi": "Nhà bếp bị rò nước rồi."
+      }
+     },
+     {
+      "zh": "工具",
+      "py": "gōng jù",
+      "hv": "Công cụ",
+      "vi": "dụng cụ",
+      "en": "tool",
+      "ex": {
+       "zh": "这些工具是谁的？",
+       "py": "zhè xiē gōng jù shì shéi de?",
+       "vi": "Những dụng cụ này là của ai?"
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "爸爸___修理椅子。 (đang sửa)",
+      "options": [
+       "在",
+       "过",
+       "了",
+       "得"
+      ],
+      "answer": 0,
+      "explain": "“在” + động từ: đang làm gì."
+     },
+     {
+      "q": "这个灯泡坏___。",
+      "options": [
+       "吗",
+       "了",
+       "的",
+       "着"
+      ],
+      "answer": 1,
+      "explain": "“了” báo sự thay đổi trạng thái."
+     },
+     {
+      "q": "这些工具是___的？",
+      "options": [
+       "什么",
+       "哪儿",
+       "谁",
+       "怎么"
+      ],
+      "answer": 2,
+      "explain": "“谁的” = của ai."
+     },
+     {
+      "q": "梯子在门___。",
+      "options": [
+       "怎么",
+       "什么",
+       "多少",
+       "后边"
+      ],
+      "answer": 3,
+      "explain": "“门后边” = sau cửa."
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-07",
+   "en": {
+    "level": 3,
+    "topic": "Thói quen tiêu dùng",
+    "words": [
+     {
+      "w": "impulse buy",
+      "ipa": "/ˈɪmpʌls baɪ/",
+      "pos": "n",
+      "vi": "món mua theo cảm hứng",
+      "ex": "Those shoes were an impulse buy.",
+      "exVi": "Đôi giày đó là món tôi mua theo cảm hứng."
+     },
+     {
+      "w": "bargain",
+      "ipa": "/ˈbɑːrɡən/",
+      "pos": "n",
+      "vi": "món hời",
+      "ex": "This jacket was a real bargain.",
+      "exVi": "Chiếc áo khoác này đúng là món hời."
+     },
+     {
+      "w": "warranty",
+      "ipa": "/ˈwɔːrənti/",
+      "pos": "n",
+      "vi": "bảo hành",
+      "ex": "The laptop has a two-year warranty.",
+      "exVi": "Máy tính xách tay được bảo hành hai năm."
+     },
+     {
+      "w": "second-hand",
+      "ipa": "/ˌsekənd ˈhænd/",
+      "pos": "adj",
+      "vi": "đã qua sử dụng",
+      "ex": "He buys second-hand books online.",
+      "exVi": "Anh ấy mua sách cũ trên mạng."
+     },
+     {
+      "w": "cut back on",
+      "ipa": "/kʌt bæk ɑːn/",
+      "pos": "phr",
+      "vi": "cắt giảm",
+      "ex": "We should cut back on eating out.",
+      "exVi": "Chúng ta nên bớt đi ăn ngoài."
+     }
+    ],
+    "quiz": [
+     {
+      "q": "We should cut back ___ eating out to save money.",
+      "options": [
+       "on",
+       "at",
+       "off",
+       "with"
+      ],
+      "answer": 0,
+      "explain": "cut back on + V-ing: cắt giảm."
+     },
+     {
+      "q": "The shop refused to give me a ___ although the item was broken.",
+      "options": [
+       "bargain",
+       "refund",
+       "installment",
+       "warranty card"
+      ],
+      "answer": 1,
+      "explain": "Hàng hỏng thì đòi hoàn tiền (refund)."
+     },
+     {
+      "q": "The shoes ___ I bought last week are already damaged.",
+      "options": [
+       "who",
+       "whose",
+       "which",
+       "where"
+      ],
+      "answer": 2,
+      "explain": "Đại từ quan hệ chỉ vật: which."
+     },
+     {
+      "q": "The car ___ for in installments.",
+      "options": [
+       "is paying",
+       "paid",
+       "pays",
+       "was paid"
+      ],
+      "answer": 3,
+      "explain": "Bị động quá khứ: was paid for."
+     }
+    ]
+   },
+   "zh": {
+    "level": 3,
+    "topic": "Thói quen tiêu dùng",
+    "words": [
+     {
+      "zh": "保修",
+      "py": "bǎo xiū",
+      "hv": "Bảo tu",
+      "vi": "bảo hành",
+      "en": "warranty",
+      "ex": {
+       "zh": "这台电脑保修两年。",
+       "py": "zhè tái diàn nǎo bǎo xiū liǎng nián.",
+       "vi": "Máy tính này bảo hành hai năm."
+      }
+     },
+     {
+      "zh": "二手",
+      "py": "èr shǒu",
+      "hv": "Nhị thủ",
+      "vi": "đã qua sử dụng",
+      "en": "second-hand",
+      "ex": {
+       "zh": "我买了一辆二手车。",
+       "py": "wǒ mǎi le yí liàng èr shǒu chē.",
+       "vi": "Tôi đã mua một chiếc xe cũ."
+      }
+     },
+     {
+      "zh": "分期付款",
+      "py": "fēn qī fù kuǎn",
+      "hv": "Phân kỳ phó khoản",
+      "vi": "trả góp",
+      "en": "to pay by installments",
+      "ex": {
+       "zh": "手机可以分期付款。",
+       "py": "shǒu jī kě yǐ fēn qī fù kuǎn.",
+       "vi": "Điện thoại có thể trả góp."
+      }
+     },
+     {
+      "zh": "划算",
+      "py": "huá suàn",
+      "hv": "Hoa toán",
+      "vi": "hời, đáng tiền",
+      "en": "good value",
+      "ex": {
+       "zh": "这个价格很划算。",
+       "py": "zhè ge jià gé hěn huá suàn.",
+       "vi": "Giá này rất hời."
+      }
+     },
+     {
+      "zh": "节省",
+      "py": "jié shěng",
+      "hv": "Tiết tỉnh",
+      "vi": "tiết kiệm",
+      "en": "to save",
+      "ex": {
+       "zh": "网上购物能节省时间。",
+       "py": "wǎng shàng gòu wù néng jié shěng shí jiān.",
+       "vi": "Mua sắm trên mạng có thể tiết kiệm thời gian."
+      }
+     }
+    ],
+    "quiz": [
+     {
+      "q": "这双鞋正在___，很便宜。",
+      "options": [
+       "打折",
+       "散步",
+       "道歉",
+       "起飞"
+      ],
+      "answer": 0,
+      "explain": "“正在打折” = đang giảm giá."
+     },
+     {
+      "q": "七天之___可以退货。",
+      "options": [
+       "前面",
+       "内",
+       "里边",
+       "外面"
+      ],
+      "answer": 1,
+      "explain": "“……之内”: trong vòng …."
+     },
+     {
+      "q": "我买了一___二手车。",
+      "options": [
+       "条",
+       "本",
+       "辆",
+       "双"
+      ],
+      "answer": 2,
+      "explain": "Lượng từ của xe là “辆”."
+     },
+     {
+      "q": "网上购物不但方便，___能节省时间。",
+      "options": [
+       "但是",
+       "所以",
+       "因为",
+       "而且"
+      ],
+      "answer": 3,
+      "explain": "“不但……而且……”: không những … mà còn …."
+     }
+    ]
+   }
+  }
+ ]
+}

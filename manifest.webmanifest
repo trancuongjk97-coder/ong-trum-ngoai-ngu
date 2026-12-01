@@ -1,7 +1,7 @@
 {
-  "name": "Ã”ng TrÃ¹m Ngoáº¡i Ngá»¯",
-  "short_name": "Ã”ng TrÃ¹m NN",
-  "description": "Há»c tiáº¿ng Anh vÃ  tiáº¿ng Trung cho ngÆ°á»i Viá»‡t: nghe, nÃ³i, Ä‘á»c, viáº¿t.",
+  "name": "Ông Trùm Ngoại Ngữ",
+  "short_name": "Ông Trùm NN",
+  "description": "Học tiếng Anh và tiếng Trung cho người Việt: nghe, nói, đọc, viết.",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",
