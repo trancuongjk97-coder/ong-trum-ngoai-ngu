@@ -1157,19 +1157,70 @@ function pickVoice(lang) {
   if (want) { const v = voices.find((x) => x.name === want); if (v) return v; }
   return voicesFor(lang)[0] || null;
 }
+// Điện thoại hay bị im lặng vì: gọi speak ngay sau cancel, máy chưa tải xong danh sách giọng,
+// giọng đã chọn không dùng được, hoặc máy không có giọng đọc. Thử lần lượt rồi mới báo lỗi.
+let curUtter = null, ttsFails = 0, ttsHelpShown = false;
+const waitVoices = () => voices.length ? Promise.resolve() : new Promise((res) => {
+  let t = 0; const iv = setInterval(() => { loadVoices(); if (voices.length || ++t > 15) { clearInterval(iv); res(); } }, 100);
+});
+function sayOnce(text, lang, rate, voice) {
+  return new Promise((res) => {
+    let started = false, settled = false;
+    const end = (ok) => { if (!settled) { settled = true; clearTimeout(tm); res(ok); } };
+    const u = new SpeechSynthesisUtterance(text); curUtter = u;
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = lang === "zh" ? "zh-CN" : "en-US";
+    u.rate = rate; u.volume = 1;
+    u.onstart = () => { started = true; end(true); };
+    u.onerror = (e) => { if (e && (e.error === "interrupted" || e.error === "canceled")) end(true); else end(false); };
+    u.onend = () => end(started || true);
+    const tm = setTimeout(() => end(started || speechSynthesis.speaking), 2500);
+    try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch { end(false); }
+  });
+}
+// iPhone/Android: mở khoá giọng đọc ngay ở lần chạm đầu tiên (phải gọi trong thao tác chạm).
+if ("speechSynthesis" in window) {
+  const unlock = () => { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} removeEventListener("pointerdown", unlock, true); removeEventListener("keydown", unlock, true); };
+  addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
+}
+function soundHelp() {
+  if (ttsHelpShown) { toast("Máy chưa phát được giọng đọc. Xem hướng dẫn trong Cài đặt → Giọng đọc."); return; }
+  ttsHelpShown = true;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const steps = ios
+    ? ["Gạt nút im lặng (cạnh trái iPhone) để TẮT chế độ im lặng (không thấy vạch cam).", "Tăng âm lượng bằng nút bên cạnh máy khi đang bấm “Nghe mẫu”.", "Tắt Bluetooth nếu tai nghe không đeo.", "Vẫn chưa được: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → tải giọng tiếng Anh (và Trung Quốc)."]
+    : ["Tăng âm lượng NHẠC/MEDIA (bấm nút tăng âm lượng khi đang bấm “Nghe mẫu”, kéo thanh có hình nốt nhạc).", "Tắt Bluetooth nếu tai nghe không đeo.", "Cài hoặc cập nhật ứng dụng “Speech Services by Google” (Dịch vụ giọng nói của Google) trên CH Play.", "Cài đặt máy → tìm “Chuyển văn bản thành giọng nói” → chọn công cụ Google → tải dữ liệu giọng English (và Chinese).", "Đóng hẳn app rồi mở lại."];
+  $("#sheet-body").replaceChildren(
+    h("div", { class: "sheet-head" }, h("div", {}, h("h2", { id: "sheet-title", text: "🔊 Không nghe thấy tiếng?" }), h("p", { class: "note", text: "Điện thoại chưa phát được giọng đọc. Làm lần lượt các bước sau:" }))),
+    h("ol", { style: "margin:0;padding-left:22px;display:grid;gap:8px" }, steps.map((t) => h("li", { text: t }))),
+    h("div", { class: "row" },
+      h("button", { class: "btn primary", type: "button", onclick: () => speak("Hello! Can you hear me?", "en") }, "▶ Thử lại tiếng Anh"),
+      h("button", { class: "btn", type: "button", onclick: () => speak("你好，你能听到吗？", "zh") }, "▶ Thử tiếng Trung")),
+    h("button", { class: "btn ghost", type: "button", onclick: closeInstall }, "Đóng"));
+  $("#sheet").hidden = false;
+}
 async function speak(text, lang, opts) {
   text = S(text).slice(0, 1800); if (!text) return;
   const rate = settings.rate * (opts && opts.slow ? 0.7 : 1);
-  const v = pickVoice(lang);
-  if (v) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u); return; }
+  if ("speechSynthesis" in window) {
+    await waitVoices();
+    const v = pickVoice(lang);
+    if (v || !hasClaude) {
+      if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 120)); }
+      let ok = await sayOnce(text, lang, rate, v);
+      if (!ok && v) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 120)); ok = await sayOnce(text, lang, rate, null); }
+      if (ok) { ttsFails = 0; return; }
+      speechSynthesis.cancel();
+      if (!hasClaude) { ttsFails++; soundHelp(); return; }
+    }
+  }
   await aiReady;
   if (ttsNs) {
     try { await ttsNs.speak(text, { language: lang === "zh" ? "zh-CN" : "en", rate: Math.min(1.5, Math.max(0.7, rate)) }); }
     catch (e) { if (e && e.code === "not_granted") ttsNs = null; else if (e && !["viewer_stopped", "busy"].includes(e.code)) toast("Không phát được âm thanh."); }
     return;
   }
-  if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(text); u.lang = lang === "zh" ? "zh-CN" : "en-US"; u.rate = rate; speechSynthesis.speak(u); return; }
-  toast("Thiết bị này chưa hỗ trợ đọc to.");
+  if (!("speechSynthesis" in window)) toast("Thiết bị này chưa hỗ trợ đọc to.");
+  else soundHelp();
 }
 // microphone
 let micH = {}, nativeRec = null;
@@ -1774,7 +1825,7 @@ VIEWS.noi = (root) => {
       partial: (t) => { live.textContent = heard + t; },
       final: (t) => { heard += t; live.textContent = heard; },
       state: (s) => { if (s === "idle") finish(); },
-      error: (code) => { micBtn.classList.remove("live"); live.textContent = code === "not_granted" || code === "not-allowed" ? "Bạn chưa cho phép dùng micro." : "Micro không dùng được ở đây. Hãy dùng chế độ tự chấm bên dưới."; }
+      error: (code) => { micBtn.classList.remove("live"); live.textContent = code === "not_granted" || code === "not-allowed" ? "Bạn chưa cho phép dùng micro. Vào cài đặt trình duyệt/app → Quyền → Micro → Cho phép, rồi thử lại." : code === "no-speech" ? "Chưa nghe thấy tiếng. Bấm micro, đợi nút nhấp nháy rồi nói to, gần máy." : code === "network" ? "Nhận giọng nói cần có mạng. Kiểm tra wifi/4G rồi thử lại." : code === "service-not-allowed" ? (/iPhone|iPad|iPod/.test(navigator.userAgent) ? "iPhone không cho nhận giọng nói khi mở app từ màn hình chính. Hãy mở link app bằng Safari, hoặc dùng tự chấm bên dưới." : "Máy chưa bật dịch vụ nhận giọng nói (Google). Hãy dùng tự chấm bên dưới.") : "Micro không dùng được ở đây. Hãy dùng chế độ tự chấm bên dưới."; }
     });
   };
   const selfCheck = h("div", { class: "row", style: "justify-content:center" },
