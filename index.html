@@ -787,6 +787,9 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .co-seg{width:100%}.co-seg button{flex:1;white-space:nowrap}
 .co-fab-body{min-width:0;width:100%}.co-fab-body select{width:100%;min-width:0}
 .mic.sm{width:56px;height:56px}
+.co-opts{display:grid;gap:6px}
+.co-opt{display:flex;gap:8px;align-items:center;border:2px dashed var(--accent);border-radius:14px;padding:8px 10px;background:var(--surface)}
+.co-fab-panel{overflow-y:auto}
 @media (max-width:560px){.fab{width:56px;height:56px}.fab-panel{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.co-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:30px}.co-fab-panel{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 170px)}.in-lesson .co-fab{bottom:calc(166px + env(safe-area-inset-bottom,0px))}}
 .rm-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#d8f5e4,#e6f2ff);border-radius:22px;padding:20px;color:#15213d}
 .rm-hero .lead,.rm-hero .note{color:#3b4b66}
@@ -1043,6 +1046,7 @@ const saveSettings = () => store.set("settings", settings);
 const applyTone = () => document.body.classList.toggle("tone-on", !!settings.tone);
 applyTone();
 const done = new Set(store.get("done", []));
+const doneKeys = done;
 const markDone = (k) => { if (!done.has(k)) { done.add(k); store.set("done", [...done]); } };
 const unmarkDone = (k) => { if (done.delete(k)) store.set("done", [...done]); };
 // Ô tích "Đã học xong" dùng chung cho mọi phần. next: hàm sang mục tiếp (có thể null).
@@ -5219,11 +5223,88 @@ function coConv(lang) {
   if (!coState[k]) { const t = ui.coTopic || "free"; coState[k] = [{ who: "t", text: CO_HELLO[lang][t], py: lang === "zh" ? CO_HELLO_PY[t] : "", vi: CO_HELLO_VI[t] }]; }
   return coState[k];
 }
+// Cô giáo theo kịch bản: không cần AI, miễn phí, chạy trên mọi máy.
+const CO_SCRIPT = {"en":{"hello":[{"t":{"t":"Hi! I'm Miss Linh. What's your name?","py":"","vi":"Chào bạn! Cô là cô Linh. Bạn tên là gì?"},"o":[{"t":"My name is Nam.","py":"","vi":"Tên tôi là Nam."},{"t":"I'm Lan. Nice to meet you.","py":"","vi":"Tôi là Lan. Rất vui được gặp cô."}]},{"t":{"t":"Nice to meet you too! Where are you from?","py":"","vi":"Cô cũng rất vui được gặp bạn! Bạn đến từ đâu?"},"o":[{"t":"I'm from Vietnam.","py":"","vi":"Tôi đến từ Việt Nam."},{"t":"I come from Hanoi.","py":"","vi":"Tôi đến từ Hà Nội."}]},{"t":{"t":"Great! What do you do?","py":"","vi":"Tuyệt! Bạn làm nghề gì?"},"o":[{"t":"I'm a student.","py":"","vi":"Tôi là học sinh/sinh viên."},{"t":"I work in an office.","py":"","vi":"Tôi làm việc ở văn phòng."}]},{"t":{"t":"Why are you learning English?","py":"","vi":"Tại sao bạn học tiếng Anh?"},"o":[{"t":"I want to travel.","py":"","vi":"Tôi muốn đi du lịch."},{"t":"I need it for my job.","py":"","vi":"Tôi cần nó cho công việc."}]},{"t":{"t":"Wonderful! See you next time.","py":"","vi":"Tuyệt vời! Hẹn gặp lại lần sau."},"o":[{"t":"See you soon!","py":"","vi":"Hẹn sớm gặp lại!"},{"t":"Thank you. Goodbye!","py":"","vi":"Cảm ơn cô. Tạm biệt!"}]}],"food":[{"t":{"t":"Welcome! How many people?","py":"","vi":"Chào mừng quý khách! Mấy người ạ?"},"o":[{"t":"Just one, please.","py":"","vi":"Chỉ một người thôi."},{"t":"A table for two, please.","py":"","vi":"Cho một bàn hai người."}]},{"t":{"t":"Here is the menu. What would you like to drink?","py":"","vi":"Đây là thực đơn. Bạn muốn uống gì?"},"o":[{"t":"Water, please.","py":"","vi":"Cho tôi nước lọc."},{"t":"I'd like a cup of coffee.","py":"","vi":"Tôi muốn một tách cà phê."}]},{"t":{"t":"And what would you like to eat?","py":"","vi":"Còn bạn muốn ăn gì?"},"o":[{"t":"I'll have the chicken rice.","py":"","vi":"Tôi lấy cơm gà."},{"t":"Can I have a bowl of noodles?","py":"","vi":"Cho tôi một bát mì được không?"}]},{"t":{"t":"Anything else?","py":"","vi":"Bạn cần gì thêm không?"},"o":[{"t":"No, thank you.","py":"","vi":"Không, cảm ơn."},{"t":"Some bread, please.","py":"","vi":"Cho tôi ít bánh mì."}]},{"t":{"t":"Here you are. Enjoy your meal!","py":"","vi":"Của bạn đây. Chúc ngon miệng!"},"o":[{"t":"Thank you! Can I have the bill, please?","py":"","vi":"Cảm ơn! Cho tôi xin hoá đơn nhé?"},{"t":"Thanks. It looks delicious.","py":"","vi":"Cảm ơn. Trông ngon quá."}]}],"shop":[{"t":{"t":"Hello! Can I help you?","py":"","vi":"Xin chào! Tôi giúp gì được cho bạn?"},"o":[{"t":"I'm looking for a T-shirt.","py":"","vi":"Tôi đang tìm một cái áo phông."},{"t":"Yes, I want to buy a bag.","py":"","vi":"Vâng, tôi muốn mua một cái túi."}]},{"t":{"t":"What color do you like?","py":"","vi":"Bạn thích màu gì?"},"o":[{"t":"I like blue.","py":"","vi":"Tôi thích màu xanh dương."},{"t":"Black, please.","py":"","vi":"Màu đen nhé."}]},{"t":{"t":"What size are you?","py":"","vi":"Bạn mặc cỡ nào?"},"o":[{"t":"Medium, please.","py":"","vi":"Cỡ vừa nhé."},{"t":"I'm not sure. Can I try it on?","py":"","vi":"Tôi không chắc. Tôi thử được không?"}]},{"t":{"t":"This one is twenty dollars.","py":"","vi":"Cái này hai mươi đô."},"o":[{"t":"That's a bit expensive.","py":"","vi":"Hơi đắt một chút."},{"t":"OK, I'll take it.","py":"","vi":"Được, tôi lấy cái này."}]},{"t":{"t":"How would you like to pay?","py":"","vi":"Bạn muốn thanh toán thế nào?"},"o":[{"t":"By card, please.","py":"","vi":"Tôi trả bằng thẻ."},{"t":"In cash.","py":"","vi":"Tôi trả tiền mặt."}]}],"way":[{"t":{"t":"Hi! Can I help you?","py":"","vi":"Chào bạn! Tôi giúp gì được không?"},"o":[{"t":"Excuse me, where is the bus stop?","py":"","vi":"Xin lỗi, trạm xe buýt ở đâu ạ?"},{"t":"Yes, how can I get to the station?","py":"","vi":"Vâng, làm sao để tới nhà ga ạ?"}]},{"t":{"t":"Go straight, then turn left at the bank.","py":"","vi":"Đi thẳng, rồi rẽ trái ở ngân hàng."},"o":[{"t":"Turn left at the bank. Got it.","py":"","vi":"Rẽ trái ở ngân hàng. Tôi hiểu rồi."},{"t":"Sorry, can you say that again, please?","py":"","vi":"Xin lỗi, bạn nói lại được không?"}]},{"t":{"t":"OK. Go straight, then turn left at the bank. It's next to a supermarket.","py":"","vi":"Được. Đi thẳng, rồi rẽ trái ở ngân hàng. Nó ở cạnh một siêu thị."},"o":[{"t":"Is it far from here?","py":"","vi":"Có xa đây không?"},{"t":"How long does it take?","py":"","vi":"Mất bao lâu?"}]},{"t":{"t":"It's about five minutes on foot.","py":"","vi":"Đi bộ khoảng năm phút."},"o":[{"t":"Great, thank you so much!","py":"","vi":"Tuyệt, cảm ơn bạn nhiều!"},{"t":"Thanks a lot for your help!","py":"","vi":"Cảm ơn bạn đã giúp!"}]},{"t":{"t":"You're welcome. Have a nice day!","py":"","vi":"Không có gì. Chúc một ngày tốt lành!"},"o":[{"t":"You too. Bye!","py":"","vi":"Bạn cũng vậy. Tạm biệt!"},{"t":"Thanks, you too!","py":"","vi":"Cảm ơn, bạn cũng vậy nhé!"}]}],"travel":[{"t":{"t":"Good morning! May I see your passport, please?","py":"","vi":"Chào buổi sáng! Cho tôi xem hộ chiếu của bạn nhé?"},"o":[{"t":"Sure, here you are.","py":"","vi":"Vâng, đây ạ."},{"t":"Here is my passport.","py":"","vi":"Đây là hộ chiếu của tôi."}]},{"t":{"t":"Thank you. Where are you flying today?","py":"","vi":"Cảm ơn. Hôm nay bạn bay đi đâu?"},"o":[{"t":"I'm flying to Singapore.","py":"","vi":"Tôi bay đi Singapore."},{"t":"I'm going to Tokyo.","py":"","vi":"Tôi đi Tokyo."}]},{"t":{"t":"Do you have any bags to check in?","py":"","vi":"Bạn có hành lý ký gửi không?"},"o":[{"t":"Yes, one suitcase.","py":"","vi":"Có, một vali."},{"t":"No, just this backpack.","py":"","vi":"Không, chỉ cái ba lô này thôi."}]},{"t":{"t":"Would you like a window or an aisle seat?","py":"","vi":"Bạn muốn ghế cạnh cửa sổ hay cạnh lối đi?"},"o":[{"t":"A window seat, please.","py":"","vi":"Cho tôi ghế cạnh cửa sổ."},{"t":"An aisle seat, please.","py":"","vi":"Cho tôi ghế cạnh lối đi."}]},{"t":{"t":"Here is your boarding pass. Have a nice flight!","py":"","vi":"Đây là thẻ lên máy bay. Chúc chuyến bay vui vẻ!"},"o":[{"t":"Thank you very much!","py":"","vi":"Cảm ơn rất nhiều!"},{"t":"Thanks. Which gate is it?","py":"","vi":"Cảm ơn. Cổng số mấy ạ?"}]}],"day":[{"t":{"t":"Hi! What time did you get up today?","py":"","vi":"Chào bạn! Hôm nay bạn dậy lúc mấy giờ?"},"o":[{"t":"I got up at six o'clock.","py":"","vi":"Tôi dậy lúc sáu giờ."},{"t":"I woke up at seven.","py":"","vi":"Tôi thức dậy lúc bảy giờ."}]},{"t":{"t":"What did you have for breakfast?","py":"","vi":"Bữa sáng bạn ăn gì?"},"o":[{"t":"I had bread and milk.","py":"","vi":"Tôi ăn bánh mì và uống sữa."},{"t":"I ate a bowl of pho.","py":"","vi":"Tôi ăn một bát phở."}]},{"t":{"t":"What did you do in the afternoon?","py":"","vi":"Buổi chiều bạn làm gì?"},"o":[{"t":"I went to work.","py":"","vi":"Tôi đi làm."},{"t":"I studied English.","py":"","vi":"Tôi học tiếng Anh."}]},{"t":{"t":"Are you tired now?","py":"","vi":"Bây giờ bạn có mệt không?"},"o":[{"t":"Yes, a little.","py":"","vi":"Có, hơi mệt."},{"t":"No, I feel great.","py":"","vi":"Không, tôi thấy rất khoẻ."}]},{"t":{"t":"Good job today! What will you do tonight?","py":"","vi":"Hôm nay bạn giỏi lắm! Tối nay bạn sẽ làm gì?"},"o":[{"t":"I will watch TV.","py":"","vi":"Tôi sẽ xem tivi."},{"t":"I'm going to sleep early.","py":"","vi":"Tôi sẽ đi ngủ sớm."}]}]},"zh":{"hello":[{"t":{"t":"你好！我是林老师。你叫什么名字？","py":"Nǐ hǎo! Wǒ shì Lín lǎoshī. Nǐ jiào shénme míngzi?","vi":"Chào bạn! Cô là cô Linh. Bạn tên là gì?"},"o":[{"t":"我叫小明。","py":"Wǒ jiào Xiǎo Míng.","vi":"Tôi tên là Tiểu Minh."},{"t":"我叫阿兰，认识你很高兴。","py":"Wǒ jiào Ā Lán, rènshi nǐ hěn gāoxìng.","vi":"Tôi tên là Lan, rất vui được quen cô."}]},{"t":{"t":"认识你我也很高兴！你是哪国人？","py":"Rènshi nǐ wǒ yě hěn gāoxìng! Nǐ shì nǎ guó rén?","vi":"Cô cũng rất vui được quen bạn! Bạn là người nước nào?"},"o":[{"t":"我是越南人。","py":"Wǒ shì Yuènán rén.","vi":"Tôi là người Việt Nam."},{"t":"我从河内来。","py":"Wǒ cóng Hénèi lái.","vi":"Tôi đến từ Hà Nội."}]},{"t":{"t":"你做什么工作？","py":"Nǐ zuò shénme gōngzuò?","vi":"Bạn làm nghề gì?"},"o":[{"t":"我是学生。","py":"Wǒ shì xuésheng.","vi":"Tôi là học sinh."},{"t":"我在公司工作。","py":"Wǒ zài gōngsī gōngzuò.","vi":"Tôi làm việc ở công ty."}]},{"t":{"t":"你为什么学中文？","py":"Nǐ wèishénme xué Zhōngwén?","vi":"Tại sao bạn học tiếng Trung?"},"o":[{"t":"我想去中国旅游。","py":"Wǒ xiǎng qù Zhōngguó lǚyóu.","vi":"Tôi muốn đi du lịch Trung Quốc."},{"t":"工作需要中文。","py":"Gōngzuò xūyào Zhōngwén.","vi":"Công việc cần tiếng Trung."}]},{"t":{"t":"太好了！下次见。","py":"Tài hǎo le! Xià cì jiàn.","vi":"Tuyệt quá! Hẹn gặp lần sau."},"o":[{"t":"下次见！","py":"Xià cì jiàn!","vi":"Hẹn gặp lần sau!"},{"t":"谢谢老师，再见！","py":"Xièxie lǎoshī, zàijiàn!","vi":"Cảm ơn cô, tạm biệt!"}]}],"food":[{"t":{"t":"欢迎光临！几位？","py":"Huānyíng guānglín! Jǐ wèi?","vi":"Chào mừng quý khách! Mấy người ạ?"},"o":[{"t":"一位。","py":"Yí wèi.","vi":"Một người."},{"t":"两位，谢谢。","py":"Liǎng wèi, xièxie.","vi":"Hai người, cảm ơn."}]},{"t":{"t":"这是菜单。你想喝什么？","py":"Zhè shì càidān. Nǐ xiǎng hē shénme?","vi":"Đây là thực đơn. Bạn muốn uống gì?"},"o":[{"t":"我要一杯水。","py":"Wǒ yào yì bēi shuǐ.","vi":"Cho tôi một cốc nước."},{"t":"我想喝茶。","py":"Wǒ xiǎng hē chá.","vi":"Tôi muốn uống trà."}]},{"t":{"t":"你想吃什么？","py":"Nǐ xiǎng chī shénme?","vi":"Bạn muốn ăn gì?"},"o":[{"t":"我要一碗面条。","py":"Wǒ yào yì wǎn miàntiáo.","vi":"Cho tôi một bát mì."},{"t":"我想吃米饭和鸡肉。","py":"Wǒ xiǎng chī mǐfàn hé jīròu.","vi":"Tôi muốn ăn cơm và thịt gà."}]},{"t":{"t":"还要别的吗？","py":"Hái yào bié de ma?","vi":"Bạn cần gì thêm không?"},"o":[{"t":"不要了，谢谢。","py":"Bú yào le, xièxie.","vi":"Không cần nữa, cảm ơn."},{"t":"再来一个汤。","py":"Zài lái yí ge tāng.","vi":"Cho thêm một bát canh."}]},{"t":{"t":"好的，请慢用！","py":"Hǎo de, qǐng màn yòng!","vi":"Vâng, chúc ngon miệng!"},"o":[{"t":"谢谢！买单。","py":"Xièxie! Mǎidān.","vi":"Cảm ơn! Tính tiền nhé."},{"t":"谢谢，看起来很好吃。","py":"Xièxie, kàn qǐlái hěn hǎochī.","vi":"Cảm ơn, trông ngon quá."}]}],"shop":[{"t":{"t":"你好！你想买什么？","py":"Nǐ hǎo! Nǐ xiǎng mǎi shénme?","vi":"Xin chào! Bạn muốn mua gì?"},"o":[{"t":"我想买一件衣服。","py":"Wǒ xiǎng mǎi yí jiàn yīfu.","vi":"Tôi muốn mua một bộ quần áo."},{"t":"我想看看包。","py":"Wǒ xiǎng kànkan bāo.","vi":"Tôi muốn xem túi."}]},{"t":{"t":"你喜欢什么颜色？","py":"Nǐ xǐhuan shénme yánsè?","vi":"Bạn thích màu gì?"},"o":[{"t":"我喜欢蓝色。","py":"Wǒ xǐhuan lánsè.","vi":"Tôi thích màu xanh dương."},{"t":"黑色的。","py":"Hēisè de.","vi":"Màu đen."}]},{"t":{"t":"你穿多大号？","py":"Nǐ chuān duō dà hào?","vi":"Bạn mặc cỡ nào?"},"o":[{"t":"中号。","py":"Zhōng hào.","vi":"Cỡ vừa."},{"t":"我不知道，可以试试吗？","py":"Wǒ bù zhīdào, kěyǐ shìshi ma?","vi":"Tôi không biết, thử được không?"}]},{"t":{"t":"这件一百块。","py":"Zhè jiàn yìbǎi kuài.","vi":"Cái này một trăm tệ."},"o":[{"t":"太贵了，便宜一点吧。","py":"Tài guì le, piányi yìdiǎn ba.","vi":"Đắt quá, rẻ chút đi."},{"t":"好，我要了。","py":"Hǎo, wǒ yào le.","vi":"Được, tôi lấy."}]},{"t":{"t":"你怎么付钱？","py":"Nǐ zěnme fù qián?","vi":"Bạn trả tiền bằng cách nào?"},"o":[{"t":"我用微信付。","py":"Wǒ yòng Wēixìn fù.","vi":"Tôi trả bằng WeChat."},{"t":"我付现金。","py":"Wǒ fù xiànjīn.","vi":"Tôi trả tiền mặt."}]}],"way":[{"t":{"t":"你好！需要帮忙吗？","py":"Nǐ hǎo! Xūyào bāngmáng ma?","vi":"Chào bạn! Cần giúp gì không?"},"o":[{"t":"请问，公交车站在哪儿？","py":"Qǐngwèn, gōngjiāochē zhàn zài nǎr?","vi":"Xin hỏi, trạm xe buýt ở đâu?"},{"t":"请问，火车站怎么走？","py":"Qǐngwèn, huǒchēzhàn zěnme zǒu?","vi":"Xin hỏi, đến ga tàu đi thế nào?"}]},{"t":{"t":"一直走，在银行那儿往左拐。","py":"Yìzhí zǒu, zài yínháng nàr wǎng zuǒ guǎi.","vi":"Đi thẳng, đến chỗ ngân hàng thì rẽ trái."},"o":[{"t":"在银行往左拐，明白了。","py":"Zài yínháng wǎng zuǒ guǎi, míngbai le.","vi":"Rẽ trái ở ngân hàng, hiểu rồi."},{"t":"对不起，请再说一遍。","py":"Duìbuqǐ, qǐng zài shuō yí biàn.","vi":"Xin lỗi, nói lại lần nữa được không?"}]},{"t":{"t":"好的。一直走，在银行往左拐，就在超市旁边。","py":"Hǎo de. Yìzhí zǒu, zài yínháng wǎng zuǒ guǎi, jiù zài chāoshì pángbiān.","vi":"Được. Đi thẳng, rẽ trái ở ngân hàng, ngay cạnh siêu thị."},"o":[{"t":"离这儿远吗？","py":"Lí zhèr yuǎn ma?","vi":"Có xa đây không?"},{"t":"要走多长时间？","py":"Yào zǒu duō cháng shíjiān?","vi":"Phải đi bao lâu?"}]},{"t":{"t":"不远，走路五分钟。","py":"Bù yuǎn, zǒulù wǔ fēnzhōng.","vi":"Không xa, đi bộ năm phút."},"o":[{"t":"太好了，谢谢你！","py":"Tài hǎo le, xièxie nǐ!","vi":"Tuyệt quá, cảm ơn bạn!"},{"t":"非常感谢！","py":"Fēicháng gǎnxiè!","vi":"Cảm ơn rất nhiều!"}]},{"t":{"t":"不客气，祝你愉快！","py":"Bú kèqi, zhù nǐ yúkuài!","vi":"Không có gì, chúc bạn vui vẻ!"},"o":[{"t":"谢谢，再见！","py":"Xièxie, zàijiàn!","vi":"Cảm ơn, tạm biệt!"},{"t":"你也是，拜拜！","py":"Nǐ yě shì, bàibai!","vi":"Bạn cũng vậy, bye bye!"}]}],"travel":[{"t":{"t":"早上好！请出示你的护照。","py":"Zǎoshang hǎo! Qǐng chūshì nǐ de hùzhào.","vi":"Chào buổi sáng! Vui lòng xuất trình hộ chiếu."},"o":[{"t":"好的，给你。","py":"Hǎo de, gěi nǐ.","vi":"Vâng, đây ạ."},{"t":"这是我的护照。","py":"Zhè shì wǒ de hùzhào.","vi":"Đây là hộ chiếu của tôi."}]},{"t":{"t":"谢谢。你今天去哪儿？","py":"Xièxie. Nǐ jīntiān qù nǎr?","vi":"Cảm ơn. Hôm nay bạn đi đâu?"},"o":[{"t":"我去北京。","py":"Wǒ qù Běijīng.","vi":"Tôi đi Bắc Kinh."},{"t":"我飞上海。","py":"Wǒ fēi Shànghǎi.","vi":"Tôi bay đi Thượng Hải."}]},{"t":{"t":"你有行李要托运吗？","py":"Nǐ yǒu xíngli yào tuōyùn ma?","vi":"Bạn có hành lý ký gửi không?"},"o":[{"t":"有，一个箱子。","py":"Yǒu, yí ge xiāngzi.","vi":"Có, một vali."},{"t":"没有，只有这个背包。","py":"Méiyǒu, zhǐyǒu zhège bēibāo.","vi":"Không, chỉ có cái ba lô này."}]},{"t":{"t":"你要靠窗还是靠过道的座位？","py":"Nǐ yào kào chuāng háishi kào guòdào de zuòwèi?","vi":"Bạn muốn ghế cạnh cửa sổ hay cạnh lối đi?"},"o":[{"t":"靠窗的，谢谢。","py":"Kào chuāng de, xièxie.","vi":"Cạnh cửa sổ, cảm ơn."},{"t":"靠过道的。","py":"Kào guòdào de.","vi":"Cạnh lối đi."}]},{"t":{"t":"这是你的登机牌。一路平安！","py":"Zhè shì nǐ de dēngjīpái. Yílù píng'ān!","vi":"Đây là thẻ lên máy bay. Thượng lộ bình an!"},"o":[{"t":"非常感谢！","py":"Fēicháng gǎnxiè!","vi":"Cảm ơn rất nhiều!"},{"t":"谢谢！在几号登机口？","py":"Xièxie! Zài jǐ hào dēngjīkǒu?","vi":"Cảm ơn! Ở cửa lên máy bay số mấy?"}]}],"day":[{"t":{"t":"你好！你今天几点起床？","py":"Nǐ hǎo! Nǐ jīntiān jǐ diǎn qǐchuáng?","vi":"Chào bạn! Hôm nay bạn dậy lúc mấy giờ?"},"o":[{"t":"我六点起床。","py":"Wǒ liù diǎn qǐchuáng.","vi":"Tôi dậy lúc sáu giờ."},{"t":"我七点起床。","py":"Wǒ qī diǎn qǐchuáng.","vi":"Tôi dậy lúc bảy giờ."}]},{"t":{"t":"你早饭吃了什么？","py":"Nǐ zǎofàn chīle shénme?","vi":"Bữa sáng bạn đã ăn gì?"},"o":[{"t":"我吃了面包，喝了牛奶。","py":"Wǒ chīle miànbāo, hēle niúnǎi.","vi":"Tôi ăn bánh mì, uống sữa."},{"t":"我吃了一碗河粉。","py":"Wǒ chīle yì wǎn héfěn.","vi":"Tôi ăn một bát phở."}]},{"t":{"t":"下午你做了什么？","py":"Xiàwǔ nǐ zuòle shénme?","vi":"Buổi chiều bạn đã làm gì?"},"o":[{"t":"我去上班了。","py":"Wǒ qù shàngbān le.","vi":"Tôi đi làm."},{"t":"我学习中文了。","py":"Wǒ xuéxí Zhōngwén le.","vi":"Tôi học tiếng Trung."}]},{"t":{"t":"你现在累吗？","py":"Nǐ xiànzài lèi ma?","vi":"Bây giờ bạn có mệt không?"},"o":[{"t":"有点儿累。","py":"Yǒudiǎnr lèi.","vi":"Hơi mệt."},{"t":"不累，我很好。","py":"Bú lèi, wǒ hěn hǎo.","vi":"Không mệt, tôi rất khoẻ."}]},{"t":{"t":"今天辛苦了！晚上你做什么？","py":"Jīntiān xīnkǔ le! Wǎnshang nǐ zuò shénme?","vi":"Hôm nay vất vả rồi! Tối nay bạn làm gì?"},"o":[{"t":"我看电视。","py":"Wǒ kàn diànshì.","vi":"Tôi xem tivi."},{"t":"我早点儿睡觉。","py":"Wǒ zǎo diǎnr shuìjiào.","vi":"Tôi đi ngủ sớm."}]}]}};
+const coScriptState = {};
+const zhDigits = (t) => S(t).replace(/\d+/g, (m) => {
+  const D = "零一二三四五六七八九", n = Number(m);
+  if (n < 10) return D[n];
+  if (n < 100) return (n >= 20 ? D[Math.floor(n / 10)] : "") + "十" + (n % 10 ? D[n % 10] : "");
+  if (n < 1000) return D[Math.floor(n / 100)] + "百" + (n % 100 ? (n % 100 < 10 ? "零" + D[n % 10] : (Math.floor(n % 100 / 10) === 1 ? "一" : "") + zhDigits(String(n % 100))) : "");
+  return m;
+});
+const coScriptTopic = (lang, topic) => (CO_SCRIPT[lang] && CO_SCRIPT[lang][topic] ? topic : "hello");
+function coScriptUI(lang, topic, compact, rerender) {
+  const zh = lang === "zh", steps = CO_SCRIPT[lang][topic], key = lang + ":" + topic;
+  const st = coScriptState[key] || (coScriptState[key] = { i: 0, log: [{ who: "t", ...steps[0].t }], fb: null });
+  const chat = h("div", { class: "chat co-chat" + (compact ? " fab-thread" : ""), "aria-live": "polite" });
+  const line = (x) => h("div", {}, h("div", { class: zh ? "zh" : "", style: zh ? "font-size:18px" : "", text: x.t }), x.py ? h("div", { class: "note", text: x.py }) : null, ui.coVi && x.vi ? h("div", { class: "note", text: x.vi }) : null);
+  st.log.forEach((m) => {
+    if (m.who === "t") chat.append(h("div", { class: "co-row" }, h("div", { class: "co-av", "aria-hidden": "true", text: "👩‍🏫" }),
+      h("div", { class: "msg bot" }, line(m), h("div", { class: "row", style: "gap:6px;margin-top:6px" },
+        h("button", { class: "btn sm", type: "button", onclick: () => speak(m.t, lang) }, "🔊 Nghe lại"),
+        h("button", { class: "btn sm", type: "button", onclick: () => speak(m.t, lang, { slow: true }) }, "Chậm"),
+        !ui.coVi && m.vi ? h("button", { class: "btn sm ghost", type: "button", onclick: (e) => { e.currentTarget.replaceWith(h("div", { class: "note", text: m.vi })); } }, "Dịch") : null))));
+    else chat.append(h("div", { class: "stack", style: "align-items:flex-end;gap:4px" }, h("div", { class: "msg me", text: "🗣️ " + m.t }),
+      m.score != null ? h("span", { class: "pill " + (m.score >= 80 ? "ok" : ""), text: m.score >= 80 ? "Phát âm " + m.score + "% · tốt!" : "Phát âm " + m.score + "%" }) : h("span", { class: "note", text: "(chọn, chưa nói)" })));
+  });
+  setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
+  const done = st.i >= steps.length;
+  const advance = (opt, score) => {
+    st.log.push({ who: "s", t: opt.t, score }); st.fb = null; st.i++;
+    if (score != null) { bump("speak"); if (score >= 80) addXP(2); }
+    if (st.i < steps.length) { st.log.push({ who: "t", ...steps[st.i].t }); rerender(); setTimeout(() => speak(steps[st.i].t.t, lang), 300); }
+    else rerender();
+  };
+  if (done) {
+    const dk = lang + ":co:" + topic;
+    const first = !doneKeys.has(dk); if (first) { markDone(dk); addXP(10); scheduleSync(); }
+    const order = Object.keys(CO_SCRIPT[lang]), nxt = order[(order.indexOf(topic) + 1) % order.length];
+    const nxtName = (CO_TOPICS.find((x) => x[0] === nxt) || [, "", nxt])[2];
+    return h("div", { class: "stack", style: "gap:10px;min-height:0;flex:1" }, chat,
+      h("div", { class: "co-fix good", style: "align-self:stretch;max-width:none;text-align:center" }, h("b", { text: "🎉 Hoàn thành bài hội thoại!" + (first ? " +10 XP" : "") }),
+        h("div", { class: "row", style: "justify-content:center;gap:8px" },
+          h("button", { class: "btn", type: "button", onclick: () => { delete coScriptState[key]; rerender(); setTimeout(() => speak(steps[0].t.t, lang), 250); } }, "↺ Làm lại"),
+          h("button", { class: "btn primary", type: "button", onclick: () => { ui.coTopic = nxt; rerender(); setTimeout(() => speak(CO_SCRIPT[lang][nxt][0].t.t, lang), 250); } }, "Bài tiếp: " + nxtName))));
+  }
+  const step = steps[st.i];
+  const fbBox = h("div", { class: "stack", style: "gap:6px" });
+  if (st.fb) fbBox.append(h("div", { class: "co-fix", style: "align-self:stretch;max-width:none" }, h("div", { class: "note", text: "Máy nghe được: “" + st.fb.heard + "”" }), st.fb.el, h("div", { class: "note", text: "Gần đúng rồi! Nghe mẫu rồi nói lại câu gợi ý (cần khoảng 60% trở lên)." })));
+  const opts = h("div", { class: "co-opts" }, h("div", { class: "eyebrow", text: "Bạn trả lời (nói 1 trong các câu):" }),
+    step.o.map((o) => h("div", { class: "co-opt" }, h("div", { style: "flex:1;min-width:0" }, line(o)),
+      h("div", { class: "row", style: "gap:4px;flex-wrap:nowrap" },
+        h("button", { class: "btn sm", type: "button", "aria-label": "Nghe câu này", onclick: () => speak(o.t, lang) }, "🔊"),
+        h("button", { class: "btn sm ghost", type: "button", title: "Chọn câu này không cần nói", onclick: () => advance(o, null) }, "Chọn")))));
+  const live = h("div", { class: "note", style: "min-height:20px;text-align:center" });
+  const micBtn = h("button", { class: "mic" + (compact ? " sm" : ""), type: "button", "aria-label": "Bấm rồi nói câu trả lời" }); micBtn.innerHTML = MIC_SVG;
+  micBtn.onclick = () => {
+    if (micBtn.classList.contains("live")) { micStop(); return; }
+    try { speechSynthesis.cancel(); } catch {}
+    let heard = ""; micBtn.classList.add("live"); live.textContent = "Đang nghe… nói 1 câu gợi ý ở trên.";
+    micStart(lang, {
+      partial: (t) => { live.textContent = heard + t; },
+      final: (t) => { heard += t; live.textContent = heard; },
+      state: (x) => {
+        if (x !== "idle") return; micBtn.classList.remove("live");
+        if (!S(heard).trim()) { live.textContent = "Chưa nghe thấy gì. Bấm micro và nói to, gần máy hơn."; return; }
+        const said = zh ? zhDigits(heard) : heard;
+        const best = step.o.map((o) => ({ o, sc: compare(o.t, said, lang).score })).sort((a, b) => b.sc - a.sc)[0];
+        if (best.sc >= 60) { sfx("ok"); advance(best.o, best.sc); }
+        else { st.fb = { heard: heard.trim(), el: diffEl(best.o.t, said, lang).el }; rerender(); }
+      },
+      error: (code) => { micBtn.classList.remove("live"); live.textContent = code === "not_granted" || code === "not-allowed" ? "Bạn chưa cho phép dùng micro." : code === "no-speech" ? "Chưa nghe thấy tiếng. Thử lại nhé." : code === "network" ? "Nhận giọng nói cần có mạng." : "Micro không dùng được ở đây. Bấm “Chọn” để đi tiếp."; }
+    });
+  };
+  const micArea = micAvailable() ? h("div", { class: "stack", style: "align-items:center;gap:4px" }, micBtn, live) : h("div", { class: "note", style: "text-align:center", text: aiResolved ? "Máy này chưa nhận giọng nói (hãy dùng Chrome/Edge). Bạn nghe mẫu, nói theo rồi bấm “Chọn”." : "Đang kiểm tra micro…" });
+  return h("div", { class: "stack", style: "gap:8px;min-height:0;flex:1" }, chat, fbBox, opts, micArea,
+    h("div", { class: "note", style: "text-align:center;font-size:12.5px", text: "Bước " + (st.i + 1) + "/" + steps.length + " · Chế độ theo bài: miễn phí, không cần AI" }));
+}
 // Khối trò chuyện dùng chung cho trang "Nói chuyện với cô giáo" và ô cô giáo nổi.
 // opts.compact: bản gọn trong ô nổi; opts.rerender: vẽ lại; opts.onClose: nút đóng (chỉ ô nổi).
 function coChatUI(lang, opts) {
   const zh = lang === "zh", topic = ui.coTopic || "free", conv = coConv(lang), compact = !!opts.compact, rerender = opts.rerender;
-  const lvl = LEVELS[LV() - 1] || LEVELS[0], ask = !!ui.coAsk;
+  const lvl = LEVELS[LV() - 1] || LEVELS[0];
+  const script = ui.coScript ?? (aiResolved && aiMode() === "none"), ask = !script && !!ui.coAsk;
   const chat = h("div", { class: "chat co-chat" + (compact ? " fab-thread" : ""), "aria-live": "polite" });
   const live = h("div", { class: "note", style: "min-height:20px;text-align:center" });
   let busy = false;
@@ -5342,13 +5423,15 @@ Nếu học viên nói tiếng Việt hoặc bí, hãy gợi ý cách nói trong
   draw();
 
   const modeSeg = h("div", { class: "seg co-seg", role: "group", "aria-label": "Chế độ" },
-    h("button", { type: "button", "aria-pressed": String(!ask), onclick: () => { ui.coAsk = false; rerender(); } }, "🗣️ Luyện nói"),
-    h("button", { type: "button", "aria-pressed": String(ask), onclick: () => { ui.coAsk = true; rerender(); } }, compact ? "❓ Hỏi cô" : "❓ Hỏi cô (tiếng Việt)"));
-  const restart = h("button", { class: compact ? "pbtn dark" : "btn sm ghost", type: "button", title: "Bắt đầu lại", "aria-label": "Bắt đầu lại", onclick: () => { delete coState[lang + ":" + topic]; rerender(); setTimeout(() => speak(coConv(lang)[0].text, lang), 250); } }, compact ? "↺" : "↺ Bắt đầu lại");
+    h("button", { type: "button", "aria-pressed": String(script), onclick: () => { ui.coScript = true; rerender(); const st = coScriptState[lang + ":" + coScriptTopic(lang, topic)]; if (!st) setTimeout(() => speak(CO_SCRIPT[lang][coScriptTopic(lang, topic)][0].t.t, lang), 250); } }, "📖 Theo bài"),
+    h("button", { type: "button", "aria-pressed": String(!script && !ask), onclick: () => { ui.coScript = false; ui.coAsk = false; rerender(); } }, compact ? "🗣️ Tự do" : "🗣️ Nói tự do"),
+    h("button", { type: "button", "aria-pressed": String(ask), onclick: () => { ui.coScript = false; ui.coAsk = true; rerender(); } }, compact ? "❓ Hỏi cô" : "❓ Hỏi cô (tiếng Việt)"));
+  const restart = h("button", { class: compact ? "pbtn dark" : "btn sm ghost", type: "button", title: "Bắt đầu lại", "aria-label": "Bắt đầu lại", onclick: () => { if (script) { const tp = coScriptTopic(lang, topic); delete coScriptState[lang + ":" + tp]; rerender(); setTimeout(() => speak(CO_SCRIPT[lang][tp][0].t.t, lang), 250); return; } delete coState[lang + ":" + topic]; rerender(); setTimeout(() => speak(coConv(lang)[0].text, lang), 250); } }, compact ? "↺" : "↺ Bắt đầu lại");
   const viBtn = h("button", { class: "btn sm", type: "button", onclick: () => { ui.coVi = !ui.coVi; rerender(); } }, ui.coVi ? "Ẩn tiếng Việt" : "Hiện tiếng Việt");
   const topicSel = compact ? h("select", { "aria-label": "Chủ đề", onchange: (e) => { ui.coTopic = e.target.value; rerender(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } },
-    CO_TOPICS.map(([id, ic, name]) => h("option", { value: id, text: ic + " " + name }))) : null;
-  if (topicSel) topicSel.value = topic;
+    CO_TOPICS.filter(([id]) => !script || CO_SCRIPT[lang][id]).map(([id, ic, name]) => h("option", { value: id, text: ic + " " + name }))) : null;
+  if (topicSel) topicSel.value = script ? coScriptTopic(lang, topic) : topic;
+  const body = script ? coScriptUI(lang, coScriptTopic(lang, topic), compact, rerender) : null;
   const noAI = aiResolved && aiMode() === "none" ? h("div", { class: "callout", style: "font-size:13.5px" }, h("span", {}, h("b", { text: "Cô chưa được bật." }), hasClaude ? " Hãy đăng nhập Claude và cho phép ứng dụng dùng Claude." : " Người quản lý lớp cần bật cô giáo AI trên máy chủ Google Sheet. Bật xong, bạn chỉ việc mở app là dùng được.")) : null;
   const micArea = micAvailable() ? h("div", { class: "stack", style: "align-items:center;gap:4px" }, micBtn, live) : h("div", { class: "note", style: "text-align:center", text: aiResolved ? "Máy này chưa nhận giọng nói (hãy dùng Chrome/Edge). Bạn vẫn gõ bên dưới được." : "Đang kiểm tra micro…" });
   const composer = h("div", { class: "row", style: "gap:6px" }, h("div", { style: "flex:1;min-width:0" }, inp), h("button", { class: "btn primary", type: "button", onclick: () => { send(inp.value); inp.value = ""; } }, "Gửi"));
@@ -5358,19 +5441,20 @@ Nếu học viên nói tiếng Việt hoặc bí, hãy gợi ý cách nói trong
         h("div", { style: "flex:1;min-width:0" }, h("b", { text: "Cô Linh" }), h("span", { class: "note", text: (zh ? "Tiếng Trung · " + lvl.zh : "Tiếng Anh · " + lvl.en) })),
         restart, h("button", { class: "pbtn dark", type: "button", "aria-label": "Đóng", onclick: opts.onClose }, "✕")),
       modeSeg, ask ? null : h("div", { class: "row", style: "gap:6px" }, h("div", { style: "flex:1;min-width:0" }, topicSel), viBtn),
-      noAI, chat, micArea, composer);
+      ...(script ? [body] : [noAI, chat, micArea, composer]));
   }
   return h("div", { class: "stack", style: "gap:12px" },
-    noAI,
+    script ? null : noAI,
     h("div", { class: "panel stack" },
       h("div", { class: "spread" }, h("div", { class: "row" }, h("span", { style: "font-size:30px", text: "👩‍🏫" }), h("div", {}, h("b", { text: "Cô Linh" }), h("div", { class: "note", text: (zh ? "Tiếng Trung · " + lvl.zh : "Tiếng Anh · " + lvl.en) }))),
-        h("div", { class: "row" }, viBtn, restart)),
-      modeSeg, chat, micArea, composer));
+        h("div", { class: "row" }, viBtn, script ? null : restart)),
+      modeSeg, ...(script ? [body] : [chat, micArea, composer])));
 }
 VIEWS["co-giao"] = (root) => {
   const lang = L(), topic = ui.coTopic || "free";
-  root.append(header("Nói chuyện với cô giáo", "Cô Linh nói chuyện với bạn bằng giọng nói, sửa câu sai và chỉ cách phát âm. Muốn hỏi gì thì chọn “Hỏi cô (tiếng Việt)”. Cô cũng có ở nút tròn góc phải, mở ở mọi trang."));
-  root.append(h("div", { class: "tabs" }, CO_TOPICS.map(([id, ic, name]) => h("button", { class: "tab", type: "button", "aria-selected": String(id === topic), onclick: () => { ui.coTopic = id; ui.coAsk = false; render(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } }, ic + " " + name))));
+  root.append(header("Nói chuyện với cô giáo", "Cô Linh nói chuyện với bạn bằng giọng nói, sửa câu sai và chỉ cách phát âm. “Theo bài” miễn phí, luôn dùng được; “Nói tự do” và “Hỏi cô” dùng AI. Cô cũng có ở nút tròn góc phải, mở ở mọi trang."));
+  const scriptMode = ui.coScript ?? (aiResolved && aiMode() === "none"), shownTopic = scriptMode ? coScriptTopic(lang, topic) : topic;
+  root.append(h("div", { class: "tabs" }, CO_TOPICS.filter(([id]) => !scriptMode || CO_SCRIPT[lang][id]).map(([id, ic, name]) => h("button", { class: "tab", type: "button", "aria-selected": String(id === shownTopic), onclick: () => { ui.coTopic = id; ui.coAsk = false; render(); setTimeout(() => { if (scriptMode) { const k = lang + ":" + id; if (!coScriptState[k]) speak(CO_SCRIPT[lang][id][0].t.t, lang); return; } const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } }, ic + " " + name, doneKeys.has(lang + ":co:" + id) ? " ✓" : ""))));
   root.append(coChatUI(lang, { rerender: render }));
   root.append(h("div", { class: "callout" }, h("span", {}, h("b", { text: "Cô sửa phát âm thế nào?" }),
     " Cô đọc chữ mà máy nghe được từ giọng bạn. Khi máy nghe ra từ khác (ví dụ bạn nói “ship” mà máy nghe “sheep”), cô biết bạn phát âm chưa chuẩn và chỉ cách sửa. Cô chưa nghe được độ cao thấp hay ngữ điệu, nên hãy bấm “Nói lại câu đúng” và nghe mẫu để so.")));
@@ -5382,7 +5466,7 @@ function renderCoFab() {
     fab = h("button", { id: "co-fab", class: "fab co-fab", type: "button", "aria-label": "Nói chuyện với cô Linh", title: "Nói chuyện với cô Linh" }, h("span", { "aria-hidden": "true", text: "👩‍🏫" }), h("span", { class: "fab-dot", "aria-hidden": "true" }));
     panel = h("div", { id: "co-fab-panel", class: "fab-panel co-fab-panel", role: "dialog", "aria-label": "Nói chuyện với cô Linh", hidden: true });
     document.body.append(panel, fab);
-    fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const fp = $("#fab-panel"); if (fp) fp.hidden = true; drawCoFab(); const c = coConv(L()); if (c.length === 1 && !ui.coAsk) speak(c[0].text, L()); } };
+    fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const fp = $("#fab-panel"); if (fp) fp.hidden = true; drawCoFab(); const lg = L(), sc = ui.coScript ?? (aiResolved && aiMode() === "none"); if (sc) { const tp = coScriptTopic(lg, ui.coTopic || "free"), stt = coScriptState[lg + ":" + tp]; if (!stt || stt.i === 0) speak(CO_SCRIPT[lg][tp][0].t.t, lg); } else { const c = coConv(lg); if (c.length === 1 && !ui.coAsk) speak(c[0].text, lg); } } };
   }
   fab.hidden = current === "co-giao";
   if (fab.hidden) panel.hidden = true;
