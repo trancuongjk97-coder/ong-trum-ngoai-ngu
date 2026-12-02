@@ -266,6 +266,12 @@ textarea{resize:vertical;min-height:110px;line-height:1.6}
 .msg.bot{align-self:flex-start;background:var(--sunk);border-bottom-left-radius:4px}
 .msg.bot ul{margin:6px 0;padding-left:20px}
 .msg.bot p+p{margin-top:8px}
+.co-chat{max-height:none;min-height:240px}
+.co-row{display:flex;gap:8px;align-items:flex-start;max-width:92%}
+.co-row .msg{max-width:100%}
+.co-av{font-size:26px;line-height:1;flex:none;margin-top:4px}
+.co-fix{align-self:flex-end;max-width:92%;display:grid;gap:8px;background:var(--orange-soft, #fff3e0);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14.5px}
+.co-fix.good{background:var(--ok-soft)}
 .composer{display:flex;gap:8px}
 .composer textarea{min-height:46px;height:46px}
 
@@ -1078,7 +1084,7 @@ const aiReady = (hasClaude
 ).then(([s, t, d]) => {
   sampleFn = s; ttsNs = t; dictNs = d; aiResolved = true;
   if (d) { d.onPartial((e) => micH.partial && micH.partial(e.text)); d.onFinal((e) => micH.final && micH.final(e.text)); d.onState((e) => micH.state && micH.state(e.state, e.reason)); }
-  if (current === "giao-su" || current === "cai-dat" || current === "noi") render();
+  if (current === "giao-su" || current === "cai-dat" || current === "noi" || current === "co-giao") render();
 });
 const aiMode = () => (sampleFn ? "claude" : settings.apiKey ? "key" : "none");
 function parseLoose(text) {
@@ -1316,6 +1322,7 @@ const SECTIONS = [
   { g: "4 kỹ năng", items: [
     { id: "nghe", label: "Nghe", icon: "listen" },
     { id: "noi", label: "Nói", icon: "speak" },
+    { id: "co-giao", label: "Nói chuyện với cô giáo", icon: "prof" },
     { id: "doc", label: "Đọc", icon: "read" },
     { id: "viet", label: "Viết", icon: "write" },
     { id: "cham-bai", label: "AI chấm bài viết", icon: "check2" } ] },
@@ -1798,6 +1805,7 @@ VIEWS.nghe = (root) => {
 VIEWS.noi = (root) => {
   const lang = L(), items = byLevel(DATA[lang].speaking);
   root.append(header("Nói nhại (shadowing)", "Nghe câu mẫu rồi nói theo ngay. Bấm micro, nói xong ứng dụng so từng từ bạn nói với câu mẫu: từ xanh là máy nghe đúng, từ đỏ là máy nghe sai hoặc thiếu."));
+  root.append(h("div", {}, h("button", { class: "btn orange", type: "button", onclick: () => go("co-giao") }, "👩‍🏫 Nói chuyện với cô giáo AI →")));
   if (!items.length) { root.append(h("div", { class: "empty", text: "Chưa có câu luyện nói cho cấp này." })); return; }
   const i = (ui.speakI || 0) % items.length, it = items[i];
   const text = lang === "zh" ? S(it.zh) : S(it.text);
@@ -5154,6 +5162,142 @@ Chia mọi câu trong đoạn vào "sentences" (tối đa 30). 5–12 từ vựn
   root.append(h("div", { class: "searchbar dict-bar" }, inp, h("button", { class: "btn primary", type: "button", onclick: run }, "Tra")), aiBox, results);
   run();
   setTimeout(() => inp.focus(), 30);
+};
+
+// ================= Cô giáo nói chuyện (voice tutor) =================
+const CO_TOPICS = [
+  ["free", "💬", "Nói chuyện tự do"], ["hello", "👋", "Làm quen"], ["food", "🍜", "Gọi món ở nhà hàng"], ["shop", "🛍️", "Đi mua sắm"],
+  ["way", "🗺️", "Hỏi đường"], ["work", "💼", "Phỏng vấn xin việc"], ["travel", "✈️", "Sân bay & khách sạn"], ["day", "☀️", "Kể về một ngày của bạn"]
+];
+const CO_HELLO = {
+  en: { free: "Hi! I'm Miss Linh. What would you like to talk about today?", hello: "Hi! I'm Miss Linh. Nice to meet you! What's your name?", food: "Good evening! Welcome to our restaurant. What would you like to order?", shop: "Hello! Can I help you find something today?", way: "Hi there! You look lost. Where do you want to go?", work: "Good morning. Please have a seat. Can you tell me about yourself?", travel: "Good afternoon! May I see your passport, please?", day: "Hi! Tell me, what did you do today?" },
+  zh: { free: "你好！我是林老师。今天你想聊什么？", hello: "你好！我是林老师。认识你很高兴！你叫什么名字？", food: "晚上好！欢迎光临。你想吃什么？", shop: "你好！你想买什么？", way: "你好！你要去哪儿？", work: "你好，请坐。请你介绍一下自己。", travel: "你好！请给我看一下你的护照。", day: "你好！你今天做了什么？" }
+};
+const CO_HELLO_PY = { free: "Nǐ hǎo! Wǒ shì Lín lǎoshī. Jīntiān nǐ xiǎng liáo shénme?", hello: "Nǐ hǎo! Wǒ shì Lín lǎoshī. Rènshi nǐ hěn gāoxìng! Nǐ jiào shénme míngzi?", food: "Wǎnshang hǎo! Huānyíng guānglín. Nǐ xiǎng chī shénme?", shop: "Nǐ hǎo! Nǐ xiǎng mǎi shénme?", way: "Nǐ hǎo! Nǐ yào qù nǎr?", work: "Nǐ hǎo, qǐng zuò. Qǐng nǐ jièshào yīxià zìjǐ.", travel: "Nǐ hǎo! Qǐng gěi wǒ kàn yīxià nǐ de hùzhào.", day: "Nǐ hǎo! Nǐ jīntiān zuòle shénme?" };
+const CO_HELLO_VI = { free: "Chào bạn! Cô là cô Linh. Hôm nay bạn muốn nói chuyện về gì?", hello: "Chào bạn! Cô là cô Linh. Rất vui được gặp bạn! Bạn tên là gì?", food: "Chào buổi tối! Chào mừng đến nhà hàng. Bạn muốn gọi món gì?", shop: "Xin chào! Tôi có thể giúp bạn tìm gì không?", way: "Chào bạn! Trông bạn như đang lạc đường. Bạn muốn đi đâu?", work: "Chào buổi sáng. Mời bạn ngồi. Bạn giới thiệu về bản thân nhé?", travel: "Chào buổi chiều! Cho tôi xem hộ chiếu của bạn nhé?", day: "Chào bạn! Kể cô nghe hôm nay bạn đã làm gì?" };
+const coState = {};
+function coConv(lang) {
+  const k = lang + ":" + (ui.coTopic || "free");
+  if (!coState[k]) { const t = ui.coTopic || "free"; coState[k] = [{ who: "t", text: CO_HELLO[lang][t], py: lang === "zh" ? CO_HELLO_PY[t] : "", vi: CO_HELLO_VI[t] }]; }
+  return coState[k];
+}
+VIEWS["co-giao"] = (root) => {
+  const lang = L(), zh = lang === "zh", topic = ui.coTopic || "free", conv = coConv(lang);
+  const lvl = LEVELS[LV() - 1] || LEVELS[0];
+  root.append(header("Nói chuyện với cô giáo", "Cô Linh nói chuyện với bạn bằng giọng nói, sửa câu sai và chỉ cách phát âm. Bấm micro, nói, rồi nghe cô trả lời."));
+  root.append(h("div", { class: "tabs" }, CO_TOPICS.map(([id, ic, name]) => h("button", { class: "tab", type: "button", "aria-selected": String(id === topic), onclick: () => { ui.coTopic = id; render(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } }, ic + " " + name))));
+  if (aiResolved && aiMode() === "none") {
+    root.append(h("div", { class: "callout" }, h("b", { text: "Cô giáo cần kết nối AI để trả lời." }),
+      h("span", {}, " Trên máy tính: mở app trong Claude (đã đăng nhập) là dùng được ngay. Trên điện thoại: dán API key Claude ở ", h("a", { href: "#cai-dat", onclick: (e) => { e.preventDefault(); go("cai-dat"); } }, "Cài đặt"), ". Trong lúc chờ, bạn vẫn luyện được ở mục Nói nhại.")));
+  }
+  const chat = h("div", { class: "chat co-chat", "aria-live": "polite" });
+  const live = h("div", { class: "note", style: "min-height:22px;text-align:center" });
+  let busy = false;
+  const scroll = () => setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
+
+  // Nói lại câu đúng rồi chấm từng từ
+  const repeatBox = (target, py) => {
+    const out = h("div", { class: "stack", style: "gap:6px" });
+    const b = h("button", { class: "btn sm orange", type: "button" }, "🎤 Nói lại câu đúng");
+    b.onclick = () => {
+      if (!micAvailable()) { toast("Máy này chưa nhận giọng nói. Hãy dùng Chrome/Edge."); return; }
+      let heard = ""; b.disabled = true; out.replaceChildren(h("div", { class: "note", text: "Đang nghe… đọc to câu ở trên." }));
+      micStart(lang, {
+        partial: (t) => { out.firstChild && (out.firstChild.textContent = heard + t); },
+        final: (t) => { heard += t; },
+        state: (st) => { if (st !== "idle") return; b.disabled = false;
+          if (!S(heard)) { out.replaceChildren(h("div", { class: "note", text: "Chưa nghe thấy. Bấm lại và nói to hơn." })); return; }
+          const d = diffEl(target, heard, lang);
+          out.replaceChildren(h("div", { class: "row", style: "gap:8px" }, h("b", { style: "color:var(" + (d.score >= 80 ? "--ok" : d.score >= 50 ? "--orange" : "--bad") + ")", text: d.score + "%" }), h("span", { class: "note", text: d.score >= 80 ? "Tốt lắm!" : "Nghe mẫu rồi nói lại, chú ý từ màu đỏ." })), d.el);
+          bump("speak"); if (d.score >= 80) addXP(3);
+        },
+        error: () => { b.disabled = false; out.replaceChildren(h("div", { class: "note", text: "Micro không dùng được. Kiểm tra quyền micro." })); }
+      });
+    };
+    return h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "row", style: "gap:6px" }, b, h("button", { class: "btn sm", type: "button", onclick: () => speak(target, lang, { slow: true }) }, "▶ Nghe chậm")), out);
+  };
+  const teacherMsg = (m) => {
+    const vi = h("div", { class: "note", text: m.vi || "" }); vi.hidden = !ui.coVi;
+    return h("div", { class: "co-row" }, h("div", { class: "co-av", "aria-hidden": "true", text: "👩‍🏫" }),
+      h("div", { class: "msg bot" },
+        h("div", { class: zh ? "zh" : "", style: zh ? "font-size:19px" : "", text: m.text }),
+        m.py ? h("div", { class: "note", text: m.py }) : null, vi,
+        h("div", { class: "row", style: "gap:6px;margin-top:6px" },
+          h("button", { class: "btn sm", type: "button", onclick: () => speak(m.text, lang) }, "🔊 Nghe lại"),
+          h("button", { class: "btn sm", type: "button", onclick: () => speak(m.text, lang, { slow: true }) }, "Chậm"),
+          m.vi ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { vi.hidden = !vi.hidden; } }, "Dịch") : null)));
+  };
+  const learnerMsg = (m) => {
+    const box = h("div", { class: "stack", style: "align-items:flex-end;gap:6px" }, h("div", { class: "msg me", text: "🗣️ " + m.text }));
+    const f = m.fb;
+    if (f) {
+      const good = f.ok && !arr(f.pron).length;
+      box.append(h("div", { class: "co-fix" + (good ? " good" : "") },
+        good ? h("b", { text: "✅ Câu của bạn đúng rồi!" }) : null,
+        S(f.fix) && !f.ok ? h("div", {}, h("div", { class: "eyebrow", text: "Nên nói" }), h("div", { class: zh ? "zh" : "", style: "font-weight:700;font-size:16px", text: f.fix }), f.fixPy ? h("div", { class: "note", text: f.fixPy }) : null) : null,
+        S(f.why) ? h("div", { class: "note", text: "💡 " + f.why }) : null,
+        arr(f.pron).length ? h("div", {}, h("div", { class: "eyebrow", text: "Phát âm" }), arr(f.pron).slice(0, 4).map((x) => h("div", { class: "row", style: "gap:6px;align-items:baseline" }, spk(S(x.word), lang), h("b", { class: zh ? "zh" : "", text: S(x.word) }), x.ipa ? h("span", { class: "note", text: S(x.ipa) }) : null, h("span", { text: "— " + S(x.tip) })))) : null,
+        S(f.fix) ? repeatBox(S(f.fix), f.fixPy) : null));
+    }
+    return box;
+  };
+  const draw = () => { chat.replaceChildren(...conv.map((m) => m.who === "t" ? teacherMsg(m) : learnerMsg(m))); scroll(); };
+
+  const send = async (said) => {
+    said = S(said).trim(); if (!said || busy) return;
+    busy = true; const me = { who: "s", text: said }; conv.push(me); draw();
+    const thinking = h("div", { class: "co-row" }, h("div", { class: "co-av", text: "👩‍🏫" }), h("div", { class: "msg bot", text: "Cô đang nghe…" })); chat.append(thinking); scroll();
+    const history = conv.slice(-13, -1).map((m) => (m.who === "t" ? "Cô giáo: " : "Học viên: ") + m.text).join("\n");
+    const tname = (CO_TOPICS.find((x) => x[0] === topic) || CO_TOPICS[0])[2];
+    const prompt = `Bạn là cô Linh, giáo viên ${zh ? "tiếng Trung (phổ thông)" : "tiếng Anh"} thân thiện, đang luyện NÓI với một học viên người Việt trình độ ${zh ? lvl.zh : lvl.en} (${lvl.name}). Tình huống: ${tname}${topic === "free" ? "" : " (cô đóng vai người trong tình huống)"}.
+Câu học viên nói được máy nhận giọng nói chuyển thành chữ (có thể sai chính tả do phát âm chưa chuẩn). Nếu một từ nghe lạ hoặc không hợp ngữ cảnh, hãy đoán học viên định nói từ gì và coi đó là lỗi phát âm (ví dụ "sheep" khi định nói "ship").
+Hội thoại trước đó:
+${history}
+Học viên vừa nói: «${said}»
+Trả về DUY NHẤT JSON:
+{"ok": true nếu câu đúng ngữ pháp và tự nhiên, false nếu cần sửa,
+ "fix": "câu đúng, tự nhiên nhất mà học viên định nói (bằng ${zh ? "chữ Hán" : "tiếng Anh"}); để \"\" nếu đã đúng",
+ ${zh ? '"fixPy": "pinyin có dấu thanh của câu fix",' : ""}
+ "why": "1–2 câu tiếng Việt, giải thích ngắn lỗi sai (hoặc khen cụ thể nếu đúng)",
+ "pron": [tối đa 3 mục cho từ học viên có thể phát âm sai hoặc từ khó trong câu: {"word": "từ", ${zh ? '"ipa": "pinyin có dấu",' : '"ipa": "phiên âm IPA",'} "tip": "mẹo phát âm bằng tiếng Việt, cụ thể (khẩu hình, âm cuối, thanh điệu)"}],
+ "reply": "câu trả lời của cô bằng ${zh ? "chữ Hán" : "tiếng Anh"}, 1–2 câu ngắn đúng trình độ học viên, luôn kết thúc bằng một câu hỏi để học viên nói tiếp",
+ ${zh ? '"replyPy": "pinyin của reply",' : ""}
+ "replyVi": "dịch reply sang tiếng Việt"}
+Nếu học viên nói tiếng Việt hoặc bí, hãy gợi ý cách nói trong "fix" và động viên trong "why". Không dùng markdown.`;
+    try {
+      const r = await askJSON(prompt, "default");
+      me.fb = { ok: !!r.ok, fix: S(r.fix), fixPy: S(r.fixPy), why: S(r.why), pron: arr(r.pron) };
+      const t = { who: "t", text: S(r.reply) || (zh ? "很好！请继续。" : "Great! Please go on."), py: S(r.replyPy), vi: S(r.replyVi) };
+      conv.push(t); draw(); speak(t.text, lang); bump("speak"); addXP(3);
+    } catch (e) { thinking.remove(); chat.append(h("div", { class: "err", text: errText(e) })); scroll(); }
+    busy = false;
+  };
+
+  const micBtn = h("button", { class: "mic", type: "button", "aria-label": "Bấm để nói với cô" }); micBtn.innerHTML = MIC_SVG;
+  micBtn.onclick = () => {
+    if (micBtn.classList.contains("live")) { micStop(); return; }
+    if (busy) { toast("Đợi cô trả lời xong nhé."); return; }
+    try { speechSynthesis.cancel(); } catch {}
+    let heard = ""; micBtn.classList.add("live"); live.textContent = "Đang nghe… nói đi bạn! (bấm lại để dừng)";
+    micStart(lang, {
+      partial: (t) => { live.textContent = heard + t; },
+      final: (t) => { heard += t; live.textContent = heard; },
+      state: (st) => { if (st !== "idle") return; micBtn.classList.remove("live"); live.textContent = ""; if (S(heard).trim()) send(heard); else live.textContent = "Chưa nghe thấy gì. Bấm micro và nói to, gần máy hơn."; },
+      error: (code) => { micBtn.classList.remove("live"); live.textContent = code === "not_granted" || code === "not-allowed" ? "Bạn chưa cho phép dùng micro." : code === "no-speech" ? "Chưa nghe thấy tiếng. Thử lại nhé." : code === "network" ? "Nhận giọng nói cần có mạng." : "Micro không dùng được ở đây. Bạn có thể gõ câu bên dưới."; }
+    });
+  };
+  const inp = h("input", { type: "text", placeholder: zh ? "Hoặc gõ câu (chữ Hán/pinyin)…" : "Hoặc gõ câu tiếng Anh…", "aria-label": "Gõ câu trả lời", class: zh ? "zh" : "", onkeydown: (e) => { if (e.key === "Enter") { send(inp.value); inp.value = ""; } } });
+  draw();
+  root.append(h("div", { class: "panel stack" },
+    h("div", { class: "spread" }, h("div", { class: "row" }, h("span", { style: "font-size:30px", text: "👩‍🏫" }), h("div", {}, h("b", { text: "Cô Linh" }), h("div", { class: "note", text: (zh ? "Tiếng Trung · " + lvl.zh : "Tiếng Anh · " + lvl.en) }))),
+      h("div", { class: "row" },
+        h("button", { class: "btn sm", type: "button", onclick: () => { ui.coVi = !ui.coVi; render(); } }, ui.coVi ? "Ẩn tiếng Việt" : "Hiện tiếng Việt"),
+        h("button", { class: "btn sm ghost", type: "button", onclick: () => { delete coState[lang + ":" + topic]; render(); setTimeout(() => speak(coConv(lang)[0].text, lang), 250); } }, "↺ Bắt đầu lại"))),
+    chat,
+    micAvailable() ? h("div", { class: "stack", style: "align-items:center;gap:6px" }, micBtn, live) : h("div", { class: "note", style: "text-align:center", text: aiResolved ? "Máy này chưa nhận giọng nói (hãy dùng Chrome/Edge). Bạn vẫn gõ câu bên dưới được." : "Đang kiểm tra micro…" }),
+    h("div", { class: "row" }, h("div", { style: "flex:1;min-width:200px" }, inp), h("button", { class: "btn primary", type: "button", onclick: () => { send(inp.value); inp.value = ""; } }, "Gửi"))));
+  root.append(h("div", { class: "callout" }, h("span", {}, h("b", { text: "Cô sửa phát âm thế nào?" }),
+    " Cô đọc chữ mà máy nghe được từ giọng bạn. Khi máy nghe ra từ khác (ví dụ bạn nói “ship” mà máy nghe “sheep”), cô biết bạn phát âm chưa chuẩn và chỉ cách sửa. Cô chưa nghe được độ cao thấp hay ngữ điệu, nên hãy bấm “Nói lại câu đúng” và nghe mẫu để so.")));
 };
 
 // ================= AI essay checker =================
