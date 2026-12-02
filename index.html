@@ -778,7 +778,16 @@ img.fx{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;displ
 .fab-thread{flex:1;min-height:160px;max-height:none;background:var(--sunk);border-radius:14px;padding:10px}
 .fab-thread .msg.bot{background:var(--surface)}
 .fab-quick{display:flex;flex-wrap:wrap;gap:6px}
-@media (max-width:560px){.fab{width:56px;height:56px}.fab-panel{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.co-fab{bottom:calc(94px + env(safe-area-inset-bottom,0px));background:#ffb648;font-size:34px;line-height:1;display:grid;place-items:center;overflow:visible}
+.in-lesson .co-fab{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+.co-fab-panel{bottom:calc(170px + env(safe-area-inset-bottom,0px));max-height:min(640px,calc(100vh - 200px));overflow:hidden}
+.in-lesson .co-fab-panel{bottom:calc(252px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 280px)}
+.co-fab-panel .co-chat{flex:1;min-height:120px;overflow-y:auto}
+.co-fab-av{font-size:30px;line-height:1;flex:none}
+.co-seg{width:100%}.co-seg button{flex:1;white-space:nowrap}
+.co-fab-body{min-width:0;width:100%}.co-fab-body select{width:100%;min-width:0}
+.mic.sm{width:56px;height:56px}
+@media (max-width:560px){.fab{width:56px;height:56px}.fab-panel{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.co-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:30px}.co-fab-panel{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 170px)}.in-lesson .co-fab{bottom:calc(166px + env(safe-area-inset-bottom,0px))}}
 .rm-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#d8f5e4,#e6f2ff);border-radius:22px;padding:20px;color:#15213d}
 .rm-hero .lead,.rm-hero .note{color:#3b4b66}
 .rm-today{border:2px solid var(--orange)}
@@ -1174,7 +1183,7 @@ function sayOnce(text, lang, rate, voice) {
     let started = false, settled = false;
     const end = (ok) => { if (!settled) { settled = true; clearTimeout(tm); res(ok); } };
     const u = new SpeechSynthesisUtterance(text); curUtter = u;
-    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = lang === "zh" ? "zh-CN" : "en-US";
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = lang === "zh" ? "zh-CN" : lang === "vi" ? "vi-VN" : "en-US";
     u.rate = rate; u.volume = 1;
     u.onstart = () => { started = true; end(true); };
     u.onerror = (e) => { if (e && (e.error === "interrupted" || e.error === "canceled")) end(true); else end(false); };
@@ -1209,19 +1218,19 @@ async function speak(text, lang, opts) {
   const rate = settings.rate * (opts && opts.slow ? 0.7 : 1);
   if ("speechSynthesis" in window) {
     await waitVoices();
-    const v = pickVoice(lang);
+    const v = lang === "vi" ? (voices.find((x) => /^vi/i.test(x.lang || "")) || null) : pickVoice(lang);
     if (v || !hasClaude) {
       if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 120)); }
       let ok = await sayOnce(text, lang, rate, v);
       if (!ok && v) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 120)); ok = await sayOnce(text, lang, rate, null); }
       if (ok) { ttsFails = 0; return; }
       speechSynthesis.cancel();
-      if (!hasClaude) { ttsFails++; soundHelp(); return; }
+      if (!hasClaude) { ttsFails++; if (lang !== "vi") soundHelp(); return; }
     }
   }
   await aiReady;
   if (ttsNs) {
-    try { await ttsNs.speak(text, { language: lang === "zh" ? "zh-CN" : "en", rate: Math.min(1.5, Math.max(0.7, rate)) }); }
+    try { await ttsNs.speak(text, { language: lang === "zh" ? "zh-CN" : lang === "vi" ? "vi" : "en", rate: Math.min(1.5, Math.max(0.7, rate)) }); }
     catch (e) { if (e && e.code === "not_granted") ttsNs = null; else if (e && !["viewer_stopped", "busy"].includes(e.code)) toast("Không phát được âm thanh."); }
     return;
   }
@@ -1234,7 +1243,7 @@ const NativeSR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const micAvailable = () => !!dictNs || (!!NativeSR && !hasClaude);
 function micStart(lang, handlers) {
   micH = handlers;
-  const code = lang === "zh" ? "zh-CN" : "en-US";
+  const code = lang === "zh" ? "zh-CN" : lang === "vi" ? "vi-VN" : "en-US";
   if (dictNs) { dictNs.start({ language: code }).catch((e) => handlers.error && handlers.error(e && e.code)); return; }
   if (NativeSR) {
     try {
@@ -4677,10 +4686,11 @@ function renderFab() {
     fab = h("button", { id: "fab", class: "fab", type: "button", "aria-label": "Hỏi Giáo sư Cụt", title: "Hỏi Giáo sư Cụt" }, logoEl("fab-logo"), h("span", { class: "fab-dot", "aria-hidden": "true" }));
     panel = h("div", { id: "fab-panel", class: "fab-panel", role: "dialog", "aria-label": "Chat với Giáo sư Cụt", hidden: true });
     document.body.append(panel, fab);
-    fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) drawFab(); };
+    fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const cp = $("#co-fab-panel"); if (cp) cp.hidden = true; drawFab(); } };
   }
   fab.hidden = current === "giao-su";
   if (fab.hidden) panel.hidden = true;
+  try { renderCoFab(); } catch {}
 }
 function drawFab() {
   const panel = $("#fab-panel");
@@ -5181,22 +5191,16 @@ function coConv(lang) {
   if (!coState[k]) { const t = ui.coTopic || "free"; coState[k] = [{ who: "t", text: CO_HELLO[lang][t], py: lang === "zh" ? CO_HELLO_PY[t] : "", vi: CO_HELLO_VI[t] }]; }
   return coState[k];
 }
-VIEWS["co-giao"] = (root) => {
-  const lang = L(), zh = lang === "zh", topic = ui.coTopic || "free", conv = coConv(lang);
-  const lvl = LEVELS[LV() - 1] || LEVELS[0];
-  root.append(header("Nói chuyện với cô giáo", "Cô Linh nói chuyện với bạn bằng giọng nói, sửa câu sai và chỉ cách phát âm. Bấm micro, nói, rồi nghe cô trả lời."));
-  root.append(h("div", { class: "tabs" }, CO_TOPICS.map(([id, ic, name]) => h("button", { class: "tab", type: "button", "aria-selected": String(id === topic), onclick: () => { ui.coTopic = id; render(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } }, ic + " " + name))));
-  if (aiResolved && aiMode() === "none") {
-    root.append(h("div", { class: "callout" }, h("b", { text: "Cô giáo cần kết nối AI để trả lời." }),
-      h("span", {}, " Trên máy tính: mở app trong Claude (đã đăng nhập) là dùng được ngay. Trên điện thoại: dán API key Claude ở ", h("a", { href: "#cai-dat", onclick: (e) => { e.preventDefault(); go("cai-dat"); } }, "Cài đặt"), ". Trong lúc chờ, bạn vẫn luyện được ở mục Nói nhại.")));
-  }
-  const chat = h("div", { class: "chat co-chat", "aria-live": "polite" });
-  const live = h("div", { class: "note", style: "min-height:22px;text-align:center" });
+// Khối trò chuyện dùng chung cho trang "Nói chuyện với cô giáo" và ô cô giáo nổi.
+// opts.compact: bản gọn trong ô nổi; opts.rerender: vẽ lại; opts.onClose: nút đóng (chỉ ô nổi).
+function coChatUI(lang, opts) {
+  const zh = lang === "zh", topic = ui.coTopic || "free", conv = coConv(lang), compact = !!opts.compact, rerender = opts.rerender;
+  const lvl = LEVELS[LV() - 1] || LEVELS[0], ask = !!ui.coAsk;
+  const chat = h("div", { class: "chat co-chat" + (compact ? " fab-thread" : ""), "aria-live": "polite" });
+  const live = h("div", { class: "note", style: "min-height:20px;text-align:center" });
   let busy = false;
   const scroll = () => setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 30);
-
-  // Nói lại câu đúng rồi chấm từng từ
-  const repeatBox = (target, py) => {
+  const repeatBox = (target) => {
     const out = h("div", { class: "stack", style: "gap:6px" });
     const b = h("button", { class: "btn sm orange", type: "button" }, "🎤 Nói lại câu đúng");
     b.onclick = () => {
@@ -5217,6 +5221,12 @@ VIEWS["co-giao"] = (root) => {
     return h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "row", style: "gap:6px" }, b, h("button", { class: "btn sm", type: "button", onclick: () => speak(target, lang, { slow: true }) }, "▶ Nghe chậm")), out);
   };
   const teacherMsg = (m) => {
+    if (m.ask) {
+      return h("div", { class: "co-row" }, h("div", { class: "co-av", "aria-hidden": "true", text: "👩‍🏫" }),
+        h("div", { class: "msg bot" }, h("div", { text: m.text }),
+          arr(m.ex).map((x) => h("div", { class: "row", style: "gap:6px;margin-top:6px;align-items:baseline" }, spk(S(x.t), lang), h("div", {}, h("b", { class: zh ? "zh" : "", text: S(x.t) }), x.py ? h("div", { class: "note", text: S(x.py) }) : null, h("div", { class: "note", text: S(x.vi) })))),
+          h("div", { class: "row", style: "gap:6px;margin-top:6px" }, h("button", { class: "btn sm", type: "button", onclick: () => speak(m.text, "vi") }, "🔊 Nghe lại"))));
+    }
     const vi = h("div", { class: "note", text: m.vi || "" }); vi.hidden = !ui.coVi;
     return h("div", { class: "co-row" }, h("div", { class: "co-av", "aria-hidden": "true", text: "👩‍🏫" }),
       h("div", { class: "msg bot" },
@@ -5228,7 +5238,7 @@ VIEWS["co-giao"] = (root) => {
           m.vi ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { vi.hidden = !vi.hidden; } }, "Dịch") : null)));
   };
   const learnerMsg = (m) => {
-    const box = h("div", { class: "stack", style: "align-items:flex-end;gap:6px" }, h("div", { class: "msg me", text: "🗣️ " + m.text }));
+    const box = h("div", { class: "stack", style: "align-items:flex-end;gap:6px" }, h("div", { class: "msg me", text: (m.ask ? "❓ " : "🗣️ ") + m.text }));
     const f = m.fb;
     if (f) {
       const good = f.ok && !arr(f.pron).length;
@@ -5237,19 +5247,28 @@ VIEWS["co-giao"] = (root) => {
         S(f.fix) && !f.ok ? h("div", {}, h("div", { class: "eyebrow", text: "Nên nói" }), h("div", { class: zh ? "zh" : "", style: "font-weight:700;font-size:16px", text: f.fix }), f.fixPy ? h("div", { class: "note", text: f.fixPy }) : null) : null,
         S(f.why) ? h("div", { class: "note", text: "💡 " + f.why }) : null,
         arr(f.pron).length ? h("div", {}, h("div", { class: "eyebrow", text: "Phát âm" }), arr(f.pron).slice(0, 4).map((x) => h("div", { class: "row", style: "gap:6px;align-items:baseline" }, spk(S(x.word), lang), h("b", { class: zh ? "zh" : "", text: S(x.word) }), x.ipa ? h("span", { class: "note", text: S(x.ipa) }) : null, h("span", { text: "— " + S(x.tip) })))) : null,
-        S(f.fix) ? repeatBox(S(f.fix), f.fixPy) : null));
+        S(f.fix) ? repeatBox(S(f.fix)) : null));
     }
     return box;
   };
   const draw = () => { chat.replaceChildren(...conv.map((m) => m.who === "t" ? teacherMsg(m) : learnerMsg(m))); scroll(); };
+  const tname = (CO_TOPICS.find((x) => x[0] === topic) || CO_TOPICS[0])[2];
+  const LNAME = zh ? "tiếng Trung (phổ thông)" : "tiếng Anh";
 
   const send = async (said) => {
     said = S(said).trim(); if (!said || busy) return;
-    busy = true; const me = { who: "s", text: said }; conv.push(me); draw();
-    const thinking = h("div", { class: "co-row" }, h("div", { class: "co-av", text: "👩‍🏫" }), h("div", { class: "msg bot", text: "Cô đang nghe…" })); chat.append(thinking); scroll();
+    busy = true; const me = { who: "s", text: said, ask }; conv.push(me); draw();
+    const thinking = h("div", { class: "co-row" }, h("div", { class: "co-av", text: "👩‍🏫" }), h("div", { class: "msg bot", text: ask ? "Cô đang nghĩ…" : "Cô đang nghe…" })); chat.append(thinking); scroll();
     const history = conv.slice(-13, -1).map((m) => (m.who === "t" ? "Cô giáo: " : "Học viên: ") + m.text).join("\n");
-    const tname = (CO_TOPICS.find((x) => x[0] === topic) || CO_TOPICS[0])[2];
-    const prompt = `Bạn là cô Linh, giáo viên ${zh ? "tiếng Trung (phổ thông)" : "tiếng Anh"} thân thiện, đang luyện NÓI với một học viên người Việt trình độ ${zh ? lvl.zh : lvl.en} (${lvl.name}). Tình huống: ${tname}${topic === "free" ? "" : " (cô đóng vai người trong tình huống)"}.
+    const where = "Học viên đang mở mục: " + sectionLabel(current) + ".";
+    const prompt = ask
+      ? `Bạn là cô Linh, giáo viên ${LNAME} thân thiện của một học viên người Việt trình độ ${zh ? lvl.zh : lvl.en} (${lvl.name}). ${where}
+Học viên hỏi cô bằng tiếng Việt (câu hỏi được máy nhận giọng nói chuyển thành chữ, có thể sai chính tả). Họ có thể hỏi bất cứ điều gì: nghĩa của từ, cách nói một câu, ngữ pháp, phát âm, mẹo học, hoặc chuyện thường ngày.
+Hội thoại trước đó:
+${history}
+Học viên hỏi: «${said}»
+Trả về DUY NHẤT JSON: {"answer": "câu trả lời bằng tiếng Việt, nói tự nhiên như đang nói chuyện (sẽ được đọc to), tối đa 4 câu ngắn, không dùng ký hiệu hay markdown", "examples": [0–3 ví dụ bằng ${zh ? "chữ Hán" : "tiếng Anh"} nếu hữu ích: {"t": "câu ví dụ", ${zh ? '"py": "pinyin có dấu",' : ""} "vi": "nghĩa tiếng Việt"}]}`
+      : `Bạn là cô Linh, giáo viên ${LNAME} thân thiện, đang luyện NÓI với một học viên người Việt trình độ ${zh ? lvl.zh : lvl.en} (${lvl.name}). Tình huống: ${tname}${topic === "free" ? "" : " (cô đóng vai người trong tình huống)"}.
 Câu học viên nói được máy nhận giọng nói chuyển thành chữ (có thể sai chính tả do phát âm chưa chuẩn). Nếu một từ nghe lạ hoặc không hợp ngữ cảnh, hãy đoán học viên định nói từ gì và coi đó là lỗi phát âm (ví dụ "sheep" khi định nói "ship").
 Hội thoại trước đó:
 ${history}
@@ -5260,45 +5279,92 @@ Trả về DUY NHẤT JSON:
  ${zh ? '"fixPy": "pinyin có dấu thanh của câu fix",' : ""}
  "why": "1–2 câu tiếng Việt, giải thích ngắn lỗi sai (hoặc khen cụ thể nếu đúng)",
  "pron": [tối đa 3 mục cho từ học viên có thể phát âm sai hoặc từ khó trong câu: {"word": "từ", ${zh ? '"ipa": "pinyin có dấu",' : '"ipa": "phiên âm IPA",'} "tip": "mẹo phát âm bằng tiếng Việt, cụ thể (khẩu hình, âm cuối, thanh điệu)"}],
- "reply": "câu trả lời của cô bằng ${zh ? "chữ Hán" : "tiếng Anh"}, 1–2 câu ngắn đúng trình độ học viên, luôn kết thúc bằng một câu hỏi để học viên nói tiếp",
+ "reply": "câu trả lời của cô bằng ${zh ? "chữ Hán" : "tiếng Anh"}, 1–2 câu ngắn đúng trình độ học viên, luôn kết thúc bằng một câu hỏi để học viên nói tiếp. Nếu học viên hỏi cô điều gì, hãy trả lời ngắn gọn rồi hỏi lại",
  ${zh ? '"replyPy": "pinyin của reply",' : ""}
  "replyVi": "dịch reply sang tiếng Việt"}
 Nếu học viên nói tiếng Việt hoặc bí, hãy gợi ý cách nói trong "fix" và động viên trong "why". Không dùng markdown.`;
     try {
       const r = await askJSON(prompt, "default");
-      me.fb = { ok: !!r.ok, fix: S(r.fix), fixPy: S(r.fixPy), why: S(r.why), pron: arr(r.pron) };
-      const t = { who: "t", text: S(r.reply) || (zh ? "很好！请继续。" : "Great! Please go on."), py: S(r.replyPy), vi: S(r.replyVi) };
-      conv.push(t); draw(); speak(t.text, lang); bump("speak"); addXP(3);
+      let t;
+      if (ask) t = { who: "t", ask: true, text: S(r.answer) || "Cô chưa hiểu câu hỏi, bạn hỏi lại nhé.", ex: arr(r.examples).slice(0, 3) };
+      else {
+        me.fb = { ok: !!r.ok, fix: S(r.fix), fixPy: S(r.fixPy), why: S(r.why), pron: arr(r.pron) };
+        t = { who: "t", text: S(r.reply) || (zh ? "很好！请继续。" : "Great! Please go on."), py: S(r.replyPy), vi: S(r.replyVi) };
+        bump("speak"); addXP(3);
+      }
+      conv.push(t); if (conv.length > 40) conv.splice(1, conv.length - 40); draw(); speak(t.text, ask ? "vi" : lang);
     } catch (e) { thinking.remove(); chat.append(h("div", { class: "err", text: errText(e) })); scroll(); }
     busy = false;
   };
 
-  const micBtn = h("button", { class: "mic", type: "button", "aria-label": "Bấm để nói với cô" }); micBtn.innerHTML = MIC_SVG;
+  const micBtn = h("button", { class: "mic" + (compact ? " sm" : ""), type: "button", "aria-label": ask ? "Bấm để hỏi cô bằng tiếng Việt" : "Bấm để nói với cô" }); micBtn.innerHTML = MIC_SVG;
   micBtn.onclick = () => {
     if (micBtn.classList.contains("live")) { micStop(); return; }
     if (busy) { toast("Đợi cô trả lời xong nhé."); return; }
     try { speechSynthesis.cancel(); } catch {}
-    let heard = ""; micBtn.classList.add("live"); live.textContent = "Đang nghe… nói đi bạn! (bấm lại để dừng)";
-    micStart(lang, {
+    let heard = ""; micBtn.classList.add("live"); live.textContent = ask ? "Đang nghe… hỏi cô bằng tiếng Việt nhé." : "Đang nghe… nói đi bạn! (bấm lại để dừng)";
+    micStart(ask ? "vi" : lang, {
       partial: (t) => { live.textContent = heard + t; },
       final: (t) => { heard += t; live.textContent = heard; },
       state: (st) => { if (st !== "idle") return; micBtn.classList.remove("live"); live.textContent = ""; if (S(heard).trim()) send(heard); else live.textContent = "Chưa nghe thấy gì. Bấm micro và nói to, gần máy hơn."; },
-      error: (code) => { micBtn.classList.remove("live"); live.textContent = code === "not_granted" || code === "not-allowed" ? "Bạn chưa cho phép dùng micro." : code === "no-speech" ? "Chưa nghe thấy tiếng. Thử lại nhé." : code === "network" ? "Nhận giọng nói cần có mạng." : "Micro không dùng được ở đây. Bạn có thể gõ câu bên dưới."; }
+      error: (code) => { micBtn.classList.remove("live"); live.textContent = code === "not_granted" || code === "not-allowed" ? "Bạn chưa cho phép dùng micro." : code === "no-speech" ? "Chưa nghe thấy tiếng. Thử lại nhé." : code === "network" ? "Nhận giọng nói cần có mạng." : "Micro không dùng được ở đây. Bạn có thể gõ bên dưới."; }
     });
   };
-  const inp = h("input", { type: "text", placeholder: zh ? "Hoặc gõ câu (chữ Hán/pinyin)…" : "Hoặc gõ câu tiếng Anh…", "aria-label": "Gõ câu trả lời", class: zh ? "zh" : "", onkeydown: (e) => { if (e.key === "Enter") { send(inp.value); inp.value = ""; } } });
+  const inp = h("input", { type: "text", placeholder: ask ? "Gõ câu hỏi bằng tiếng Việt…" : zh ? "Hoặc gõ câu (chữ Hán/pinyin)…" : "Hoặc gõ câu tiếng Anh…", "aria-label": "Gõ câu", class: zh && !ask ? "zh" : "", onkeydown: (e) => { if (e.key === "Enter") { send(inp.value); inp.value = ""; } } });
   draw();
-  root.append(h("div", { class: "panel stack" },
-    h("div", { class: "spread" }, h("div", { class: "row" }, h("span", { style: "font-size:30px", text: "👩‍🏫" }), h("div", {}, h("b", { text: "Cô Linh" }), h("div", { class: "note", text: (zh ? "Tiếng Trung · " + lvl.zh : "Tiếng Anh · " + lvl.en) }))),
-      h("div", { class: "row" },
-        h("button", { class: "btn sm", type: "button", onclick: () => { ui.coVi = !ui.coVi; render(); } }, ui.coVi ? "Ẩn tiếng Việt" : "Hiện tiếng Việt"),
-        h("button", { class: "btn sm ghost", type: "button", onclick: () => { delete coState[lang + ":" + topic]; render(); setTimeout(() => speak(coConv(lang)[0].text, lang), 250); } }, "↺ Bắt đầu lại"))),
-    chat,
-    micAvailable() ? h("div", { class: "stack", style: "align-items:center;gap:6px" }, micBtn, live) : h("div", { class: "note", style: "text-align:center", text: aiResolved ? "Máy này chưa nhận giọng nói (hãy dùng Chrome/Edge). Bạn vẫn gõ câu bên dưới được." : "Đang kiểm tra micro…" }),
-    h("div", { class: "row" }, h("div", { style: "flex:1;min-width:200px" }, inp), h("button", { class: "btn primary", type: "button", onclick: () => { send(inp.value); inp.value = ""; } }, "Gửi"))));
+
+  const modeSeg = h("div", { class: "seg co-seg", role: "group", "aria-label": "Chế độ" },
+    h("button", { type: "button", "aria-pressed": String(!ask), onclick: () => { ui.coAsk = false; rerender(); } }, "🗣️ Luyện nói"),
+    h("button", { type: "button", "aria-pressed": String(ask), onclick: () => { ui.coAsk = true; rerender(); } }, compact ? "❓ Hỏi cô" : "❓ Hỏi cô (tiếng Việt)"));
+  const restart = h("button", { class: compact ? "pbtn dark" : "btn sm ghost", type: "button", title: "Bắt đầu lại", "aria-label": "Bắt đầu lại", onclick: () => { delete coState[lang + ":" + topic]; rerender(); setTimeout(() => speak(coConv(lang)[0].text, lang), 250); } }, compact ? "↺" : "↺ Bắt đầu lại");
+  const viBtn = h("button", { class: "btn sm", type: "button", onclick: () => { ui.coVi = !ui.coVi; rerender(); } }, ui.coVi ? "Ẩn tiếng Việt" : "Hiện tiếng Việt");
+  const topicSel = compact ? h("select", { "aria-label": "Chủ đề", onchange: (e) => { ui.coTopic = e.target.value; rerender(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } },
+    CO_TOPICS.map(([id, ic, name]) => h("option", { value: id, text: ic + " " + name }))) : null;
+  if (topicSel) topicSel.value = topic;
+  const noAI = aiResolved && aiMode() === "none" ? h("div", { class: "callout", style: "font-size:13.5px" }, h("span", {}, h("b", { text: "Cô cần kết nối AI để trả lời." }), " Trên máy tính: mở app trong Claude. Trên điện thoại: dán API key Claude ở ", h("a", { href: "#cai-dat", onclick: (e) => { e.preventDefault(); go("cai-dat"); } }, "Cài đặt"), ".")) : null;
+  const micArea = micAvailable() ? h("div", { class: "stack", style: "align-items:center;gap:4px" }, micBtn, live) : h("div", { class: "note", style: "text-align:center", text: aiResolved ? "Máy này chưa nhận giọng nói (hãy dùng Chrome/Edge). Bạn vẫn gõ bên dưới được." : "Đang kiểm tra micro…" });
+  const composer = h("div", { class: "row", style: "gap:6px" }, h("div", { style: "flex:1;min-width:0" }, inp), h("button", { class: "btn primary", type: "button", onclick: () => { send(inp.value); inp.value = ""; } }, "Gửi"));
+  if (compact) {
+    return h("div", { class: "stack co-fab-body", style: "gap:8px;min-height:0;flex:1" },
+      h("div", { class: "fab-head" }, h("span", { class: "co-fab-av", "aria-hidden": "true", text: "👩‍🏫" }),
+        h("div", { style: "flex:1;min-width:0" }, h("b", { text: "Cô Linh" }), h("span", { class: "note", text: (zh ? "Tiếng Trung · " + lvl.zh : "Tiếng Anh · " + lvl.en) })),
+        restart, h("button", { class: "pbtn dark", type: "button", "aria-label": "Đóng", onclick: opts.onClose }, "✕")),
+      modeSeg, ask ? null : h("div", { class: "row", style: "gap:6px" }, h("div", { style: "flex:1;min-width:0" }, topicSel), viBtn),
+      noAI, chat, micArea, composer);
+  }
+  return h("div", { class: "stack", style: "gap:12px" },
+    noAI,
+    h("div", { class: "panel stack" },
+      h("div", { class: "spread" }, h("div", { class: "row" }, h("span", { style: "font-size:30px", text: "👩‍🏫" }), h("div", {}, h("b", { text: "Cô Linh" }), h("div", { class: "note", text: (zh ? "Tiếng Trung · " + lvl.zh : "Tiếng Anh · " + lvl.en) }))),
+        h("div", { class: "row" }, viBtn, restart)),
+      modeSeg, chat, micArea, composer));
+}
+VIEWS["co-giao"] = (root) => {
+  const lang = L(), topic = ui.coTopic || "free";
+  root.append(header("Nói chuyện với cô giáo", "Cô Linh nói chuyện với bạn bằng giọng nói, sửa câu sai và chỉ cách phát âm. Muốn hỏi gì thì chọn “Hỏi cô (tiếng Việt)”. Cô cũng có ở nút tròn góc phải, mở ở mọi trang."));
+  root.append(h("div", { class: "tabs" }, CO_TOPICS.map(([id, ic, name]) => h("button", { class: "tab", type: "button", "aria-selected": String(id === topic), onclick: () => { ui.coTopic = id; ui.coAsk = false; render(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } }, ic + " " + name))));
+  root.append(coChatUI(lang, { rerender: render }));
   root.append(h("div", { class: "callout" }, h("span", {}, h("b", { text: "Cô sửa phát âm thế nào?" }),
     " Cô đọc chữ mà máy nghe được từ giọng bạn. Khi máy nghe ra từ khác (ví dụ bạn nói “ship” mà máy nghe “sheep”), cô biết bạn phát âm chưa chuẩn và chỉ cách sửa. Cô chưa nghe được độ cao thấp hay ngữ điệu, nên hãy bấm “Nói lại câu đúng” và nghe mẫu để so.")));
 };
+// Nút cô giáo nổi (phía trên nút Giáo sư Cụt), mở ở mọi trang.
+function renderCoFab() {
+  let fab = $("#co-fab"), panel = $("#co-fab-panel");
+  if (!fab) {
+    fab = h("button", { id: "co-fab", class: "fab co-fab", type: "button", "aria-label": "Nói chuyện với cô Linh", title: "Nói chuyện với cô Linh" }, h("span", { "aria-hidden": "true", text: "👩‍🏫" }), h("span", { class: "fab-dot", "aria-hidden": "true" }));
+    panel = h("div", { id: "co-fab-panel", class: "fab-panel co-fab-panel", role: "dialog", "aria-label": "Nói chuyện với cô Linh", hidden: true });
+    document.body.append(panel, fab);
+    fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const fp = $("#fab-panel"); if (fp) fp.hidden = true; drawCoFab(); const c = coConv(L()); if (c.length === 1 && !ui.coAsk) speak(c[0].text, L()); } };
+  }
+  fab.hidden = current === "co-giao";
+  if (fab.hidden) panel.hidden = true;
+  else if (!panel.hidden && panel.dataset.lang !== L()) drawCoFab();
+}
+function drawCoFab() {
+  const panel = $("#co-fab-panel"); if (!panel) return;
+  panel.dataset.lang = L();
+  panel.replaceChildren(coChatUI(L(), { compact: true, rerender: drawCoFab, onClose: () => { panel.hidden = true; try { micStop(); } catch {} } }));
+}
 
 // ================= AI essay checker =================
 async function askJSONImage(prompt, blob, signal) {
