@@ -1095,7 +1095,32 @@ const aiReady = (hasClaude
   if (d) { d.onPartial((e) => micH.partial && micH.partial(e.text)); d.onFinal((e) => micH.final && micH.final(e.text)); d.onState((e) => micH.state && micH.state(e.state, e.reason)); }
   if (current === "giao-su" || current === "cai-dat" || current === "noi" || current === "co-giao") render();
 });
-const aiMode = () => (sampleFn ? "claude" : settings.apiKey ? "key" : "none");
+// Điện thoại: dùng AI qua máy chủ Google Sheet của lớp (người quản lý bật), học viên không cần nhập gì.
+let serverAI = !hasClaude && !!store.get("serverAI", false);
+const serverAIUrl = () => { const u = S(settings.syncUrl || window.SYNC_URL || ""); return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) ? u : ""; };
+function checkServerAI() {
+  if (hasClaude) return;
+  const u = serverAIUrl(); if (!u) { serverAI = false; return; }
+  fetch(u + "?ping=1").then((r) => r.json()).then((r) => {
+    const on = !!(r && r.ok && r.ai);
+    if (on === serverAI) return;
+    serverAI = on; store.set("serverAI", on);
+    if (["giao-su", "co-giao", "cham-bai", "viet", "noi"].includes(current)) render();
+    try { if (!$("#co-fab-panel").hidden) drawCoFab(); } catch {}
+  }).catch(() => {});
+}
+setTimeout(checkServerAI, 1200); setInterval(checkServerAI, 30 * 60 * 1000);
+async function callServer(messages, tier, signal) {
+  let res;
+  try { res = await fetch(serverAIUrl(), { method: "POST", signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ai", id: profile && profile.id, tier, messages }) }); }
+  catch (e) { if (e && e.name === "AbortError") throw { code: "cancelled" }; throw { code: "network" }; }
+  let r = null; try { r = await res.json(); } catch {}
+  if (!r) throw { code: "upstream_error" };
+  if (!r.ok) { if (r.error === "no_key") { serverAI = false; store.set("serverAI", false); } throw { code: r.error === "limit" ? "daily_limit" : r.error === "busy" ? "rate_limited" : r.error === "no_key" ? "no_ai" : "upstream_error" }; }
+  return S(r.text);
+}
+const useApi = () => !!settings.apiKey || serverAI;
+const aiMode = () => (sampleFn ? "claude" : settings.apiKey ? "key" : serverAI ? "server" : "none");
 function parseLoose(text) {
   const t = String(text || "").trim();
   try { return JSON.parse(t); } catch {}
@@ -1105,6 +1130,7 @@ function parseLoose(text) {
   throw { code: "invalid_json" };
 }
 async function callApi(messages, tier, signal) {
+  if (!settings.apiKey && serverAI) return callServer(messages, tier, signal);
   let res;
   try {
     res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal,
@@ -1118,13 +1144,13 @@ async function callApi(messages, tier, signal) {
 async function askJSON(prompt, tier, signal) {
   await aiReady;
   if (sampleFn) return sampleFn.json(prompt, { modelTier: tier, signal });
-  if (settings.apiKey) return parseLoose(await callApi([{ role: "user", content: prompt + "\n\nChỉ trả về JSON." }], tier, signal));
+  if (useApi()) return parseLoose(await callApi([{ role: "user", content: prompt + "\n\nChỉ trả về JSON." }], tier, signal));
   throw { code: "no_ai" };
 }
 async function askChat(turns, onText, signal) {
   await aiReady;
   if (sampleFn) return (await sampleFn(turns, { cache: false, signal, onText: ({ text }) => onText(text) })).text;
-  if (settings.apiKey) {
+  if (useApi()) {
     const merged = [];
     for (const t of turns) { if (merged.length && merged[merged.length - 1].role === t.role) merged[merged.length - 1].content += "\n\n" + t.content; else merged.push({ ...t }); }
     const text = await callApi(merged, "default", signal); onText(text); return text;
@@ -1141,7 +1167,9 @@ function errText(e) {
     refused: "Giáo sư không trả lời nội dung này. Hãy hỏi cách khác.",
     bad_key: "API key không đúng. Kiểm tra lại ở mục Cài đặt.",
     session_expired: "Phiên đăng nhập Claude đã hết hạn.",
-    network: "Không kết nối được máy chủ AI. Kiểm tra mạng."
+    network: "Không kết nối được máy chủ AI. Kiểm tra mạng.",
+    daily_limit: "Hôm nay bạn đã dùng hết lượt hỏi AI. Ngày mai quay lại nhé!",
+    upstream_error: "Máy chủ AI đang bận hoặc lỗi. Thử lại sau ít phút."
   })[e && e.code] || "Có lỗi khi gọi AI. Thử lại sau.";
 }
 
@@ -2439,7 +2467,7 @@ Trả về DUY NHẤT JSON: {"read":"chữ bạn đọc được trong ảnh","c
     if (!lim || !lim.images) throw { code: "images_unavailable" };
     return sampleFn.json(prompt, { images: [blob], modelTier: "default", signal });
   }
-  if (settings.apiKey) {
+  if (useApi()) {
     const data = await blobToB64(blob);
     return parseLoose(await callApi([{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/png", data } }, { type: "text", text: prompt + "\n\nChỉ trả về JSON." }] }], "default", signal));
   }
@@ -3665,7 +3693,7 @@ Hãy trả lời bằng tiếng Việt, dễ hiểu như giảng cho người m�
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(ta.value); } });
   wrap.append(
     h("div", { class: "row", style: "gap:10px" }, logoEl("mini-peng"), h("div", {}, h("h3", { text: "Hỏi Giáo sư Cụt về bài này" }), h("p", { class: "note", text: "Không hiểu chỗ nào cứ hỏi, Giáo sư giảng lại cho đến khi hiểu." }))),
-    aiResolved && aiMode() === "none" ? h("div", { class: "callout" }, h("span", { text: hasClaude ? "Giáo sư cần bạn đăng nhập Claude và cho phép ứng dụng dùng Claude." : "Giáo sư cần kết nối AI: mở bản trên Claude, hoặc dán API key trong Cài đặt." })) : null,
+    aiResolved && aiMode() === "none" ? h("div", { class: "callout" }, h("span", { text: hasClaude ? "Giáo sư cần bạn đăng nhập Claude và cho phép ứng dụng dùng Claude." : "Giáo sư AI chưa được bật. Người quản lý lớp cần bật AI trên máy chủ Google Sheet." })) : null,
     h("div", { class: "chips" }, quick.map((q) => h("button", { class: "btn sm ghost qchip", type: "button", onclick: () => send(q) }, q))),
     thread, h("div", { class: "composer" }, ta, sendBtn),
     msgs.length ? h("div", {}, h("button", { class: "btn sm ghost", type: "button", onclick: () => { all[key] = []; store.set("lchat", all); msgs.length = 0; draw(); } }, "Xoá hỏi đáp của bài này")) : null);
@@ -5321,7 +5349,7 @@ Nếu học viên nói tiếng Việt hoặc bí, hãy gợi ý cách nói trong
   const topicSel = compact ? h("select", { "aria-label": "Chủ đề", onchange: (e) => { ui.coTopic = e.target.value; rerender(); setTimeout(() => { const c = coConv(lang); if (c.length === 1) speak(c[0].text, lang); }, 250); } },
     CO_TOPICS.map(([id, ic, name]) => h("option", { value: id, text: ic + " " + name }))) : null;
   if (topicSel) topicSel.value = topic;
-  const noAI = aiResolved && aiMode() === "none" ? h("div", { class: "callout", style: "font-size:13.5px" }, h("span", {}, h("b", { text: "Cô cần kết nối AI để trả lời." }), " Trên máy tính: mở app trong Claude. Trên điện thoại: dán API key Claude ở ", h("a", { href: "#cai-dat", onclick: (e) => { e.preventDefault(); go("cai-dat"); } }, "Cài đặt"), ".")) : null;
+  const noAI = aiResolved && aiMode() === "none" ? h("div", { class: "callout", style: "font-size:13.5px" }, h("span", {}, h("b", { text: "Cô chưa được bật." }), hasClaude ? " Hãy đăng nhập Claude và cho phép ứng dụng dùng Claude." : " Người quản lý lớp cần bật cô giáo AI trên máy chủ Google Sheet. Bật xong, bạn chỉ việc mở app là dùng được.")) : null;
   const micArea = micAvailable() ? h("div", { class: "stack", style: "align-items:center;gap:4px" }, micBtn, live) : h("div", { class: "note", style: "text-align:center", text: aiResolved ? "Máy này chưa nhận giọng nói (hãy dùng Chrome/Edge). Bạn vẫn gõ bên dưới được." : "Đang kiểm tra micro…" });
   const composer = h("div", { class: "row", style: "gap:6px" }, h("div", { style: "flex:1;min-width:0" }, inp), h("button", { class: "btn primary", type: "button", onclick: () => { send(inp.value); inp.value = ""; } }, "Gửi"));
   if (compact) {
@@ -5374,7 +5402,7 @@ async function askJSONImage(prompt, blob, signal) {
     if (!lim || !lim.images) throw { code: "images_unavailable" };
     return sampleFn.json(prompt, { images: [blob], modelTier: "default", signal });
   }
-  if (settings.apiKey) {
+  if (useApi()) {
     const data = await blobToB64(blob);
     return parseLoose(await callApi([{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: blob.type || "image/jpeg", data } }, { type: "text", text: prompt + "\n\nChỉ trả về JSON." }] }], "default", signal));
   }
